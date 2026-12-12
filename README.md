@@ -29,3 +29,6 @@ Static Sites can be deployed as generated HTML, CSS, JavaScript, and assets with
 
 - [Sites hosting manifest and its variants](gathered-knowledge/sites-hosting-json.md)
 - [Minimal Cloudflare Worker for ChatGPT Sites](gathered-knowledge/minimal-cloudflare-worker.md)
+- [MCP structure: protocol, servers, and tools](gathered-knowledge/mcp/mcp-structure.md)
+- [MCP Events structure: subscriptions and delivery](gathered-knowledge/mcp/mcp-events-structure.md)
+- [General ChatGPT Work integration architecture](gathered-knowledge/chatgpt-worker-integration.md)

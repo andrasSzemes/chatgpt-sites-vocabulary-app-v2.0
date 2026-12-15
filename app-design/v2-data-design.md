@@ -137,7 +137,7 @@ An on-demand translation escape hatch could be added again later if full-context
 
 New cards can originate in two ways:
 
-1. random or system-suggested expressions when the learner has not selected anything yet;
+1. expressions selected from a generated reading;
 2. expressions selected while reading existing cards.
 
 Neither source should trigger immediate, individual AI generation.
@@ -146,9 +146,27 @@ Instead, the application will store the expressions in D1 and display them as a 
 
 ### Initially empty queue
 
-The queue begins empty. The learner can request additional expressions in fixed-size groups, for example through a **+5** button.
+When no AI-processed expressions are available for the selected topic, the card view shows a dedicated empty state instead of offering a **+5** expression-generation action:
 
-The learner can press the button more than once. Each request inserts more expression records for the currently selected language, difficulty, and topic.
+> **No expressions are available for this topic yet.**
+>
+> Would you like to read an article and choose expressions to study?
+
+The empty state contains one action:
+
+> **Read an article**
+
+**Read an article** is preferred over **Read a text** or **Start a reading** because it is natural user-facing English and matches the action already used on the Start Page. The underlying generated content can still be a story, personal account, situational description, or informative text rather than a conventional article.
+
+The action opens the existing reading interface as a temporary entry from the card workflow. It passes the parameters currently selected in the card view:
+
+- the global target language;
+- `cards_topic` as the temporary reading topic;
+- `cards_filter` as the temporary reading level when it contains a concrete A1–C2 value.
+
+`all` is not a valid reading-generation level. If `cards_filter` is `all`, the Reading view must ask the learner to choose a concrete A1–C2 level before generating the reading.
+
+These launch parameters must not overwrite the persisted Reading state. Opening Reading from this empty state does not update `reading_level`, `reading_topic`, or `reading_id` in `application_state`; they remain available for the learner's independent Reading workflow.
 
 ### Selection from an existing card
 
@@ -218,7 +236,7 @@ The card needs the following information:
 | `last_generation_error` | Diagnostic information for the last failed attempt. |
 | `target_language` | Language being learned. |
 | `translation_language` | Language used for stored translations when this is configurable. |
-| `difficulty` | Requested difficulty or CEFR level. |
+| `expression_difficulty` | AI-assigned CEFR level of the expression in its generated context; empty until generation completes. |
 | `topic` | Requested subject area. |
 | `ai_instruction_id` | Versioned AI instruction used to generate the card. |
 | `created_at` | Creation time. |
@@ -297,7 +315,11 @@ CREATE TABLE cards (
 
   target_language TEXT NOT NULL,
   translation_language TEXT,
-  difficulty TEXT NOT NULL,
+  expression_difficulty TEXT
+    CHECK (
+      expression_difficulty IS NULL
+      OR expression_difficulty IN ('A1', 'A2', 'B1', 'B2', 'C1', 'C2')
+    ),
   topic TEXT NOT NULL,
   ai_instruction_id TEXT,
 
@@ -315,6 +337,21 @@ CREATE TABLE cards (
 
 The AI instruction is stored as a versioned companion entity rather than duplicating a potentially long instruction on every card. The card records which instruction version produced it. The card remains the primary application entity.
 
+## AI-assigned expression difficulty
+
+The application does not assign a card's difficulty when the expression is first collected. At that point the card record keeps `expression_difficulty` as `NULL`.
+
+The card-generation AI assigns the CEFR level after it has enough information to evaluate the expression in context. Its decision can use:
+
+- the selected form;
+- the generated context;
+- the expression's meaning in that context;
+- the canonical `expression_normalized` form.
+
+The result must be one of `A1`, `A2`, `B1`, `B2`, `C1`, or `C2`. The server validates the returned value before storing it in `expression_difficulty` and moving the card to `ready`.
+
+The card does not inherit the difficulty of the reading or other source from which the expression was selected. An elementary expression selected from a C1 reading should still receive its own appropriate CEFR classification.
+
 ## Initial indexes
 
 The expected operations suggest these starting indexes:
@@ -326,7 +363,7 @@ CREATE INDEX idx_cards_generation_queue
 CREATE INDEX idx_cards_scope_expression
   ON cards(
     target_language,
-    difficulty,
+    expression_difficulty,
     topic,
     expression_normalized
   );
@@ -397,13 +434,11 @@ The first version can store one active instruction record per purpose and create
 
 ## AI-related workflow
 
-### 1. Add expressions in groups
+### 1. Collect selected expressions
 
-For the selected target language, difficulty, and topic, the learner can request expressions in fixed-size groups such as five at a time.
+The application inserts one `queued` card record for each expression the learner chooses in a reading. The same insertion mechanism is used when an expression comes from a selection inside an existing card.
 
-The application inserts one `queued` card record per expression. The same insertion mechanism is used when an expression comes from a selection inside an existing card.
-
-At this point the record contains configuration and expression data, but its generated fields are still `NULL`.
+At this point the record contains configuration and expression data, but its generated fields, including `expression_difficulty`, are still `NULL`.
 
 ### 2. Periodically claim a batch
 
@@ -431,7 +466,8 @@ For every returned item, the result processor validates:
 - that it is still in a state that accepts the result;
 - that expression, context, translations, and offsets satisfy the schema;
 - that the context slice identified by the offsets equals the focus expression;
-- that the requested language, difficulty, and topic still match the card.
+- that `expression_difficulty` is a valid A1–C2 value;
+- that the requested language and topic still match the card.
 
 After successful validation, it stores:
 
@@ -439,6 +475,7 @@ After successful validation, it stores:
 - focus offsets;
 - expression translation;
 - context translation;
+- AI-assigned expression difficulty;
 - the AI instruction reference;
 - completion timestamps and diagnostic metadata.
 
@@ -497,7 +534,7 @@ GROUP BY target_language, COALESCE(expression_normalized, expression)
 HAVING active_occurrences > 0;
 ```
 
-The exact query may also filter by difficulty, topic, or the learner's current scope.
+The exact query may also filter by `expression_difficulty`, topic, or the learner's current scope.
 
 ### B. Remove an early-stage entry
 
@@ -599,6 +636,51 @@ The lower group contains expressions whose card generation has completed.
 - Meaning of the count: the number of cards recorded for that canonical expression, including previous learning history according to the application's counting rule.
 
 Different observed forms can therefore appear under one chip. For example, cards created from `les maisons`, `maison`, and `maisons` can contribute to the blue `maison` chip.
+
+### Difficulty filter counts
+
+The card view can show the number of currently available expressions beside each difficulty option:
+
+```text
+All available (38)
+A1 (4)
+A2 (7)
+B1 (12)
+B2 (9)
+C1 (5)
+C2 (1)
+```
+
+These numbers are not stored as application state or as cached totals. The UI queries the current database contents whenever it needs them so the values remain accurate as cards are generated, accepted, discarded, or otherwise change status.
+
+Each count represents distinct canonical expressions, using `expression_normalized`, rather than the number of card rows. Only cards that:
+
+- have completed AI processing;
+- have `ready` status;
+- belong to the currently selected target language;
+- belong to the currently selected topic;
+- have a non-null `expression_normalized` and `expression_difficulty`;
+
+are included.
+
+The A1–C2 values are grouped by `expression_difficulty`. **All available** counts the distinct `expression_normalized` values across every difficulty level within the same language, topic, and `ready` scope. It should be calculated directly rather than by adding the displayed level counts, because the same canonical expression could otherwise be counted more than once if inconsistent AI classifications exist in separate card records.
+
+A starting query for the per-level values is:
+
+```sql
+SELECT
+  expression_difficulty,
+  COUNT(DISTINCT expression_normalized) AS available_expression_count
+FROM cards
+WHERE target_language = ?
+  AND topic = ?
+  AND status = 'ready'
+  AND expression_normalized IS NOT NULL
+  AND expression_difficulty IS NOT NULL
+GROUP BY expression_difficulty;
+```
+
+The chip count and the difficulty-filter count have different meanings. A blue chip can show how many card records or historical occurrences exist for one canonical expression. The difficulty selector shows how many distinct, AI-processed expressions are currently available to study within the selected topic.
 
 ### Transition between groups
 

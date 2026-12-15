@@ -99,6 +99,12 @@ Normal background card generation
 
 This keeps the discovery feature connected to the same card lifecycle instead of building a parallel card system.
 
+## Finding an unfinished reading
+
+The initial design keeps only one unfinished reading at a time. Because that reading belongs to a particular language, difficulty level, and topic, changing the selectors may make it difficult to remember the combination under which it was saved.
+
+A later version could provide a small overview or navigation option that shows the unfinished reading together with its language, difficulty level, and topic. This would let the learner return to it without remembering the selector combination under which it was saved.
+
 ## Questions to decide later
 
 - Should discovery texts be generated on demand or kept in a prepared pool?

@@ -1,0 +1,64 @@
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { basename, dirname, join, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { spawnSync } from "node:child_process";
+
+const scriptDirectory = dirname(fileURLToPath(import.meta.url));
+const outputDirectory = resolve(scriptDirectory, "..");
+const viewport = { width: 1086, height: 1448 };
+
+const pages = [
+  ["reading.html", "reading-view-html.png"],
+  ["level-selector.html", "reading-level-selector-html.png"],
+  ["topic-selector.html", "reading-topic-selector-html.png"],
+];
+
+const browserCandidates = [
+  process.env.CHROME_BIN,
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "/Applications/Chromium.app/Contents/MacOS/Chromium",
+].filter(Boolean);
+
+const browser = browserCandidates.find((candidate) => existsSync(candidate));
+
+if (!browser) {
+  throw new Error("No Chrome or Chromium executable was found. Set CHROME_BIN and run the script again.");
+}
+
+const profileDirectory = mkdtempSync(join(tmpdir(), "vocabulary-mockups-"));
+
+try {
+  for (const [sourceName, outputName] of pages) {
+    const sourcePath = resolve(scriptDirectory, sourceName);
+    const outputPath = resolve(outputDirectory, outputName);
+    const result = spawnSync(
+      browser,
+      [
+        "--headless=new",
+        "--disable-gpu",
+        "--no-first-run",
+        "--no-default-browser-check",
+        "--allow-file-access-from-files",
+        "--run-all-compositor-stages-before-draw",
+        "--virtual-time-budget=1000",
+        `--user-data-dir=${profileDirectory}`,
+        `--window-size=${viewport.width},${viewport.height}`,
+        "--force-device-scale-factor=1",
+        `--screenshot=${outputPath}`,
+        pathToFileURL(sourcePath).href,
+      ],
+      { encoding: "utf8" },
+    );
+
+    if (result.status !== 0) {
+      throw new Error(
+        `Failed to render ${basename(sourcePath)}.\n${result.stdout ?? ""}\n${result.stderr ?? ""}`,
+      );
+    }
+
+    process.stdout.write(`Rendered ${outputName}\n`);
+  }
+} finally {
+  rmSync(profileDirectory, { recursive: true, force: true });
+}

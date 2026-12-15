@@ -12,7 +12,7 @@
 
 Vocabulary App 2.0 now has two distinct learning activities:
 
-1. reading an article and discovering useful expressions;
+1. completing a reading and discovering useful expressions;
 2. creating and studying vocabulary cards.
 
 The start page provides a calm, minimal entry point to both activities. It also establishes the active target language before the learner enters either workflow.
@@ -150,9 +150,9 @@ Recommended icon treatment:
 
 ### Read an article
 
-This opens the article-reading flow documented in [Article Reading and Expression Discovery Flow](article-reading-flow.md). The language selected on the start page becomes the article's target language.
+This opens the flow documented in [Reading and Expression Discovery Flow](reading-flow.md). The language selected on the start page becomes the reading's target language.
 
-The article view then allows the learner to choose a difficulty level and topic before reading and selecting expressions.
+The Reading view then allows the learner to choose a difficulty level and topic before reading and selecting expressions.
 
 ### Create cards
 

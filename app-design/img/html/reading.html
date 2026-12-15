@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=1086, initial-scale=1">
+    <title>Reading Mockup</title>
+    <link rel="stylesheet" href="css/tokens.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/views.css">
+  </head>
+  <body>
+    <main class="mockup-page" aria-label="Reading mockup">
+      <nav class="reading-controls" aria-label="Reading filters">
+        <button class="selector-trigger selector-trigger--level" type="button" data-destination="level-selector.html">
+          <span>B1</span>
+          <span class="selector-chevron" aria-hidden="true"></span>
+        </button>
+        <button class="selector-trigger selector-trigger--topic" type="button" data-destination="topic-selector.html">
+          <span>Everyday life</span>
+          <span class="selector-chevron" aria-hidden="true"></span>
+        </button>
+      </nav>
+
+      <button class="close-action" type="button" aria-label="Close reading">
+        <span class="close-icon" aria-hidden="true"></span>
+      </button>
+
+      <p class="reading-instruction">Highlight words and expressions for studying</p>
+
+      <section class="reading-scroll-region" aria-label="Scrollable reading content">
+        <article class="reading-content" lang="fr">
+          <h1>Un samedi au marché</h1>
+
+          <p>
+            Samedi matin, Léa <mark>se rend au</mark> marché de son quartier. Elle aime
+            <mark>prendre son temps</mark> pour regarder les étals et discuter avec les commerçants.
+          </p>
+
+          <p>Aujourd’hui, elle cherche des produits frais pour préparer un déjeuner avec ses amis.</p>
+
+          <p>
+            Devant le stand de légumes, <mark>elle hésite</mark> entre plusieurs recettes. Le vendeur lui conseille
+            des tomates mûres et des herbes parfumées.
+          </p>
+
+          <p>
+            Un peu plus loin, elle aperçoit une petite boulangerie qui vient d’ouvrir. L’odeur du pain chaud lui
+            donne envie de changer son menu.
+          </p>
+
+          <p>Elle décide finalement de préparer un repas simple, mais généreux.</p>
+
+          <p>
+            Avant de rentrer, elle s’arrête à la terrasse d’un café et note les expressions qu’elle souhaite
+            apprendre.
+          </p>
+        </article>
+      </section>
+
+      <footer class="action-row" aria-label="Reading actions">
+        <button class="action-button action-button--danger" type="button">Discard article</button>
+        <button class="action-button action-button--neutral" type="button">Save for later</button>
+        <button class="action-button action-button--primary" type="button">Create cards</button>
+      </footer>
+    </main>
+
+    <script>
+      document.querySelectorAll("[data-destination]").forEach((control) => {
+        control.addEventListener("click", () => {
+          window.location.href = control.dataset.destination;
+        });
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,61 @@
+@font-face {
+  font-family: "DM Sans";
+  src: url("../fonts/dm-sans-400.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "DM Sans";
+  src: url("../fonts/dm-sans-500.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 500;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "DM Sans";
+  src: url("../fonts/dm-sans-600.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 600;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "DM Sans";
+  src: url("../fonts/dm-sans-700.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 700;
+  font-display: block;
+}
+
+:root {
+  --canvas-width: 1086px;
+  --canvas-height: 1448px;
+  --page-gutter: 116px;
+
+  --font-family: "DM Sans", sans-serif;
+  --text-primary: #111217;
+  --text-secondary: #303342;
+  --primary-blue: #0c55f5;
+  --inactive-background: #eef3fb;
+  --inactive-text: #8fa7cc;
+  --highlight-yellow: #ffda69;
+  --neutral-control: #eef0f4;
+  --neutral-border: #d7d9df;
+  --danger-background: #ffd9d6;
+  --danger-text: #e51d18;
+
+  --close-icon-size: 56px;
+  --close-hit-size: 72px;
+  --close-top: 100px;
+  --close-right: 52px;
+
+  --selector-height: 56px;
+  --selector-gap: 18px;
+  --reading-selector-row-width: 528px;
+  --action-height: 66px;
+  --action-gap: 16px;
+  --action-bottom: 108px;
+}

@@ -1,0 +1,119 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: var(--canvas-width);
+  height: var(--canvas-height);
+  margin: 0;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+body,
+button {
+  font-family: var(--font-family);
+}
+
+button {
+  color: inherit;
+}
+
+.mockup-page {
+  position: relative;
+  width: var(--canvas-width);
+  height: var(--canvas-height);
+  overflow: hidden;
+  background: #ffffff;
+  color: var(--text-primary);
+}
+
+.close-action {
+  position: absolute;
+  z-index: 20;
+  top: var(--close-top);
+  right: var(--close-right);
+  display: grid;
+  width: var(--close-hit-size);
+  height: var(--close-hit-size);
+  padding: 0;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.close-icon {
+  position: relative;
+  display: block;
+  width: var(--close-icon-size);
+  height: var(--close-icon-size);
+}
+
+.close-icon::before,
+.close-icon::after {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: var(--close-icon-size);
+  height: 7px;
+  border-radius: 999px;
+  background: #050505;
+  content: "";
+  transform-origin: center;
+}
+
+.close-icon::before {
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.close-icon::after {
+  transform: translateY(-50%) rotate(-45deg);
+}
+
+.close-action:focus-visible,
+.selector-trigger:focus-visible,
+.action-button:focus-visible,
+.level-option:focus-visible,
+.topic-option:focus-visible {
+  outline: 4px solid rgba(12, 85, 245, 0.3);
+  outline-offset: 5px;
+}
+
+.action-row {
+  position: absolute;
+  z-index: 10;
+  right: var(--page-gutter);
+  bottom: var(--action-bottom);
+  left: var(--page-gutter);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--action-gap);
+}
+
+.action-button {
+  height: var(--action-height);
+  padding: 0 20px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 25px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.action-button--danger {
+  background: var(--danger-background);
+  color: var(--danger-text);
+}
+
+.action-button--neutral {
+  border-color: var(--neutral-border);
+  background: var(--neutral-control);
+  color: var(--text-primary);
+}
+
+.action-button--primary {
+  background: var(--primary-blue);
+  color: #ffffff;
+}

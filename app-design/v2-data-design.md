@@ -142,7 +142,7 @@ New cards can originate in two ways:
 
 Neither source should trigger immediate, individual AI generation.
 
-Instead, the application will store the expressions in D1 and display them as a visible generation queue. The UI can represent each queued expression as a small text chip or bubble.
+Instead, the application will store the expressions in D1 and display them as a visible generation queue. The UI separates the chips into a gray pending group and a blue ready group. The detailed interaction is described later in this document under **Queue chip UI design**.
 
 ### Initially empty queue
 
@@ -175,6 +175,12 @@ The learner can continue reading existing cards while the system works in the ba
 
 An occurrence count is valuable because seeing an expression again may indicate that the learner previously studied it and later forgot it. Repetition is therefore not automatically an error. It should be visible information that helps the learner decide whether another card is useful.
 
+The upper pending group shows gray chips for expressions that are queued or being generated. These chips display the exact highlighted `expression`, because no AI-produced canonical form exists yet. They do not show occurrence counts and are not grouped together.
+
+The lower ready group shows blue chips for completed cards. Its label and occurrence count use the pair `(target_language, expression_normalized)` as their stable grouping key. Cards containing different observed forms of the same canonical expression can therefore appear as one understandable chip with one combined count. The exact observed `expression` remains available inside each individual card and context.
+
+When generation completes, the gray source chip disappears from the pending group. The corresponding blue canonical chip is created or its count is increased in the ready group. This transition must not delay the initial database write or block study while the application waits for AI normalization.
+
 ## Simplified selection model
 
 Selection remains available, initially with pencil input on the tablet, but its purpose becomes narrower:
@@ -199,7 +205,7 @@ The card needs the following information:
 | --- | --- |
 | `id` | Stable application identifier for the card or queued card request. |
 | `expression` | The exact word or phrase shown to the learner. |
-| `expression_normalized` | A normalized representation used for grouping and occurrence counts. |
+| `expression_normalized` | The AI-produced canonical learning form used as the queue-chip label and grouping key: normally a noun without its article and in singular, a verb in the infinitive, or a complete fixed expression or verb pattern when its additional words carry meaning. It may be temporarily empty until background AI processing begins. |
 | `status` | Current position in the card lifecycle. |
 | `context` | Generated sentence or text; empty until generation completes. |
 | `focus_start` | Start offset of the exact expression occurrence in `context`. |
@@ -267,7 +273,7 @@ CREATE TABLE cards (
   id TEXT PRIMARY KEY NOT NULL,
 
   expression TEXT NOT NULL,
-  expression_normalized TEXT NOT NULL,
+  expression_normalized TEXT, -- AI-produced canonical grouping and learning form
   status TEXT NOT NULL DEFAULT 'queued'
     CHECK (status IN (
       'queued',
@@ -338,14 +344,43 @@ No unique constraint should prevent repeated expressions. Repeated cards for one
 
 ## Expression normalization
 
-Occurrence counts need a stable grouping key. The application should derive `expression_normalized` in server code using one documented rule, for example:
+Occurrence counts and queue chips need a stable grouping key. The `expression` column preserves the exact form shown or selected in the learning material. The `expression_normalized` column stores a canonical learning form that allows different inflected occurrences of the same expression to be grouped together and displayed under one understandable label.
 
-- trim surrounding whitespace;
-- normalize Unicode consistently;
-- apply language-appropriate case handling when appropriate;
-- preserve the original expression separately for display.
+The AI generation process is responsible for producing this value according to one documented, language-aware rule.
 
-Normalization must be language-aware enough not to merge expressions that are meaningfully different. It should support grouping, not rewrite what the learner sees.
+Basic mechanical normalization includes:
+
+- trimming surrounding whitespace;
+- collapsing accidental repeated whitespace;
+- normalizing Unicode consistently;
+- applying language-appropriate case handling where it does not change meaning.
+
+The canonical linguistic form should follow these initial rules:
+
+- **Nouns:** store the noun without its article and in singular when a natural singular form exists.
+- **Plural-only nouns:** preserve the plural when the noun is normally used only in plural, or when changing it to singular would change or distort its meaning.
+- **Verbs:** store the infinitive.
+- **Pronominal verbs:** preserve the pronominal marker when it is part of the verb being learned.
+- **Verb patterns and complements:** preserve a preposition or other complement marker when it identifies a particular use, construction, or meaning of the verb.
+- **Fixed multiword expressions:** preserve the complete expression as one learning unit. Apply the noun and verb rules inside it only when the result remains natural and does not destroy the fixed expression.
+
+Illustrative French examples:
+
+| Observed form | `expression_normalized` | Reason |
+| --- | --- | --- |
+| `les maisons` | `maison` | Article removed and noun changed to singular. |
+| `vacances` | `vacances` | Commonly used as a plural noun in this meaning. |
+| `pensait à` | `penser à` | Verb changed to infinitive and its meaningful preposition preserved. |
+| `se souvenait de` | `se souvenir de` | Pronominal form and complement pattern preserved. |
+| `avait besoin de` | `avoir besoin de` | Fixed multiword expression preserved in canonical form. |
+
+This means that `jouer`, `jouer à`, and `jouer de`, for example, may remain separate normalized expressions when the complement pattern represents a different use worth learning separately.
+
+The normalized form must support grouping without erasing meaningful distinctions. It is not necessarily a simple lowercase transformation and it must never replace the original `expression` used for display and exact context highlighting.
+
+The AI generation result must include `expression_normalized`. Choosing the correct lemma, preserving a fixed expression, and identifying a meaningful verb complement are linguistic tasks and therefore belong to the AI processor. The server only validates technical constraints such as type, length, and normalized whitespace before storing the value; it does not attempt to derive the canonical linguistic form itself.
+
+Until that AI result exists, `expression_normalized` may be `NULL` and the queue temporarily displays the original `expression`. A successful generation result must populate the field before the card becomes `ready`.
 
 ## Saving AI instructions
 
@@ -446,8 +481,8 @@ Conceptually:
 ```sql
 SELECT
   target_language,
-  expression_normalized,
-  MIN(expression) AS display_expression,
+  COALESCE(expression_normalized, expression) AS expression_key,
+  MIN(COALESCE(expression_normalized, expression)) AS display_expression,
   COUNT(*) AS total_occurrences,
   SUM(CASE WHEN status = 'anki' THEN 1 ELSE 0 END) AS anki_occurrences,
   SUM(
@@ -458,7 +493,7 @@ SELECT
   ) AS active_occurrences
 FROM cards
 WHERE status != 'discarded'
-GROUP BY target_language, expression_normalized
+GROUP BY target_language, COALESCE(expression_normalized, expression)
 HAVING active_occurrences > 0;
 ```
 
@@ -513,13 +548,96 @@ The learner can decide not to continue with a particular card. Setting its state
 
 This differs from deletion: discard keeps history and can support later analytics or debugging.
 
+## Queue chip UI design
+
+The expression queue makes a clear visual distinction between work that is still waiting for AI generation and cards that are already complete.
+
+The UI uses two vertically separated chip groups:
+
+1. gray pending chips at the top;
+2. blue ready chips below them.
+
+### Visual mockup
+
+The mockup uses the visual language of the previous Vocabulary Study application: a white tablet workspace, restrained gray borders, rounded controls, blue primary actions, and pale-yellow context highlighting. The surrounding application is de-emphasized so the queue behavior remains the focus.
+
+![Queue chip UI mockup with the surrounding application de-emphasized](img/queue-chip-ui-mockup.png)
+
+### Compact wireframe
+
+```text
+Preparing
+[ les maisons ]  [ se souvenait de ]
+[ avait besoin de ]
+
+Ready to study
+[ maison  3 ]  [ se souvenir de  2 ]
+[ avoir besoin de  1 ]
+```
+
+### Pending group
+
+The upper group contains cards with `queued` or `generating` status.
+
+- Chip color: gray or another neutral theme color.
+- Label: the exact highlighted `expression` selected by the learner.
+- Width: fit the label content with consistent horizontal padding; do not use a fixed chip width or leave unnecessary trailing space.
+- Count: not shown.
+- Grouping: not performed because `expression_normalized` is not available yet.
+- Status cue: the gray styling and the group-level “Preparing” label show that the chip is unfinished; no per-chip ellipsis or spinner is needed.
+
+The chip appears immediately after the expression is stored in D1. The learner does not wait for AI normalization before seeing it.
+
+### Ready group
+
+The lower group contains expressions whose card generation has completed.
+
+- Chip color: blue or the application's primary ready-state color.
+- Label: `expression_normalized`, the canonical form returned by the AI.
+- Count: shown beside the label.
+- Grouping key: `(target_language, expression_normalized)`.
+- Meaning of the count: the number of cards recorded for that canonical expression, including previous learning history according to the application's counting rule.
+
+Different observed forms can therefore appear under one chip. For example, cards created from `les maisons`, `maison`, and `maisons` can contribute to the blue `maison` chip.
+
+### Transition between groups
+
+When AI generation finishes successfully:
+
+1. the gray chip representing the original selected form is removed;
+2. the returned `expression_normalized` identifies the destination blue chip;
+3. an existing blue chip receives an updated count, or a new blue chip is created;
+4. the complete card becomes available for the normal study action.
+
+```text
+[ les maisons ]
+          │ generation completed
+          ▼
+[ maison  3 ]
+```
+
+The transition may be animated subtly, but it should not interrupt the learner or move the page unexpectedly.
+
+### Empty states
+
+If no expressions are waiting, the pending group can be hidden or show a short message such as “Nothing is being prepared.”
+
+If no generated cards are ready, the ready group can show “No cards are ready yet.” The pending group remains visible so the learner can still understand that work is in progress.
+
+### Accessibility
+
+Color must not be the only status indicator. The section headings, status text, or a small progress symbol distinguish pending and ready chips for users who cannot rely on gray and blue alone.
+
+The count should have an accessible label such as “3 cards for maison” rather than being announced as an unexplained number.
+
 ## UI consequences
 
 The proposed data model supports a more continuous interface:
 
 - the current study cards remain usable while generation is running;
-- queued expressions appear immediately as chips;
-- chips can visually distinguish `queued`, `generating`, and `ready`;
+- queued and generating expressions appear immediately as gray chips using their original highlighted form and no count;
+- completed expressions move to a separate blue group that uses `expression_normalized` as the label and grouping key;
+- the blue chip displays the combined occurrence count for that canonical expression;
 - occurrence counts reveal prior exposure;
 - ready cards can be pulled into study explicitly;
 - translations appear instantly from stored data;

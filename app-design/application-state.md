@@ -13,8 +13,8 @@ This is a cross-cutting application concern because restoration affects the Star
 | `application-state.md` | Defines the single persisted application-state record, its columns, and how each view restores them. |
 | `start-page.md` | Describes the global, persistent target-language selection. |
 | `reading-flow.md` | Describes restoring the last reading level, topic, and active reading. |
-| `create-cards-flow.md` | Should describe restoring the last card topic, level filter, and active card set when that document is created. |
-| `v2-data-design.md` | Defines the required tables, the AI-assigned card difficulty, and the live difficulty-counting rules used by the current queue interface. |
+| `create-cards-flow.md` | Describes restoring the last card topic, level filter, and active card set in the learner-facing Create Cards workflow. |
+| `v2-data-design.md` | Defines the card schema, AI-assigned difficulty, live counting queries, and background generation workflow. |
 
 The feature-specific documents describe the user experience. This document remains the source of truth for the shared persistence and restoration rules.
 

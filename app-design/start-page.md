@@ -156,7 +156,7 @@ The Reading view then allows the learner to choose a difficulty level and topic 
 
 ### Create cards
 
-This opens the existing vocabulary-card and Expression queue interface documented in [Vocabulary App 2.0: Data Design and Background Generation Plan](v2-data-design.md).
+This opens the vocabulary-card and Expression queue interface documented in [Create Cards Flow](create-cards-flow.md).
 
 The language selected on the start page becomes the active target language for the card and queue workflow.
 

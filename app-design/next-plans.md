@@ -4,7 +4,7 @@
 
 The following ideas are possible later additions to Vocabulary App 2.0. They are not final decisions yet. The purpose of this document is only to preserve the direction for later consideration.
 
-The current baseline remains the database-driven workflow described in [Vocabulary App 2.0: Data Design and Background Generation Plan](v2-data-design.md).
+The current baseline remains the database-driven direction described in [Vocabulary App 2.0: Design Rationale](v2-design-rationale.md), with its learner workflow and implementation detailed in [Create Cards Flow](create-cards-flow.md) and [Card Data Model and Background Generation](v2-data-design.md).
 
 ## A dedicated Work processor for card generation
 

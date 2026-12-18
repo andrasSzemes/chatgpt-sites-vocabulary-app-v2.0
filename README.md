@@ -21,6 +21,26 @@ The design is documented in three layers:
 - [Create Cards flow](app-design/02b-create-cards-flow.md) defines the learner-facing queue and card workflow;
 - [Card data model and background generation](app-design/04-version-2-data-design.md) defines the schema, lifecycle, queries, and Work processing.
 
+### Mockups
+
+<p align="center">
+  <img
+    src="app-design/img/start-page-home-mockup.png"
+    alt="Vocabulary App start page"
+    width="32%"
+  >
+  <img
+    src="app-design/img/reading-view-html.png"
+    alt="Article reading and expression discovery view"
+    width="32%"
+  >
+  <img
+    src="app-design/img/create-cards-view.png"
+    alt="Create Cards study view"
+    width="32%"
+  >
+</p>
+
 ## Sites runtime
 
 The supported server-side runtime in Sites is Cloudflare Workers. A Worker is a lightweight, isolated JavaScript execution unit built on V8 and activated by incoming requests on Cloudflare's global network.

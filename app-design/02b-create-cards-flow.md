@@ -4,7 +4,7 @@
 
 This document defines the learner-facing Create Cards workflow in Vocabulary App 2.0. It covers how expressions enter the queue, how pending and completed cards are presented, and which actions remain available without waiting for AI.
 
-The reasons for this workflow are documented in [Vocabulary App 2.0: Design Rationale](v2-design-rationale.md). The supporting schema and background processor are documented in [Vocabulary App 2.0: Card Data Model and Background Generation](v2-data-design.md).
+The reasons for this workflow are documented in [Vocabulary App 2.0: Design Rationale](01-version-2-design-rationale.md). The supporting schema and background processor are documented in [Vocabulary App 2.0: Card Data Model and Background Generation](04-version-2-data-design.md).
 
 ## Overview
 
@@ -28,7 +28,7 @@ Saved to Anki
 
 ## Restored Create Cards state
 
-Opening Create Cards restores the state defined in [Application State and View Restoration](application-state.md):
+Opening Create Cards restores the state defined in [Application State and View Restoration](03-application-state.md):
 
 - `cards_topic`, the last selected topic;
 - `cards_filter`, the last selected CEFR filter or `all`;
@@ -49,7 +49,7 @@ Both sources join the same queue. Neither starts an immediate individual AI requ
 
 Finishing a reading sends every selected expression into the Create Cards queue. The selected forms appear immediately in the pending group using the exact highlighted text.
 
-The Reading flow is specified separately in [Reading and Expression Discovery Flow](reading-flow.md).
+The Reading flow is specified separately in [Reading and Expression Discovery Flow](02a-reading-flow.md).
 
 ## Entry from an existing card
 

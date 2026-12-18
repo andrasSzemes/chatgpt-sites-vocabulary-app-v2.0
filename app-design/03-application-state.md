@@ -4,17 +4,17 @@
 
 Vocabulary App 2.0 should preserve the meaningful working state of each learning activity in the database. When the learner returns to **Read an article** or **Create cards**, the application should restore the most recent state of that view instead of starting from its defaults.
 
-This is a cross-cutting application concern because restoration affects the Start Page, the reading flow, the card workflow, and the data model. It is therefore documented separately rather than treated as a future idea in `next-plans.md`.
+This is a cross-cutting application concern because restoration affects the Start Page, the reading flow, the card workflow, and the data model. It is therefore documented separately rather than treated as a future idea in `05-next-plans.md`.
 
 ## Documentation ownership
 
 | Document | Responsibility |
 | --- | --- |
-| `application-state.md` | Defines the single persisted application-state record, its columns, and how each view restores them. |
-| `start-page.md` | Describes the global, persistent target-language selection. |
-| `reading-flow.md` | Describes restoring the last reading level, topic, and active reading. |
-| `create-cards-flow.md` | Describes restoring the last card topic, level filter, and active card set in the learner-facing Create Cards workflow. |
-| `v2-data-design.md` | Defines the card schema, AI-assigned difficulty, live counting queries, and background generation workflow. |
+| `03-application-state.md` | Defines the single persisted application-state record, its columns, and how each view restores them. |
+| `02-start-page.md` | Describes the global, persistent target-language selection. |
+| `02a-reading-flow.md` | Describes restoring the last reading level, topic, and active reading. |
+| `02b-create-cards-flow.md` | Describes restoring the last card topic, level filter, and active card set in the learner-facing Create Cards workflow. |
+| `04-version-2-data-design.md` | Defines the card schema, AI-assigned difficulty, live counting queries, and background generation workflow. |
 
 The feature-specific documents describe the user experience. This document remains the source of truth for the shared persistence and restoration rules.
 

@@ -57,6 +57,18 @@ Cloudflare Worker
 
 Static Sites can be deployed as generated HTML, CSS, JavaScript, and assets without a Worker. A Site with server-side behavior, API routes, or full-stack rendering is deployed as a Worker-backed application.
 
+In this application, the Cloudflare Worker and ChatGPT Work have separate responsibilities. The Worker is the application backend: it serves API requests, manages the card lifecycle, reads and writes D1, validates data, and remains the source of truth. ChatGPT Work performs the longer-running AI tasks, such as generating contexts and translations, normalizing expressions, and assigning CEFR difficulty levels. The Worker sends a generation task to Work through an MCP Event, and Work returns the result through an MCP tool so the Worker can validate and store it. This keeps AI processing asynchronous and allows the learner to continue using database-backed features while new cards are being prepared.
+
+```text
+Site UI
+   │ API request
+   ▼
+Cloudflare Worker ◄────► D1
+   │ MCP Event             ▲
+   ▼                       │ validated result
+ChatGPT Work ── MCP tool ──┘
+```
+
 ## Technical notes
 
 - [Sites hosting manifest and its variants](gathered-knowledge/sites-hosting-json.md)

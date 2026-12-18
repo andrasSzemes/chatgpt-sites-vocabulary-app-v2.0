@@ -38,14 +38,16 @@
   --font-family: "DM Sans", sans-serif;
   --text-primary: #111217;
   --text-secondary: #303342;
-  --primary-blue: #0c55f5;
-  --inactive-background: #eef3fb;
-  --inactive-text: #8fa7cc;
-  --highlight-yellow: #ffda69;
-  --neutral-control: #eef0f4;
-  --neutral-border: #d7d9df;
-  --danger-background: #ffd9d6;
-  --danger-text: #e51d18;
+  --primary-blue: #3f6fae;
+  --inactive-background: #eef2f6;
+  --inactive-text: #8190a4;
+  --selection-highlight: #cfe0f5;
+  --neutral-control: #eef0f3;
+  --neutral-border: #d7dce3;
+  --danger-background: #f5e4e2;
+  --danger-text: #a45b57;
+  --action-soft-background: #f1f4f7;
+  --action-soft-border: #c7d0dc;
 
   --close-icon-size: 56px;
   --close-hit-size: 72px;

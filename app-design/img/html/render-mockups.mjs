@@ -9,6 +9,7 @@ const outputDirectory = resolve(scriptDirectory, "..");
 const viewport = { width: 1086, height: 1448 };
 
 const pages = [
+  ["start-page.html", "start-page-home-mockup.png"],
   ["reading.html", "reading-view-html.png"],
   ["level-selector.html", "reading-level-selector-html.png"],
   ["topic-selector.html", "reading-topic-selector-html.png"],

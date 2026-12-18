@@ -77,7 +77,7 @@ button {
 .action-button:focus-visible,
 .level-option:focus-visible,
 .topic-option:focus-visible {
-  outline: 4px solid rgba(12, 85, 245, 0.3);
+  outline: 4px solid rgba(63, 111, 174, 0.28);
   outline-offset: 5px;
 }
 

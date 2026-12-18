@@ -44,11 +44,14 @@ The start page uses [DM Sans](https://fonts.google.com/specimen/DM+Sans) as its 
 | Element | DM Sans style |
 | --- | --- |
 | Localized slogan | Bold, `700` |
-| Main action labels | Bold, `700` |
+| Main action labels | Semibold, `600` |
+| Main action descriptions | Regular, `400` |
 | `A project by Andras Szemes` | Regular, `400` |
 | Support text | Regular, `400` |
 
 The two footer lines use the same DM Sans Regular size and weight. Neither line is italicized or otherwise emphasized. Both use an understated medium neutral gray, approximately `#6B7280`, rather than the near-black used for primary labels.
+
+The Start Page shares the same restrained palette as Reading and Create Cards: a white page, muted `#3F6FAE` blue for interactive emphasis, near-white control surfaces, thin slate-gray borders, and subtle shadows. The HTML and CSS mockup is the source of truth for the exact values.
 
 When application code is initialized, the relevant web-font styles should include regular and bold weights:
 
@@ -76,9 +79,9 @@ Each language is represented by a small circular flag. The active language remai
 
 Recommended visual behavior:
 
-- flag diameter: approximately `36–44px` on tablet and desktop;
+- flag diameter: approximately `64–68px` on tablet and desktop;
 - space between flags: approximately `16–20px`;
-- active ring: `3px` using the application's primary blue;
+- active ring: `3px` using the application's muted `#3F6FAE` blue;
 - ring offset: `3–4px`, leaving a small gap around the flag;
 - inactive flags: approximately `60%` opacity, while the active flag remains at `100%`;
 - hover and keyboard-focus states must remain visible;
@@ -111,39 +114,34 @@ Each action consists of:
 
 - one large minimal icon;
 - its label directly below the icon;
+- one short secondary line explaining the activity;
 - a generous touch target covering the complete icon-and-label area.
+
+The initial supporting lines are:
+
+- **Read an article:** `Discover expressions in context`;
+- **Create cards:** `Study your collected expressions`.
 
 The design should avoid heavy rectangular cards around these actions. The icons themselves provide the primary visual structure, with a subtle hover, pressed, or focus treatment around the complete clickable area.
 
 ### Read an article icon
 
-Use the Lucide [`BookOpenText`](https://lucide.dev/icons/book-open-text) icon.
-
-It combines an open book with visible text lines, distinguishing the action from a generic library or saved-book feature. It communicates active reading rather than only stored content.
+The custom duotone SVG shows an open book with visible text lines and two pale-blue highlighted passages. The highlights connect the icon directly to the expression-discovery activity rather than representing only generic reading or stored books.
 
 ### Create cards icon
 
-Use the Lucide [`LayersPlus`](https://lucide.dev/icons/layers-plus) icon.
+The custom duotone SVG shows a small stack of rounded vocabulary cards with text lines and a separate blue plus badge. It communicates both the card object and the creation action more directly than the earlier abstract layers symbol.
 
-The stacked layers represent a set of vocabulary cards, while the plus sign communicates creating new study material. It is more specific to this workflow than a generic plus or document icon.
-
-Both icons come from the same [Lucide](https://lucide.dev/) visual system and are released under the ISC License. Using one icon family gives them matching stroke weight, proportions, and corner treatment.
-
-Once the application code is initialized with React, the icons can be used directly:
-
-```tsx
-import { BookOpenText, LayersPlus } from "lucide-react";
-
-<BookOpenText size={88} strokeWidth={1.5} aria-hidden="true" />
-<LayersPlus size={88} strokeWidth={1.5} aria-hidden="true" />
-```
+Both icons are maintained as inline SVG in [`start-page.html`](img/html/start-page.html). They share the same primary stroke, lighter secondary strokes, rounded geometry, and visual weight without depending on an external icon package.
 
 Recommended icon treatment:
 
-- size: approximately `80–96px` on tablet and desktop;
-- stroke width: `1.5`, keeping the appearance light and refined;
-- color: the application's primary blue or a dark neutral;
-- labels: centered and placed approximately `12–16px` below the icons;
+- size: approximately `115–125px` of visible icon artwork on tablet and desktop;
+- primary strokes: muted `#3F6FAE` blue with lighter `#829FC3` details;
+- pale-blue filled details provide emphasis without making the icons feel solid or heavy;
+- surface: a subtle blue-gray gradient inside a circular background with a thin slate-gray border and soft shadow;
+- labels: centered and placed approximately `20–24px` below the circular icon surfaces;
+- descriptions: centered below the labels in `18px` regular gray text;
 - both action areas must have clear keyboard focus and pressed states.
 
 ## Action destinations
@@ -194,9 +192,11 @@ The initial visual mockup uses:
 - **Un mot par jour fait toute la différence.** because French is selected;
 - French as the initially selected language;
 - a blue circular selection ring around the French flag;
-- Lucide `BookOpenText` for **Read an article**;
-- Lucide `LayersPlus` for **Create cards**;
+- a custom highlighted open-book SVG for **Read an article**;
+- a custom stacked-card SVG with a plus badge for **Create cards**;
 - two equal circular action surfaces side by side in the tablet layout, with their labels below;
+- short explanatory lines that visually connect each action icon to its purpose;
+- a white page with near-white action surfaces, thin borders, subtle shadows, and muted `#3F6FAE` icon strokes;
 - DM Sans for every visible text element, with both footer lines using the same Regular style;
 - the author and coffee note in the lower-right corner.
 

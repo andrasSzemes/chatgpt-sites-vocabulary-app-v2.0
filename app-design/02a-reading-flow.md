@@ -107,7 +107,7 @@ The shorter text shown in the visual mockup represents the structure of the view
 
 ## Selecting expressions
 
-The learner can highlight either a single word or a meaningful multiword expression. A selected passage receives the same pale-yellow treatment used elsewhere in the application.
+The learner can highlight either a single word or a meaningful multiword expression. A selected passage receives the same pale-blue treatment used on Create Cards.
 
 The basic interaction should support:
 
@@ -355,6 +355,8 @@ Only the reading content scrolls. The selectors, close action, and bottom action
 The level and topic selectors open as dedicated full-page views rather than dropdowns or modal panels. Choosing an option applies it and returns to the Reading view. Tapping the **X** or the otherwise empty page returns without changing the selection.
 
 The active-versus-muted treatment follows the same principle as the language selector on the Start Page, keeping selection states consistent across the application. The topic list becomes scrollable only when its options no longer fit in the available area.
+
+The Reading and Create Cards flows share the same restrained visual palette: muted `#3F6FAE` for active controls, pale `#CFE0F5` for text highlights, near-white selector surfaces, thin slate-gray borders, and subtle shadows. This visual alignment does not change the accepted Reading layouts or interaction model.
 
 ### Language-level composition
 

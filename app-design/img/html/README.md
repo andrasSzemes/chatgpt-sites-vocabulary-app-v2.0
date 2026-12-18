@@ -4,6 +4,7 @@ This directory is the editable design source for the Reading and Create Cards fl
 
 ## Views
 
+- [`start-page.html`](start-page.html): localized slogan, language selector, and two primary learning actions;
 - [`reading.html`](reading.html): focused reading view;
 - [`level-selector.html`](level-selector.html): full-page CEFR-level selector;
 - [`topic-selector.html`](topic-selector.html): full-page topic selector.
@@ -25,6 +26,7 @@ node app-design/img/html/render-mockups.mjs
 
 The renderer uses a local Chrome or Chromium installation and writes these files to `app-design/img/`:
 
+- `start-page-home-mockup.png`;
 - `reading-view-html.png`;
 - `reading-level-selector-html.png`;
 - `reading-topic-selector-html.png`;
@@ -38,6 +40,7 @@ Do not edit these PNG files directly. Update the HTML or shared CSS and regenera
 
 - `css/tokens.css`: shared font declarations, colors, dimensions, and spacing values;
 - `css/components.css`: shared page, close control, and action-button rules;
+- `css/start-page.css`: Start Page composition, flags, and action rules;
 - `css/views.css`: layout rules for the Reading view and its two selector views;
 - `css/create-cards.css`: layout and component rules for the Create Cards view;
 - `css/create-cards-filter.css`: full-page Create Cards difficulty-filter rules;

@@ -1,6 +1,6 @@
 .create-cards-page {
   --primary-blue: #3f6fae;
-  --highlight-yellow: #cfe0f5;
+  --selection-highlight: #cfe0f5;
   --neutral-control: #eef0f3;
   --neutral-border: #d7dce3;
   --danger-background: #f5e4e2;
@@ -263,7 +263,7 @@
 .study-context mark {
   padding: 1px 5px 2px;
   border-radius: 8px;
-  background: var(--highlight-yellow);
+  background: var(--selection-highlight);
   color: inherit;
 }
 

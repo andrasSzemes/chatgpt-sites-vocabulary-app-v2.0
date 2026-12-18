@@ -1,0 +1,357 @@
+.create-cards-page {
+  --primary-blue: #3f6fae;
+  --highlight-yellow: #cfe0f5;
+  --neutral-control: #eef0f3;
+  --neutral-border: #d7dce3;
+  --danger-background: #f5e4e2;
+  --danger-text: #a45b57;
+  --action-soft-background: #f1f4f7;
+  --action-soft-border: #c7d0dc;
+}
+
+.create-cards-controls {
+  position: absolute;
+  z-index: 10;
+  top: calc(var(--close-top) + (var(--close-hit-size) - var(--selector-height)) / 2);
+  left: 50%;
+  display: flex;
+  gap: var(--selector-gap);
+  height: var(--selector-height);
+  transform: translateX(-50%);
+}
+
+.cards-selector--difficulty {
+  width: 272px;
+}
+
+.cards-selector--topic {
+  width: 300px;
+}
+
+.cards-selector {
+  border-color: var(--action-soft-border);
+  border-radius: 999px;
+  background: #fbfcfe;
+  box-shadow: 0 2px 8px rgba(45, 63, 88, 0.07);
+  color: #303846;
+  font-size: 23px;
+  font-weight: 600;
+}
+
+.cards-selector .selector-chevron {
+  width: 12px;
+  height: 12px;
+  margin-left: 18px;
+  border-right: 3px solid var(--primary-blue);
+  border-bottom: 3px solid var(--primary-blue);
+  transform: translateY(-3px) rotate(45deg);
+}
+
+.selector-total {
+  margin-left: 5px;
+  color: #66738a;
+  font-weight: 600;
+}
+
+.create-cards-workspace {
+  position: absolute;
+  top: 204px;
+  right: 86px;
+  bottom: 24px;
+  left: 86px;
+  display: grid;
+  grid-template-rows: max-content max-content;
+  align-content: start;
+  gap: 30px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.queue-panel {
+  padding: 0 18px 24px;
+}
+
+.read-action {
+  display: inline-flex;
+  height: 48px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 20px;
+  border: 1px solid var(--action-soft-border);
+  border-radius: 999px;
+  background: #fbfcfe;
+  box-shadow: 0 2px 8px rgba(45, 63, 88, 0.07);
+  color: var(--primary-blue);
+  font-size: 18px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.read-action svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.queue-group {
+  margin-top: 0;
+}
+
+.group-heading {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 24px;
+  margin-bottom: 16px;
+}
+
+.group-heading h2 {
+  margin: 0;
+  font-size: 23px;
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.expression-chip {
+  display: inline-flex;
+  min-height: 52px;
+  align-items: center;
+  gap: 13px;
+  padding: 8px 20px;
+  border: 0;
+  border-radius: 999px;
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.expression-chip--pending {
+  background: #eceef2;
+  color: #333844;
+}
+
+.queue-overflow {
+  display: inline-flex;
+  min-height: 52px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 8px;
+  color: #697182;
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.queue-overflow strong {
+  font-weight: 700;
+}
+
+.occurrence-count {
+  display: grid;
+  min-width: 42px;
+  height: 36px;
+  padding: 0 9px;
+  place-items: center;
+  border-radius: 999px;
+  background: #e3e7ed;
+  color: #5a6475;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.study-card {
+  position: relative;
+  padding: 28px 112px 28px 28px;
+  border: 1px solid #dfe3eb;
+  border-radius: 32px;
+  background: #fbfcfe;
+}
+
+.study-area {
+  min-width: 0;
+}
+
+.study-card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.study-card-main {
+  width: 100%;
+}
+
+.expression-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+}
+
+.expression-content {
+  min-width: 0;
+  flex: 1;
+}
+
+.expression-heading {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.expression-heading h2 {
+  margin: 0;
+  font-size: 30px;
+  letter-spacing: -0.4px;
+  line-height: 1.1;
+}
+
+.difficulty-badge {
+  display: grid;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 10px;
+  place-items: center;
+  border-radius: 999px;
+  background: #eceef2;
+  color: #697182;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.selection-hint {
+  margin: 0 0 14px 18px;
+  color: #667086;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.context-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: flex-start;
+  gap: 13px;
+  margin-top: 20px;
+}
+
+.study-context {
+  padding: 29px 30px;
+  border: 1px solid #e1e4eb;
+  border-radius: 24px;
+  background: #ffffff;
+  font-size: 21px;
+  font-weight: 400;
+  line-height: 1.55;
+}
+
+.context-source {
+  margin: 0;
+}
+
+.study-context mark {
+  padding: 1px 5px 2px;
+  border-radius: 8px;
+  background: var(--highlight-yellow);
+  color: inherit;
+}
+
+.translation-icon-button {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  place-items: center;
+  border: 1px solid var(--action-soft-border);
+  border-radius: 50%;
+  background: var(--action-soft-background);
+  color: var(--primary-blue);
+  cursor: pointer;
+}
+
+.translation-icon-button svg,
+.card-action svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.translation-icon-button.is-active {
+  border-color: var(--primary-blue);
+  background: #e4e9ef;
+}
+
+.translation-value {
+  margin: 10px 0 0;
+  padding: 0;
+  color: var(--text-primary);
+  font-size: 21px;
+  font-weight: 400;
+  line-height: 1.55;
+}
+
+.translation-value--context {
+  margin: 18px 0 0;
+  padding-top: 18px;
+  border-top: 1px solid #dfe3eb;
+}
+
+.card-action-rail {
+  position: absolute;
+  top: 28px;
+  right: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.card-action {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.card-action--danger {
+  background: var(--danger-background);
+  color: var(--danger-text);
+}
+
+.card-action--neutral {
+  border-color: var(--neutral-border);
+  background: var(--neutral-control);
+  color: var(--text-primary);
+}
+
+.card-action--primary {
+  background: var(--primary-blue);
+  color: #ffffff;
+}
+
+.read-action:focus-visible,
+.expression-chip:focus-visible,
+.translation-icon-button:focus-visible,
+.card-action:focus-visible,
+.cards-selector:focus-visible {
+  outline: 4px solid rgba(83, 111, 150, 0.24);
+  outline-offset: 5px;
+}

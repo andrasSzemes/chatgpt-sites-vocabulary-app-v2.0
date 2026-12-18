@@ -14,7 +14,7 @@ This directory contains the product decisions, user flows, shared application be
    Defines generated readings, expression highlighting, saved reading progress, and how selected expressions enter card creation.
 
 4. **[Create Cards Flow](02b-create-cards-flow.md)**
-   Defines the expression queue, pending and ready cards, difficulty filters, study actions, and the Anki lifecycle.
+   Defines the Preparing queue, oldest-first study cards, difficulty filters, study actions, and the Anki lifecycle.
 
 5. **[Application State and View Restoration](03-application-state.md)**
    Defines the shared persistent state used to restore the Start Page, Reading, and Create Cards views.

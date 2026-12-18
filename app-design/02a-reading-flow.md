@@ -51,7 +51,7 @@ This adds a second, complementary activity to the application:
 
 The reading flow is available directly from the Start Page through its **Read an article** main action. This is the primary entry point when opening the application.
 
-A **Read an article** button should also appear next to the Expression queue. From the Create Cards view, it becomes the main way to discover new expressions instead of requesting automatically selected random cards.
+A **Read an article** button should also appear immediately after **Preparing** in the same row of the Create Cards view. It becomes the main way to discover new expressions instead of requesting automatically selected random cards.
 
 When the Reading flow is opened from the Create Cards view, the current card topic is carried into it. The difficulty level follows these rules:
 
@@ -61,7 +61,7 @@ When the Reading flow is opened from the Create Cards view, the current card top
 
 The topic and level passed from the Create Cards view apply to this entry into the Reading flow. They do not automatically overwrite the separately stored global Reading state.
 
-The action can remain available while cards are ready to study, but it becomes especially useful when the learner has no more expressions or cards to review.
+The action can remain available while study cards are available, but it becomes especially useful when the learner has no more expressions or cards to review.
 
 ## Reading length
 
@@ -134,7 +134,7 @@ Saving progress does not add the selected expressions to the generation queue ye
 
 This marks the reading activity as complete and sends every selected expression into the normal card-generation queue. The learner then returns to the Create Cards view.
 
-The selected forms appear immediately as gray **Preparing** chips. They use the exact highlighted text. When generation completes, they follow the existing queue behavior and move into the blue **Ready to study** group under their canonical forms.
+The selected forms appear immediately as gray **Preparing** chips using the exact highlighted text. When generation completes, the Preparing chip disappears and the completed card becomes eligible for the oldest-first study area. Its canonical expression, AI-assigned difficulty, and current available-card count are shown on the full card.
 
 ## Closing with the X button
 
@@ -163,7 +163,7 @@ Create cards
 Gray Preparing chips
       │
       ▼
-Blue Ready to study chips
+Oldest eligible completed cards
 ```
 
 This keeps the learner-facing model simple: readings help discover expressions, while the existing queue remains responsible for turning those expressions into study cards.

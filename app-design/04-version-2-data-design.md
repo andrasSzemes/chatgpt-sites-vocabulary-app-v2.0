@@ -13,7 +13,7 @@ The technical objective is to keep study database-driven while AI generation run
 | Term | Meaning in this document |
 | --- | --- |
 | Expression | The exact word or phrase selected by the learner. |
-| Normalized expression | The AI-produced canonical learning form used for grouping and queue labels. |
+| Normalized expression | The AI-produced canonical learning form used for card headings and grouping available-card counts. |
 | Context | The generated sentence or text containing the target expression. |
 | Focus offsets | The start and end positions of the exact expression occurrence inside the context. |
 | Card | One expression together with its generated context, offsets, translations, and lifecycle state. A newly queued expression is an incomplete card. |
@@ -33,7 +33,7 @@ The initial table is intentionally wide. The priority is to capture every value 
 | --- | --- |
 | `id` | Stable application identifier for the card or queued request. |
 | `expression` | Exact word or phrase selected by the learner. |
-| `expression_normalized` | AI-produced canonical form used as the ready-chip label and grouping key. |
+| `expression_normalized` | AI-produced canonical form used as the card heading and grouping key for available-card counts. |
 | `status` | Current position in the card lifecycle. |
 | `context` | Generated sentence or text; empty until generation completes. |
 | `focus_start` | Start offset of the exact expression occurrence in `context`. |
@@ -154,7 +154,7 @@ A card does not inherit the difficulty of the reading or other source from which
 
 ## Expression normalization
 
-`expression` preserves the exact selected form used for display and context highlighting. `expression_normalized` provides a stable canonical key for grouping related forms and displaying one understandable ready chip.
+`expression` preserves the exact selected form used for display and context highlighting. `expression_normalized` provides a stable canonical key for grouping related forms, displaying a consistent card heading, and calculating available-card counts.
 
 The AI generation process produces `expression_normalized` according to a documented language-aware rule.
 
@@ -270,30 +270,31 @@ The essential rule is that a timed-out item cannot hold the rest of the queue be
 
 These operations require no AI and should remain fast and predictable.
 
-### List expressions with occurrence counts
+### List study cards with available occurrence counts
 
-The UI lists canonical expressions that retain at least one active, non-Anki, non-discarded card. The displayed historical count can still include cards already saved to Anki.
+Completed cards are displayed directly in oldest-first order. The count shown beside each card's difficulty is calculated from currently available, AI-processed cards that share the same `expression_normalized` in the active language, topic, and difficulty scope. It does not include cards already saved to Anki or discarded cards.
 
 ```sql
+WITH scoped_cards AS (
+  SELECT *
+  FROM cards
+  WHERE target_language = ?
+    AND topic = ?
+    AND status IN ('ready', 'studying')
+    AND expression_normalized IS NOT NULL
+    AND (? = 'all' OR expression_difficulty = ?)
+)
 SELECT
-  target_language,
-  COALESCE(expression_normalized, expression) AS expression_key,
-  MIN(COALESCE(expression_normalized, expression)) AS display_expression,
-  COUNT(*) AS total_occurrences,
-  SUM(CASE WHEN status = 'anki' THEN 1 ELSE 0 END) AS anki_occurrences,
-  SUM(
-    CASE
-      WHEN status NOT IN ('anki', 'discarded') THEN 1
-      ELSE 0
-    END
-  ) AS active_occurrences
-FROM cards
-WHERE status != 'discarded'
-GROUP BY target_language, COALESCE(expression_normalized, expression)
-HAVING active_occurrences > 0;
+  scoped_cards.*,
+  COUNT(*) OVER (
+    PARTITION BY expression_normalized
+  ) AS available_occurrences
+FROM scoped_cards
+ORDER BY created_at ASC, id ASC
+LIMIT ?;
 ```
 
-The final query may also filter by difficulty, topic, or the learner's current scope.
+The count includes the displayed card itself. It is not persisted as application state; accepting, discarding, or regenerating a card changes the result of the next query. `created_at ASC` defines the oldest-first study order, while `id ASC` makes ties deterministic.
 
 ### Calculate difficulty-filter counts
 
@@ -306,13 +307,13 @@ SELECT
 FROM cards
 WHERE target_language = ?
   AND topic = ?
-  AND status = 'ready'
+  AND status IN ('ready', 'studying')
   AND expression_normalized IS NOT NULL
   AND expression_difficulty IS NOT NULL
 GROUP BY expression_difficulty;
 ```
 
-**All available** counts distinct normalized expressions across every CEFR level for the same language, topic, and `ready` scope. It should be calculated directly rather than by adding displayed per-level totals, because inconsistent AI classifications in separate rows could otherwise count one expression more than once.
+**All available** counts distinct normalized expressions across every CEFR level for the same language, topic, and completed available-card scope. It should be calculated directly rather than by adding displayed per-level totals, because inconsistent AI classifications in separate rows could otherwise count one expression more than once.
 
 ### Remove an early-stage entry
 
@@ -328,7 +329,7 @@ If history must be preserved, the application uses the discard transition instea
 
 ### Pull a ready card into study
 
-The application loads a complete card by ID and changes `ready` to `studying` through a guarded update.
+The UI does not require the learner to select a ready-expression chip. When the current study list needs another card, the application selects the oldest eligible `ready` record using `created_at ASC, id ASC`, loads the complete card, and changes `ready` to `studying` through a guarded update. Its ID is appended to `cards_actual` so the working list can be restored after reopening the view.
 
 ### Regenerate an unsuitable context
 

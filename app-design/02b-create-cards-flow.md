@@ -1,5 +1,23 @@
 # Create Cards Flow
 
+<p align="center">
+  <img
+    src="img/create-cards-view.png"
+    alt="Create Cards view"
+    width="32%"
+  >
+  <img
+    src="img/create-cards-filter-selector.png"
+    alt="Create Cards difficulty filter with All available and CEFR counts"
+    width="32%"
+  >
+  <img
+    src="img/create-cards-topic-selector.png"
+    alt="Create Cards topic selector"
+    width="32%"
+  >
+</p>
+
 ## Purpose
 
 This document defines the learner-facing Create Cards workflow in Vocabulary App 2.0. It covers how expressions enter the queue, how pending and completed cards are presented, and which actions remain available without waiting for AI.
@@ -17,8 +35,8 @@ Selected expression
 Preparing
         │ background generation
         ▼
-Ready to study
-        │
+Available card
+        │ oldest eligible card first
         ▼
 Studying
         │
@@ -28,11 +46,13 @@ Saved to Anki
 
 ## Restored Create Cards state
 
-Opening Create Cards restores the state defined in [Application State and View Restoration](03-application-state.md):
+Opening Create Cards reads the persisted Create Cards values from the application's single `application_state` record, as defined in [Application State and View Restoration](03-application-state.md). It restores:
 
-- `cards_topic`, the last selected topic;
-- `cards_filter`, the last selected CEFR filter or `all`;
-- `cards_actual`, the ordered IDs of cards currently loaded in the study area.
+- the selected topic from `cards_topic`;
+- the selected difficulty filter from `cards_filter`, containing one CEFR level or `all`;
+- the cards present in the learner's study area from `cards_actual`, preserving their stored order.
+
+The application uses the IDs in `cards_actual` to load the complete card records required by the study area. This restores the learner's meaningful working position rather than only restoring the visible filters.
 
 These values belong to the Create Cards workflow and remain separate from `reading_topic`, `reading_level`, and `reading_id`.
 
@@ -83,16 +103,15 @@ These temporary launch values do not overwrite `reading_level`, `reading_topic`,
 
 ## Visible expression queue
 
-The queue separates unfinished AI work from completed cards:
+The visible expression queue contains only unfinished AI work. Completed cards are shown directly in the study area instead of requiring a separate expression-selection step.
 
-1. gray **Preparing** chips at the top;
-2. blue **Ready to study** chips below them.
+The view does not add a separate **Expression queue** heading. **Preparing** labels the unfinished work directly, while **Read an article** appears immediately after it in the same row. The action is not aligned to the far right, leaving the upper-right area visually reserved for the **X** close control.
 
 The learner can continue using current study cards while the queue changes in the background.
 
-### Visual mockup
+### Control styling
 
-![Queue chip UI mockup with the surrounding application de-emphasized](img/queue-chip-ui-mockup.png)
+The difficulty and topic triggers use the same restrained control language as the cards: a near-white surface, thin slate-gray border, fully rounded shape, subtle shadow, and muted blue chevron. They avoid the heavier gray gradient of a native system dropdown and use `23px` DM Sans so they remain secondary to the study content. **Read an article** uses the same surface, border, radius, and shadow, with a slightly smaller `18px` label and blue icon to preserve its role as a secondary action.
 
 ### Compact wireframe
 
@@ -101,9 +120,11 @@ Preparing
 [ les maisons ]  [ se souvenait de ]
 [ avait besoin de ]
 
-Ready to study
-[ maison  3 ]  [ se souvenir de  2 ]
-[ avoir besoin de  1 ]
+[ translation ] maison  [ A1 ] [ ×3 ]
+[ generated context and card actions ]
+
+[ translation ] se souvenir de  [ B1 ] [ ×2 ]
+[ generated context and card actions ]
 ```
 
 ## Preparing group
@@ -116,34 +137,47 @@ The upper group contains cards that are queued or being generated.
 - No per-chip count is shown.
 - Expressions are not grouped because an AI-produced canonical form does not exist yet.
 - The group heading and gray treatment communicate the pending state; no per-chip ellipsis or spinner is required.
+- The visible Preparing list uses at most three wrapped chip rows.
+- If more expressions exist, the final visible row ends with `… +N`, where `N` is the current number of additional Preparing expressions hidden from the compact view.
+- The limit is based on the three rendered rows, not on a fixed number of chips. The number of visible expressions can therefore change with label length and available screen width.
 
 The chip appears as soon as the database write completes. The learner does not wait for AI normalization.
 
-## Ready to study group
+## Completed cards and study order
 
-The lower group contains completed cards.
+Completed cards appear directly below the Preparing group. There is no separate **Ready to study** chip group and the learner does not need to choose a canonical expression before seeing a card.
 
-- The chips use the application's primary blue.
-- Each label uses `expression_normalized`, the canonical form returned by AI.
-- Equivalent observed forms are grouped by `(target_language, expression_normalized)`.
-- The displayed count represents the card records or learning history associated with that canonical expression.
+The study area follows a deterministic oldest-first order:
 
-For example, cards collected from `les maisons`, `maison`, and `maisons` can contribute to one blue `maison` chip.
+1. keep valid cards already stored in `cards_actual` in their saved order so reopening the view preserves the current working position;
+2. when the study area is first populated or a place becomes available, select the oldest eligible card by `created_at ASC` and use `id ASC` as the tie-breaker;
+3. after a card is accepted, discarded, or returned for regeneration, fill the open place with the next oldest eligible card.
 
-## Transition between groups
+Each card header shows:
+
+- `expression_normalized` as the learner-facing canonical expression;
+- `expression_difficulty` immediately to its right;
+- a neutral gray count badge immediately after the difficulty.
+
+The badge counts currently available, AI-processed cards with the same `expression_normalized` in the selected language, topic, and difficulty scope. The current card is included. Saving, discarding, or regenerating one of those cards causes the live count to decrease.
+
+For example, cards collected from `les maisons`, `maison`, and `maisons` can all contribute to the count shown beside a `maison` card after AI normalization.
+
+## Transition from Preparing to study
 
 When background generation completes successfully:
 
 1. the gray chip for the original selected form disappears;
-2. `expression_normalized` identifies the destination blue chip;
-3. an existing blue chip receives an updated count, or a new blue chip appears;
-4. the complete card becomes available for study.
+2. the complete card becomes eligible for the study area;
+3. its position is determined by the oldest-first rule;
+4. the occurrence badge for the corresponding normalized expression is recalculated from current database state.
 
 ```text
 [ les maisons ]
           │ generation completed
           ▼
-[ maison  3 ]
+maison  [ A1 ] [ ×3 ]
+[ generated context and card actions ]
 ```
 
 Any animation should be subtle and must not interrupt the learner or move the page unexpectedly.
@@ -158,22 +192,26 @@ The Create Cards view supports these filters:
 Each option can show the number of distinct canonical expressions currently available for the selected target language and topic:
 
 ```text
-All available (38)
-A1 (4)
-A2 (7)
-B1 (12)
-B2 (9)
-C1 (5)
-C2 (1)
+All available ×38
+A1 ×4
+A2 ×7
+B1 ×12
+B2 ×9
+C1 ×5
+C2 ×1
 ```
 
-These totals are queried from current database state rather than persisted as application state. They count distinct `expression_normalized` values among completed, ready cards for the selected scope.
+These totals are queried from current database state rather than persisted as application state. They count distinct `expression_normalized` values among completed cards in `ready` or `studying` state for the selected scope.
 
-The difficulty-filter count is different from the number on a blue expression chip. The filter shows how many distinct expressions are available at a level. The chip shows the occurrences or card history for one expression.
+The difficulty-filter count is different from the badge on an individual card. The filter shows how many distinct normalized expressions are available at a level. The card badge shows how many currently available cards share that card's normalized expression in the active scope.
 
-## Studying a ready card
+Opening the difficulty filter replaces the Create Cards view with a vertically centered full-page selector. The six CEFR levels appear first in a two-column grid, followed by **All available** as a wide option below them. Every option includes its current database-derived count in `×N` format. The **All available** count is plain text beside its label rather than a separate circular badge. Selecting an option, pressing **X**, or tapping outside an option returns to Create Cards.
 
-Selecting a ready expression loads one complete card into the study area and moves it into the studying state.
+The topic trigger opens the same full-page topic-selector structure used by the Reading flow. Its layout, spacing, scrolling behavior, and close interaction remain unchanged, while its active state uses the same muted `#3F6FAE` blue as the rest of Create Cards.
+
+## Studying available cards
+
+Opening the view loads the current `cards_actual` working set. If no valid working set exists, the application loads the oldest eligible completed cards directly into the study area and moves them into the studying state. No intermediate expression-chip selection is required.
 
 The learner sees:
 
@@ -183,6 +221,12 @@ The learner sees:
 - the stored context translation.
 
 Revealing either translation is a database-backed UI action and does not start another AI request.
+
+When revealed, each translation remains visually attached to the content it explains:
+
+- the expression translation appears directly below the expression heading and uses the same text size as the context;
+- the context translation appears inside the context panel below the source context, separated by a thin horizontal line and using the same text size;
+- expression and context translations can be revealed independently.
 
 ## Available card actions
 
@@ -210,15 +254,15 @@ The learner can discard a card without physically deleting its history. Discarde
 
 If nothing is being generated, the Preparing group can be hidden or show a short message such as **Nothing is being prepared**.
 
-If no completed cards are ready, the Ready to study group can show **No cards are ready yet**. The Preparing group remains visible when work is still in progress.
+If no completed cards are available, the study area can show **No cards are ready yet**. The Preparing group remains visible when work is still in progress.
 
-If neither group contains relevant expressions for the selected scope, the main empty state offers **Read an article** as the way to collect new material.
+If neither Preparing expressions nor completed cards exist for the selected scope, the main empty state offers **Read an article** as the way to collect new material.
 
 ## Accessibility
 
-Color must not be the only status indicator. Group headings or other status text distinguish Preparing and Ready to study for learners who cannot rely on gray and blue alone.
+The **Preparing** heading identifies unfinished work without relying only on the gray chip color. Completed content is represented as full cards rather than as another color-coded chip state.
 
-Counts need accessible labels such as **3 cards for maison** rather than being announced as unexplained numbers.
+Counts need accessible labels such as **3 available cards for maison** rather than being announced as unexplained numbers.
 
 Touch targets must remain large enough for tablet use even when a visual chip wraps closely around its text.
 
@@ -228,9 +272,9 @@ The Create Cards UI is a view over durable workflow state rather than a represen
 
 - current cards remain usable during generation;
 - collected expressions appear immediately;
-- completed expressions move into a distinct ready group;
-- prior exposure becomes visible through canonical grouping and counts;
-- ready cards enter study through an explicit action;
+- completed expressions become full study cards without an intermediate selection step;
+- the oldest eligible card is presented first;
+- repeated available cards become visible through the normalized-expression count on each card;
 - stored translations appear immediately;
 - regeneration returns a card to the visible queue;
 - one stuck generation item does not freeze unrelated study activity.

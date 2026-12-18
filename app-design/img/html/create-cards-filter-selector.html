@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=1086, initial-scale=1">
+    <title>Create Cards Difficulty Filter Mockup</title>
+    <link rel="stylesheet" href="css/tokens.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/create-cards-filter.css">
+  </head>
+  <body>
+    <main class="mockup-page cards-filter-page" aria-label="Create Cards difficulty filter">
+      <button class="close-action" type="button" aria-label="Close filter">
+        <span class="close-icon" aria-hidden="true"></span>
+      </button>
+
+      <section class="cards-filter-layout" aria-label="Available card difficulty filters">
+        <div class="cards-filter-grid">
+          <button class="cards-filter-option" type="button">
+            <span class="filter-level">A1</span>
+            <span class="filter-count" aria-label="4 available expressions">×4</span>
+          </button>
+          <button class="cards-filter-option" type="button">
+            <span class="filter-level">A2</span>
+            <span class="filter-count" aria-label="7 available expressions">×7</span>
+          </button>
+          <button class="cards-filter-option" type="button">
+            <span class="filter-level">B1</span>
+            <span class="filter-count" aria-label="12 available expressions">×12</span>
+          </button>
+          <button class="cards-filter-option" type="button">
+            <span class="filter-level">B2</span>
+            <span class="filter-count" aria-label="9 available expressions">×9</span>
+          </button>
+          <button class="cards-filter-option" type="button">
+            <span class="filter-level">C1</span>
+            <span class="filter-count" aria-label="5 available expressions">×5</span>
+          </button>
+          <button class="cards-filter-option" type="button">
+            <span class="filter-level">C2</span>
+            <span class="filter-count" aria-label="1 available expression">×1</span>
+          </button>
+        </div>
+
+        <button class="all-filter-option is-active" type="button" aria-pressed="true">
+          <span>All available</span>
+          <span class="all-filter-count" aria-label="38 available expressions">×38</span>
+        </button>
+      </section>
+    </main>
+
+    <script>
+      const page = document.querySelector(".cards-filter-page");
+      page.addEventListener("click", (event) => {
+        const option = event.target.closest(".all-filter-option, .cards-filter-option");
+        if (option) {
+          document.querySelectorAll(".all-filter-option, .cards-filter-option").forEach((item) => {
+            item.classList.remove("is-active");
+            item.setAttribute("aria-pressed", "false");
+          });
+          option.classList.add("is-active");
+          option.setAttribute("aria-pressed", "true");
+        }
+        window.location.href = "create-cards.html";
+      });
+    </script>
+  </body>
+</html>

@@ -12,6 +12,9 @@ const pages = [
   ["reading.html", "reading-view-html.png"],
   ["level-selector.html", "reading-level-selector-html.png"],
   ["topic-selector.html", "reading-topic-selector-html.png"],
+  ["create-cards.html", "create-cards-view.png"],
+  ["create-cards-filter-selector.html", "create-cards-filter-selector.png"],
+  ["create-cards-topic-selector.html", "create-cards-topic-selector.png"],
 ];
 
 const browserCandidates = [

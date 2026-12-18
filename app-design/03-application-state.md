@@ -119,6 +119,8 @@ CREATE TABLE application_state (
 
 The array order preserves the order of the cards in the restored study view. Application code must validate that the stored value is an array of strings and handle IDs that no longer refer to an available card. Because the IDs are inside a TEXT value, D1 cannot enforce a normal foreign key for each array element.
 
+`cards_actual` preserves the learner's current working list; it is not a manually selected expression queue. When the array is empty, contains invalid or unavailable IDs, or gains an open place after a card action, the application fills the study view with the oldest eligible completed cards ordered by `created_at ASC, id ASC`. This keeps reopening stable while ensuring that newly filled positions follow one deterministic oldest-first rule.
+
 ## Language scope
 
 `selected_language` defines the language scope of every other value in the singleton row. This compact design preserves one current application state, not a separate state history for every language.

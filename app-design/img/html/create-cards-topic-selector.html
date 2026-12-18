@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=1086, initial-scale=1">
+    <title>Create Cards Topic Selector Mockup</title>
+    <link rel="stylesheet" href="css/tokens.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/views.css">
+    <link rel="stylesheet" href="css/create-cards-filter.css">
+  </head>
+  <body>
+    <main class="mockup-page selector-page create-cards-topic-page" aria-label="Create Cards topic selector">
+      <button class="close-action" type="button" aria-label="Close selector">
+        <span class="close-icon" aria-hidden="true"></span>
+      </button>
+
+      <section class="topic-scroll-region" aria-label="Available topics">
+        <ul class="topic-list">
+          <li><button class="topic-option is-active" type="button" aria-pressed="true">Everyday life</button></li>
+          <li><button class="topic-option" type="button">Kitchen</button></li>
+          <li><button class="topic-option" type="button">Climbing</button></li>
+          <li><button class="topic-option" type="button">Family</button></li>
+        </ul>
+      </section>
+    </main>
+
+    <script>
+      const page = document.querySelector(".create-cards-topic-page");
+      page.addEventListener("click", (event) => {
+        const option = event.target.closest(".topic-option");
+        if (option) {
+          document.querySelectorAll(".topic-option").forEach((item) => {
+            item.classList.remove("is-active");
+            item.setAttribute("aria-pressed", "false");
+          });
+          option.classList.add("is-active");
+          option.setAttribute("aria-pressed", "true");
+        }
+        window.location.href = "create-cards.html";
+      });
+    </script>
+  </body>
+</html>

@@ -56,6 +56,9 @@ The initial table is intentionally wide. The priority is to capture every value 
 | --- | --- |
 | `id` | Stable application identifier for the card or queued request. |
 | `expression` | Exact word or phrase selected by the learner. |
+| `source_context` | Immutable snapshot surrounding the original selection, containing up to 50 words before and 50 words after it. |
+| `source_focus_start` | Start offset of the exact selected expression inside `source_context`. |
+| `source_focus_end` | Exclusive end offset of the exact selected expression inside `source_context`. |
 | `expression_normalized` | AI-produced canonical form used as the card heading and grouping key for available-card counts. |
 | `status` | Current position in the card lifecycle. |
 | `context` | Generated sentence or text; empty until generation completes. |
@@ -81,6 +84,63 @@ context.slice(focusStart, focusEnd) === expression
 ```
 
 This prevents ambiguous highlighting and rejects malformed AI results before storage.
+
+## Source context snapshot
+
+The AI processor needs the context in which the learner originally selected an expression. The same written form can represent different meanings, translations, normalized forms, and difficulty levels in different surroundings. Sending only `expression` would force the processor to guess the intended sense before generating the card's dedicated context.
+
+Every collected expression therefore stores a self-contained snapshot rather than a reference to its source reading or card. The extraction rule is identical for every source:
+
+1. preserve the exact selected `expression`;
+2. take up to 50 whitespace-delimited words before the selection;
+3. take up to 50 whitespace-delimited words after the selection;
+4. preserve the original punctuation, whitespace, and paragraph breaks inside the extracted range;
+5. store offsets relative to the resulting `source_context`, not relative to the original reading or card.
+
+If fewer than 50 words exist in one direction, the snapshot ends at the beginning or end of the source text. A multiword selection is preserved in full and does not count against either surrounding 50-word allowance.
+
+For this bounded extraction, a word is a non-whitespace text unit. The rule does not attempt linguistic tokenization: forms such as `l'homme` and `est-ce` remain one unit. This definition is deterministic across the supported languages and is sufficient because the goal is to limit context size rather than analyze morphology.
+
+The same rule applies whether the learner selected the expression from a generated reading or from an existing card. The data model does not store a `source_type`, source record ID, or foreign key. Once the snapshot exists, its origin does not affect card generation or the final learning material.
+
+The server validates both source and generated focus positions using JavaScript UTF-16 code-unit offsets:
+
+```ts
+sourceContext.slice(sourceFocusStart, sourceFocusEnd) === expression
+context.slice(focusStart, focusEnd) === expression
+```
+
+### Why the snapshot is duplicated
+
+A reference would avoid repeating source text, but it would make the queued card depend on the continued existence and unchanged content of an older reading or card. That dependency would complicate deletion, archival, retry, export, and later cleanup. The application does not plan to show provenance or use the relationship between a completed card and the earlier text from which its expression was discovered.
+
+The end product is the self-contained card that will eventually be studied in Anki. How the expression entered the queue is not part of that final learning object. Duplicating a bounded source snapshot therefore provides a more useful lifecycle than preserving a normalized source relationship:
+
+- readings and older cards can be deleted independently;
+- retrying generation always uses the same semantic input;
+- a queued card remains complete enough to process on its own;
+- archival and export do not need to traverse older records;
+- no dangling references or deletion cascades need to be handled.
+
+The card `id` also acts as the idempotency key for inserting the queued card. A retried network request reuses the same ID, while a later intentional selection creates a new card ID. A separate `source_action_id` is not required.
+
+### Storage impact
+
+A snapshot containing approximately 100 surrounding words will commonly occupy about `0.5–1.5 KB`, depending on word length, language, whitespace, and UTF-8 encoding. At 100,000 cards, the duplicated source text would therefore be roughly `50–150 MB` before general row and database overhead. The source columns are not indexed and do not need to be selected by ordinary card-list queries.
+
+This is a deliberate amount of denormalization. It remains small relative to the current 10 GB Sites database limit and is not expected to become the application's primary storage constraint.
+
+### AI input impact
+
+The bounded snapshot also limits AI input. Approximately 100 words commonly represent about `130–180` model tokens. By comparison, a complete 400–500-word reading may require roughly `650–900` input tokens.
+
+If ten expressions from one reading were processed independently, repeating the full reading could contribute roughly `6,500–9,000` input tokens. Ten bounded snapshots would contribute roughly `1,300–1,800` tokens while still carrying the local meaning of every selection. Sending one complete reading once with several selections could reduce repetition, but it would require source-aware batching and would make queued cards less independent. The fixed snapshot keeps arbitrary cards easy to batch together.
+
+### Retention
+
+The initial implementation retains `source_context`, `source_focus_start`, and `source_focus_end` after generation completes. They remain available for deterministic regeneration and diagnostics.
+
+A later storage policy could clear all three fields together after a card reaches a chosen completed or terminal state. This would recover the duplicated space without affecting the generated card. No such cleanup policy is part of the initial version, so source snapshots are retained by default.
 
 ## Card lifecycle
 
@@ -110,6 +170,9 @@ CREATE TABLE cards (
   id TEXT PRIMARY KEY NOT NULL,
 
   expression TEXT NOT NULL,
+  source_context TEXT,
+  source_focus_start INTEGER,
+  source_focus_end INTEGER,
   expression_normalized TEXT,
   status TEXT NOT NULL DEFAULT 'queued'
     CHECK (status IN (
@@ -145,12 +208,35 @@ CREATE TABLE cards (
   updated_at INTEGER NOT NULL,
 
   CHECK (
+    (
+      source_context IS NULL
+      AND source_focus_start IS NULL
+      AND source_focus_end IS NULL
+    )
+    OR
+    (
+      source_context IS NOT NULL
+      AND source_focus_start IS NOT NULL
+      AND source_focus_end IS NOT NULL
+      AND source_focus_start >= 0
+      AND source_focus_end > source_focus_start
+    )
+  ),
+
+  CHECK (
     (focus_start IS NULL AND focus_end IS NULL)
     OR
-    (focus_start >= 0 AND focus_end > focus_start)
+    (
+      focus_start IS NOT NULL
+      AND focus_end IS NOT NULL
+      AND focus_start >= 0
+      AND focus_end > focus_start
+    )
   )
 ) STRICT;
 ```
+
+The source columns are nullable only to leave room for a possible future retention policy that clears completed snapshots. Application code requires and validates all three values whenever a new queued card is created. The initial implementation does not clear them.
 
 ## AI instructions in source code
 
@@ -219,7 +305,7 @@ Until AI processing completes, `expression_normalized` may be `NULL`. A successf
 
 ### 1. Collect an expression
 
-When the learner selects an expression, the application creates one card record with `queued` status. The same record remains throughout the complete lifecycle: later steps update its status and populate its initially empty generated fields rather than creating replacement card records.
+When the learner selects an expression, the application creates one card record with `queued` status and stores its bounded source-context snapshot. The same record remains throughout the complete lifecycle: later steps update its status and populate its initially empty generated fields rather than creating replacement card records.
 
 The database write completes the interactive request. It does not wait for AI.
 
@@ -247,6 +333,7 @@ For every returned item, the result processor validates:
 
 - that the card exists and belongs to the expected batch;
 - that it remains in a state that accepts the result;
+- that its stored source offsets still identify the exact selected expression;
 - that expression, context, translations, and offsets satisfy the schema;
 - that the context slice identified by the offsets equals the focus expression;
 - that `expression_normalized` is technically valid;
@@ -360,7 +447,7 @@ Regeneration:
 
 1. returns the card to `queued`;
 2. clears context, offsets, translations, and active worker identifiers;
-3. preserves the expression, scope, history, and attempt count;
+3. preserves the expression, source snapshot, scope, history, and attempt count;
 4. allows the background processor to claim the card again.
 
 ### Mark a card as saved to Anki
@@ -369,7 +456,7 @@ Moving a card to `anki` records acceptance. Later iterations may add deck, note 
 
 ### Store a selected expression
 
-The server validates selected offsets against the displayed context and inserts a new `queued` card. No AI call occurs in the selection request.
+The server validates selected offsets against the displayed source, extracts the bounded source snapshot, converts the offsets to positions relative to that snapshot, and inserts a new `queued` card. No AI call occurs in the selection request.
 
 ### Discard a card
 

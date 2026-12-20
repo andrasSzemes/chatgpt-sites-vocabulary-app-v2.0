@@ -23,6 +23,29 @@ The technical objective is to keep study database-driven while AI generation run
 
 Focus offsets are required because the same expression can occur more than once in a context or as part of another word. The expression text alone does not always identify the intended occurrence.
 
+## Deployment and ownership model
+
+Vocabulary App 2.0 is intentionally designed as a single-user application. The initial schema will not include `user_id` columns or prepare its state, card, reading, and background-task records for several independent users.
+
+This is a deliberate product and infrastructure decision rather than an accidental limitation. In a clean multi-user design, each learner should preferably connect and operate their own ChatGPT Work subscription so that AI processing, instructions, task history, and usage remain under that learner's control. However, a person who can configure their own Work integration can also deploy this repository as a separate Site using their own resources. A separate deployment gives them substantially more freedom to change the application, prompts, supported languages, topics, and learning flow than a shared instance would.
+
+The project will not provide one centrally operated Work processor for invited users, including close acquaintances. ChatGPT Work usage is quota-sensitive and can be difficult to predict. For example, the owner may deliberately stop using larger Work tasks when only a small part of the weekly allowance remains, while another learner who cannot see that constraint could unintentionally consume the remaining availability. Central processing would therefore make both the owner's access and the application's operating limits dependent on other people's behavior.
+
+D1 alone would make technical preparation for multiple users possible by adding a stable Sites user ID to every user-owned row and filtering all reads and writes by that ID. That preparation is not included because it would add schema, authorization, indexing, migration, and testing complexity without solving Work ownership.
+
+The current [ChatGPT Sites documentation](https://help.openai.com/en/articles/20001339-creating-and-using-chatgpt-sites) states that each Site database can store up to **10 GB**. Sites hosting for Plus and Pro is currently included without hosting charges through **January 31, 2027**, while storage and usage limits still apply. This arrangement should not be treated as a permanent guarantee. A directly managed database on the [Cloudflare D1 Workers Free plan](https://developers.cloudflare.com/d1/platform/limits/) currently has a **500 MB per-database** limit, so a future Sites model could involve paid hosting, different included capacity, or another reduced free allowance.
+
+The original goal of this project is to use an inexpensive or free personal deployment while remaining inside the ChatGPT and Sites infrastructure. Supporting several users would introduce unpredictable Work usage and uncertain future storage economics without advancing that goal. The repository will therefore favor a reproducible personal setup over a shared hosted service.
+
+The intended distribution model is:
+
+1. keep the application source available in the repository;
+2. provide a setup guide for creating a separate Site, D1 database, and Work integration;
+3. let each person deploy and modify their own copy;
+4. keep every deployment's data, Work quota, prompts, and operating decisions under its owner's control.
+
+The singleton `application_state` record, the single unfinished reading rule, and the absence of user ownership fields are intentional consequences of this decision. Multi-user support should be treated as a separate future redesign rather than as an implicit compatibility requirement for the initial schema.
+
 ## The card as the main entity
 
 The first implementation keeps the card as the main database entity. A queued expression begins as an incomplete card and receives generated fields as it progresses through the lifecycle.

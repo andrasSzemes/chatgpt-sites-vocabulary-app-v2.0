@@ -16,16 +16,22 @@
       </button>
 
       <section class="topic-scroll-region" aria-label="Available topics">
-        <ul class="topic-list">
-          <li><button class="topic-option is-active" type="button" aria-pressed="true">Everyday life</button></li>
-          <li><button class="topic-option" type="button">Kitchen</button></li>
-          <li><button class="topic-option" type="button">Climbing</button></li>
-          <li><button class="topic-option" type="button">Family</button></li>
-        </ul>
+        <ul class="topic-list" data-topic-options></ul>
       </section>
     </main>
 
+    <script src="topics.js"></script>
     <script>
+      document.querySelector("[data-topic-options]").innerHTML = window.VOCABULARY_TOPICS
+        .map((topic, index) => `
+          <li>
+            <button class="topic-option${index === 0 ? " is-active" : ""}" type="button" aria-pressed="${index === 0}">
+              ${topic.label}
+            </button>
+          </li>
+        `)
+        .join("");
+
       const page = document.querySelector(".create-cards-topic-page");
       page.addEventListener("click", (event) => {
         const option = event.target.closest(".topic-option");

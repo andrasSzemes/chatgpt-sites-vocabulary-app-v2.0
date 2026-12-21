@@ -52,6 +52,8 @@ Opening Create Cards reads the persisted Create Cards values from the applicatio
 - the selected difficulty filter from `cards_filter`, containing one CEFR level or `all`;
 - the cards present in the learner's study area from `cards_actual`, preserving their stored order.
 
+`cards_topic` uses the same fixed application topic key as the Reading Library and card records. The selector displays the catalog defined in [Reading Library and Generation Requests](02a-reading-library.md); it does not create or edit topics.
+
 The application uses the IDs in `cards_actual` to load the complete card records required by the study area. This restores the learner's meaningful working position rather than only restoring the visible filters.
 
 These values belong to the Create Cards workflow and remain separate from `reading_topic`, `reading_level`, and `reading_id`.
@@ -69,7 +71,7 @@ Both sources join the same queue. Neither starts an immediate individual AI requ
 
 Finishing a reading sends every selected expression into the Create Cards queue. The selected forms appear immediately in the pending group using the exact highlighted text.
 
-The Reading flow is specified separately in [Reading and Expression Discovery Flow](02a-reading-flow.md).
+The Reading flow is specified separately in [Reading and Expression Discovery Flow](02b-reading-flow.md).
 
 ## Entry from an existing card
 
@@ -208,6 +210,8 @@ The difficulty-filter count is different from the badge on an individual card. T
 Opening the difficulty filter replaces the Create Cards view with a vertically centered full-page selector. The six CEFR levels appear first in a two-column grid, followed by **All available** as a wide option below them. Every option includes its current database-derived count in `×N` format. The **All available** count is plain text beside its label rather than a separate circular badge. Selecting an option, pressing **X**, or tapping outside an option returns to Create Cards.
 
 The topic trigger opens the same full-page topic-selector structure used by the Reading flow. Its layout, spacing, scrolling behavior, and close interaction remain unchanged, while its active state uses the same muted `#3F6FAE` blue as the rest of Create Cards.
+
+Both selector triggers keep their value on one line. If a selected topic name does not fit inside the available width, the visible label is shortened with an ellipsis while the complete topic value remains unchanged.
 
 ## Studying available cards
 

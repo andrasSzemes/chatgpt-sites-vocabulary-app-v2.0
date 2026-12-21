@@ -148,13 +148,13 @@ Recommended icon treatment:
 
 ### Read an article
 
-This opens the flow documented in [Reading and Expression Discovery Flow](02a-reading-flow.md). The language selected on the start page becomes the reading's target language.
+This opens the [Reading Library and Generation Requests](02a-reading-library.md) flow. The library is the entry view for choosing a topic. The language selected on the start page becomes the target language for the library and every reading opened from it.
 
-The Reading view then allows the learner to choose a difficulty level and topic before reading and selecting expressions.
+Selecting a topic opens one of its available readings. The learner can then read the text and select expressions for future cards.
 
 ### Create cards
 
-This opens the vocabulary-card and Expression queue interface documented in [Create Cards Flow](02b-create-cards-flow.md).
+This opens the vocabulary-card and Expression queue interface documented in [Create Cards Flow](02c-create-cards-flow.md).
 
 The language selected on the start page becomes the active target language for the card and queue workflow.
 

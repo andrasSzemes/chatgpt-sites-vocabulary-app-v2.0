@@ -7,6 +7,7 @@
   --danger-text: #a45b57;
   --action-soft-background: #f1f4f7;
   --action-soft-border: #c7d0dc;
+  --close-right: 78px;
 }
 
 .create-cards-controls {
@@ -29,6 +30,10 @@
 }
 
 .cards-selector {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0 24px;
   border-color: var(--action-soft-border);
   border-radius: 999px;
   background: #fbfcfe;
@@ -38,13 +43,12 @@
   font-weight: 600;
 }
 
-.cards-selector .selector-chevron {
-  width: 12px;
-  height: 12px;
-  margin-left: 18px;
-  border-right: 3px solid var(--primary-blue);
-  border-bottom: 3px solid var(--primary-blue);
-  transform: translateY(-3px) rotate(45deg);
+.selector-label {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .selector-total {

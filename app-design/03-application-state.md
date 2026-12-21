@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Vocabulary App 2.0 should preserve the meaningful working state of each learning activity in the database. When the learner returns to **Read an article** or **Create cards**, the application should restore the most recent state of that view instead of starting from its defaults.
+Vocabulary App 2.0 should preserve the meaningful working state of each learning activity in the database. **Create cards** restores its most recent working state, while **Read an article** first opens the Reading Library so the learner can choose a topic rather than being sent directly into the latest reading.
 
 This is a cross-cutting application concern because restoration affects the Start Page, the reading flow, the card workflow, and the data model. It is therefore documented separately rather than treated as a future idea in `05-next-plans.md`.
 
@@ -12,8 +12,9 @@ This is a cross-cutting application concern because restoration affects the Star
 | --- | --- |
 | `03-application-state.md` | Defines the single persisted application-state record, its columns, and how each view restores them. |
 | `02-start-page.md` | Describes the global, persistent target-language selection. |
-| `02a-reading-flow.md` | Describes restoring the last reading level, topic, and active reading. |
-| `02b-create-cards-flow.md` | Describes restoring the last card topic, level filter, and active card set in the learner-facing Create Cards workflow. |
+| `02a-reading-library.md` | Defines the Reading Library entry view; it never bypasses topic selection by reopening a reading automatically. |
+| `02b-reading-flow.md` | Describes restoring the last reading level, topic, and active reading. |
+| `02c-create-cards-flow.md` | Describes restoring the last card topic, level filter, and active card set in the learner-facing Create Cards workflow. |
 | `04-version-2-data-design.md` | Defines the card schema, AI-assigned difficulty, live counting queries, and background generation workflow. |
 
 The feature-specific documents describe the user experience. This document remains the source of truth for the shared persistence and restoration rules.
@@ -23,7 +24,8 @@ The feature-specific documents describe the user experience. This document remai
 - The application always starts on the Start Page.
 - The target language selected on the Start Page is global and applies to both learning activities.
 - Each learning activity preserves its own most recent settings and current work independently.
-- Opening a learning activity restores its last meaningful state for the selected language.
+- Opening **Create cards** restores its last meaningful state for the selected language.
+- Opening **Read an article** always opens the Reading Library before an individual reading is shown.
 - The database stores durable learning state, not incidental visual details such as whether a dropdown was open.
 - Restoring a view should return the learner to the same reading or set of active cards, rather than trying to restore an exact pixel or scroll position.
 
@@ -45,7 +47,9 @@ The reading flow preserves:
 - the last selected topic;
 - the current reading identifier, when an unfinished reading exists.
 
-The reading state only needs to reference the current reading. The reading record already owns its text, status, and saved highlights, so those highlights must not be copied into the reading-state record. Restoring the current reading automatically restores its selections from the reading data.
+The reading state only needs to reference the current reading. The reading record already owns its text, status, and saved highlights, so those highlights must not be copied into the reading-state record. When the learner deliberately resumes that reading, its selections are restored from the reading data.
+
+Entering the Reading Library does not automatically open `reading_id`. The reference remains durable so that an unfinished reading can be resumed deliberately, but it does not bypass the topic overview opened from the Start Page.
 
 If the referenced reading has been finished or discarded, it is no longer active. The view can still restore the last selected level and topic, but it should open without an unfinished reading to continue.
 
@@ -79,10 +83,10 @@ Each state value receives its own typed column. The design deliberately avoids a
 | --- | --- |
 | `selected_language` | The global target language selected on the Start Page. |
 | `reading_level` | The last difficulty selected in the reading view. |
-| `reading_topic` | The last topic selected in the reading view. |
+| `reading_topic` | The fixed application topic key last selected in the reading view. |
 | `reading_id` | The unfinished reading that should be reopened. |
 | `cards_filter` | The last card difficulty filter: A1–C2 or `all`. |
-| `cards_topic` | The last topic selected in the card view. |
+| `cards_topic` | The fixed application topic key last selected in the card view. |
 | `cards_actual` | A JSON array containing the ordered IDs of the cards currently present in the study view. |
 
 For the current single-user application, the table contains one singleton row. A first-pass D1 schema can therefore be:
@@ -116,6 +120,8 @@ CREATE TABLE application_state (
 ```json
 ["card-104", "card-112", "card-119"]
 ```
+
+`reading_topic` and `cards_topic` store the same stable keys defined by the Reading Library's fixed topic catalog. The server validates both values through the shared application enum. Topic names are display labels resolved in application code, not database records.
 
 The array order preserves the order of the cards in the restored study view. Application code must validate that the stored value is an array of strings and handle IDs that no longer refer to an available card. Because the IDs are inside a TEXT value, D1 cannot enforce a normal foreign key for each array element.
 

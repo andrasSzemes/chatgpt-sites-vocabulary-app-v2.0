@@ -10,42 +10,57 @@
   </head>
   <body>
     <main class="mockup-page" aria-label="Reading mockup">
-      <nav class="reading-controls" aria-label="Reading filters">
-        <button class="selector-trigger selector-trigger--level" type="button" data-destination="level-selector.html">
-          <span>B1</span>
-          <span class="selector-chevron" aria-hidden="true"></span>
-        </button>
-        <button class="selector-trigger selector-trigger--topic" type="button" data-destination="topic-selector.html">
-          <span>Everyday life</span>
-          <span class="selector-chevron" aria-hidden="true"></span>
-        </button>
-      </nav>
+      <header class="reading-header">
+        <div class="reading-title-row">
+          <h1>Un samedi au marché</h1>
 
-      <button class="close-action" type="button" aria-label="Close reading">
-        <span class="close-icon" aria-hidden="true"></span>
-      </button>
+          <button class="close-action" type="button" aria-label="Close reading">
+            <span class="close-icon" aria-hidden="true"></span>
+          </button>
+        </div>
 
-      <p class="reading-instruction">Highlight words and expressions for studying</p>
+        <div class="reading-header-content">
+          <p class="reading-metadata" aria-label="Reading difficulty B2, topic Food, Cooking and Eating Out">
+            <span>B2</span>
+            <span aria-hidden="true">·</span>
+            <span>Food, Cooking and Eating Out</span>
+          </p>
+
+          <div class="reading-instruction">
+            <p>Highlight words and expressions for studying. Selections can be removed by tapping them during the first minute. After that, they are scheduled for card generation.</p>
+          </div>
+        </div>
+      </header>
 
       <section class="reading-scroll-region" aria-label="Scrollable reading content">
         <article class="reading-content" lang="fr">
-          <h1>Un samedi au marché</h1>
-
           <p>
-            Samedi matin, Léa <mark>se rend au</mark> marché de son quartier. Elle aime
-            <mark>prendre son temps</mark> pour regarder les étals et discuter avec les commerçants.
+            Samedi matin, Léa <mark data-selection>se rend au</mark> marché de son quartier. Elle aime
+            <mark data-selection>prendre son temps</mark> pour regarder les étals et discuter avec les commerçants.
           </p>
 
           <p>Aujourd’hui, elle cherche des produits frais pour préparer un déjeuner avec ses amis.</p>
 
           <p>
-            Devant le stand de légumes, <mark>elle hésite</mark> entre plusieurs recettes. Le vendeur lui conseille
+            Devant le stand de légumes, <mark class="is-pending" data-selection>elle hésite</mark> entre plusieurs recettes. Le vendeur lui conseille
             des tomates mûres et des herbes parfumées.
           </p>
 
           <p>
             Un peu plus loin, elle aperçoit une petite boulangerie qui vient d’ouvrir. L’odeur du pain chaud lui
             donne envie de changer son menu.
+          </p>
+
+          <p>
+            En discutant avec une productrice, Léa apprend que plusieurs fermes des environs livrent directement
+            leurs récoltes au marché. Elle <mark data-selection>se rend compte que</mark> ses choix peuvent soutenir
+            l’économie locale tout en réduisant les longs trajets imposés aux aliments.
+          </p>
+
+          <p>
+            Cette conversation l’amène à réfléchir à ses habitudes. Même si les produits de saison demandent
+            parfois davantage d’imagination, ils lui permettent de varier ses repas et de découvrir des saveurs
+            qu’elle aurait probablement ignorées dans un supermarché.
           </p>
 
           <p>Elle décide finalement de préparer un repas simple, mais généreux.</p>
@@ -57,19 +72,25 @@
         </article>
       </section>
 
-      <footer class="action-row" aria-label="Reading actions">
-        <button class="action-button action-button--danger" type="button">Discard article</button>
-        <button class="action-button action-button--neutral" type="button">Save for later</button>
-        <button class="action-button action-button--primary" type="button">Create cards</button>
+      <footer class="action-row reading-action-row" aria-label="Reading actions">
+        <button class="action-button reading-state-action" type="button" data-reading-action></button>
       </footer>
     </main>
 
     <script>
-      document.querySelectorAll("[data-destination]").forEach((control) => {
-        control.addEventListener("click", () => {
-          window.location.href = control.dataset.destination;
+      const emptyState = window.location.hash === "#empty";
+      const action = document.querySelector("[data-reading-action]");
+
+      if (emptyState) {
+        document.querySelectorAll("[data-selection]").forEach((selection) => {
+          selection.replaceWith(document.createTextNode(selection.textContent));
         });
-      });
+        action.textContent = "Discard article";
+        action.classList.add("action-button--danger");
+      } else {
+        action.textContent = "Finish reading";
+        action.classList.add("action-button--primary");
+      }
     </script>
   </body>
 </html>

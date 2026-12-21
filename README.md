@@ -18,7 +18,7 @@ Version 2 moves AI generation into a periodic background process. Expressions ar
 The design is documented in three layers:
 
 - [Vocabulary App 2.0 design rationale](app-design/01-version-2-design-rationale.md) explains the first-version experience and the decisions behind version 2;
-- [Create Cards flow](app-design/02b-create-cards-flow.md) defines the learner-facing queue and card workflow;
+- [Create Cards flow](app-design/02c-create-cards-flow.md) defines the learner-facing queue and card workflow;
 - [Card data model and background generation](app-design/04-version-2-data-design.md) defines the schema, lifecycle, queries, and Work processing.
 
 ### Mockups
@@ -29,6 +29,19 @@ The design is documented in three layers:
     alt="Vocabulary App start page"
     width="32%"
   >
+  <img
+    src="app-design/img/reading-manager.png"
+    alt="Reading Library topic overview"
+    width="32%"
+  >
+  <img
+    src="app-design/img/reading-manager-reading-list.png"
+    alt="Available readings for one topic"
+    width="32%"
+  >
+</p>
+
+<p align="center">
   <img
     src="app-design/img/reading-view-html.png"
     alt="Article reading and expression discovery view"
@@ -75,7 +88,7 @@ ChatGPT Work ── MCP tool ──┘
 - [Minimal Cloudflare Worker for ChatGPT Sites](gathered-knowledge/minimal-cloudflare-worker.md)
 - [Cloudflare D1: concepts, SQL, indexes, and migrations](gathered-knowledge/cloudflare-d1.md)
 - [Vocabulary App 2.0 design rationale](app-design/01-version-2-design-rationale.md)
-- [Create Cards flow](app-design/02b-create-cards-flow.md)
+- [Create Cards flow](app-design/02c-create-cards-flow.md)
 - [Card data model and background generation](app-design/04-version-2-data-design.md)
 - [MCP structure: protocol, servers, and tools](gathered-knowledge/mcp/mcp-structure.md)
 - [MCP Events structure: subscriptions and delivery](gathered-knowledge/mcp/mcp-events-structure.md)

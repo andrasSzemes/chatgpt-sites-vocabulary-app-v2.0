@@ -10,12 +10,16 @@ const viewport = { width: 1086, height: 1448 };
 
 const pages = [
   ["start-page.html", "start-page-home-mockup.png"],
-  ["reading.html", "reading-view-html.png"],
-  ["level-selector.html", "reading-level-selector-html.png"],
-  ["topic-selector.html", "reading-topic-selector-html.png"],
+  ["reading.html", "reading-view-empty-html.png", "#empty"],
+  ["reading.html", "reading-view-html.png", "#selected"],
   ["create-cards.html", "create-cards-view.png"],
   ["create-cards-filter-selector.html", "create-cards-filter-selector.png"],
   ["create-cards-topic-selector.html", "create-cards-topic-selector.png"],
+  ["reading-manager.html", "reading-manager.png"],
+  ["reading-manager.html", "reading-manager-reading-list.png", "#readings"],
+  ["reading-manager.html", "reading-manager-reading-list-empty.png", "#readings-empty"],
+  ["reading-manager.html", "reading-manager-modal-empty.png", "#modal-empty"],
+  ["reading-manager.html", "reading-manager-modal.png", "#modal"],
 ];
 
 const browserCandidates = [
@@ -33,7 +37,7 @@ if (!browser) {
 const profileDirectory = mkdtempSync(join(tmpdir(), "vocabulary-mockups-"));
 
 try {
-  for (const [sourceName, outputName] of pages) {
+  for (const [sourceName, outputName, locationSuffix = ""] of pages) {
     const sourcePath = resolve(scriptDirectory, sourceName);
     const outputPath = resolve(outputDirectory, outputName);
     const result = spawnSync(
@@ -50,7 +54,7 @@ try {
         `--window-size=${viewport.width},${viewport.height}`,
         "--force-device-scale-factor=1",
         `--screenshot=${outputPath}`,
-        pathToFileURL(sourcePath).href,
+        `${pathToFileURL(sourcePath).href}${locationSuffix}`,
       ],
       { encoding: "utf8" },
     );

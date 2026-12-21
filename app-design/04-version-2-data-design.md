@@ -4,7 +4,7 @@
 
 This document defines the technical data model and background-generation workflow that support Vocabulary App 2.0.
 
-The product decisions behind this model are documented in [Vocabulary App 2.0: Design Rationale](01-version-2-design-rationale.md). The learner-facing behavior is documented in [Create Cards Flow](02b-create-cards-flow.md).
+The product decisions behind this model are documented in [Vocabulary App 2.0: Design Rationale](01-version-2-design-rationale.md). The learner-facing behavior is documented in [Create Cards Flow](02c-create-cards-flow.md).
 
 The technical objective is to keep study database-driven while AI generation runs asynchronously and recovers safely from delayed or failed Work tasks.
 
@@ -73,9 +73,11 @@ The initial table is intentionally wide. The priority is to capture every value 
 | `target_language` | Language being learned. |
 | `translation_language` | Language used for stored translations when configurable. |
 | `expression_difficulty` | AI-assigned CEFR level for the expression in context. |
-| `topic` | Requested subject area. |
-| `created_at` | Creation time. |
+| `topic` | Fixed application topic key shared with readings and application state. |
+| `created_at` | Server-defined creation time, also used to derive the one-minute generation grace period. |
 | `updated_at` | Last state-change time. |
+
+`topic` uses the same fixed application enum as `readings.topic`, `application_state.reading_topic`, and `application_state.cards_topic`. There is no `topics` lookup table. The server validates the stored key, while application code resolves its display label and any future localization.
 
 If the UI and Worker use JavaScript string indexes, `focus_start` and `focus_end` must use JavaScript UTF-16 code-unit offsets consistently. The server validates:
 
@@ -154,7 +156,7 @@ Any eligible state → discarded
 
 | Status | Meaning |
 | --- | --- |
-| `queued` | The expression exists in D1 but has no completed card yet. |
+| `queued` | The expression exists in D1 but has no completed card yet. A newly created record cannot be claimed during its first minute. |
 | `generating` | A background batch has claimed the record. |
 | `ready` | Context, offsets, translations, normalized expression, and difficulty have been generated and validated. |
 | `studying` | The learner pulled the complete card into the active study area. |
@@ -238,6 +240,8 @@ CREATE TABLE cards (
 
 The source columns are nullable only to leave room for a possible future retention policy that clears completed snapshots. Application code requires and validates all three values whenever a new queued card is created. The initial implementation does not clear them.
 
+All card timestamps use the same documented integer unit and `created_at` is assigned by the server. Generation eligibility is derived rather than stored: a queued card becomes eligible when the current server time is at least sixty seconds later than `created_at`.
+
 ## AI instructions in source code
 
 Card generation performs a fixed application task, and the initial design does not expect its AI instructions to change frequently. The instruction logic therefore remains in the source code and is versioned through Git together with the Worker implementation.
@@ -305,9 +309,24 @@ Until AI processing completes, `expression_normalized` may be `NULL`. A successf
 
 ### 1. Collect an expression
 
-When the learner selects an expression, the application creates one card record with `queued` status and stores its bounded source-context snapshot. The same record remains throughout the complete lifecycle: later steps update its status and populate its initially empty generated fields rather than creating replacement card records.
+When the learner selects an expression in a reading, the application creates one card record with `queued` status, a server-defined `created_at`, and its bounded source-context snapshot. It also creates a separate highlight ID used only for the object stored in the reading's `highlights` array. The response returns the independent `highlight_id`, `card_id`, and card `created_at`; the frontend stores all three with the visible selection. The card record remains throughout the complete lifecycle unless the learner removes the highlight during its grace period. Later steps otherwise update its status and populate its initially empty generated fields rather than creating replacement card records.
 
-The database write completes the interactive request. It does not wait for AI.
+The database write completes the interactive request. It does not wait for AI. During the first minute after `created_at`, the reading renders the highlight in gray. A removal request succeeds only while the card is still `queued` and `created_at` is newer than the one-minute cutoff. No new card status is introduced for this short-lived correction: removing the highlight physically deletes its `queued` card row from the database. At or after the cutoff, the highlight is blue and the background processor may claim it.
+
+The server uses the selection's `card_id` and enforces a guarded deletion equivalent to:
+
+```sql
+DELETE FROM cards
+WHERE id = ?
+  AND status = 'queued'
+  AND created_at > ?;
+```
+
+The bound cutoff is the current server time minus sixty seconds. The removal is confirmed only when this deletion affects exactly one row; otherwise the card remains unchanged and the client must keep or restore the selection.
+
+The matching reading update is item-based rather than snapshot-based. Creating a selection appends one object with its own highlight `id` to the reading's current `highlights` JSON array. This ID is independent from the card row's `card_id`. Removing the selection deletes only the highlight object with the supplied `highlight_id`, while the separate `card_id` identifies the card row to delete. The client never replaces the complete stored array, so independent rapid interactions cannot overwrite one another with stale state and do not require client-side serialization.
+
+The removal and scheduler claims must use complementary guarded `created_at` conditions so they cannot both succeed at the one-minute boundary.
 
 ### 2. Periodically claim a batch
 
@@ -316,14 +335,21 @@ A recurring process runs at an interval such as once per minute.
 It should:
 
 1. recover or requeue work that exceeded the timeout;
-2. select up to ten `queued` records;
+2. select up to ten `queued` records whose `created_at` is at least sixty seconds old;
 3. claim them so another processor cannot claim the same records;
 4. set their status to `generating`;
 5. set `worker_task_id` and `worker_started_at`;
 6. increment `generation_attempts`;
 7. send one batch request to Work.
 
-The claim must be atomic or guarded by current status. Two scheduler invocations must not process the same queued row independently.
+The scheduler calculates one cutoff from server time and applies a condition equivalent to:
+
+```sql
+WHERE status = 'queued'
+  AND created_at <= ?
+```
+
+The bound value is the current server time minus sixty seconds. The claim must be atomic or guarded by current status and the same cutoff. Two scheduler invocations must not process the same queued row independently, and an ineligible gray highlight must never be claimed early.
 
 ### 3. Accept and validate AI results
 
@@ -447,7 +473,7 @@ Regeneration:
 
 1. returns the card to `queued`;
 2. clears context, offsets, translations, and active worker identifiers;
-3. preserves the expression, source snapshot, scope, history, and attempt count;
+3. preserves the expression, source snapshot, scope, original creation time, history, and attempt count;
 4. allows the background processor to claim the card again.
 
 ### Mark a card as saved to Anki
@@ -456,7 +482,7 @@ Moving a card to `anki` records acceptance. Later iterations may add deck, note 
 
 ### Store a selected expression
 
-The server validates selected offsets against the displayed source, extracts the bounded source snapshot, converts the offsets to positions relative to that snapshot, and inserts a new `queued` card. No AI call occurs in the selection request.
+The server validates selected offsets against the displayed source, extracts the bounded source snapshot, converts the offsets to positions relative to that snapshot, and inserts a new `queued` card with a server-defined `created_at`. No AI call occurs in the selection request.
 
 ### Discard a card
 
@@ -466,12 +492,13 @@ Changing status to `discarded` removes the card from active workflows while reta
 
 The technical model treats AI generation as a durable background workflow:
 
-1. an expression is stored immediately as a queued card;
-2. a scheduler atomically claims batches;
-3. Work returns generated card data correlated by task and card IDs;
-4. the server validates every result before storage;
-5. completed cards become ready for study;
-6. timeout recovery prevents one stuck task from blocking later work;
-7. non-AI actions remain ordinary database operations.
+1. an expression is stored immediately as a queued card with a one-minute grace period;
+2. the learner may remove it while its reading highlight remains gray, which also deletes the associated queued card row;
+3. a scheduler atomically claims only eligible batches;
+4. Work returns generated card data correlated by task and card IDs;
+5. the server validates every result before storage;
+6. completed cards become ready for study;
+7. timeout recovery prevents one stuck task from blocking later work;
+8. non-AI actions remain ordinary database operations.
 
 This supports the product goal defined in the rationale: study remains responsive while AI continuously prepares future material in the background.

@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=1086, initial-scale=1">
+    <title>Reading Manager</title>
+    <link rel="stylesheet" href="css/tokens.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/reading-manager.css">
+  </head>
+  <body>
+    <main class="mockup-page reading-manager-page" aria-label="Reading Manager mockup">
+      <header class="manager-header">
+        <p class="manager-eyebrow">Reading library</p>
+        <h1>Choose a topic</h1>
+        <div class="manager-instructions">
+          <p>Select a topic to read an article.</p>
+        </div>
+      </header>
+
+      <button class="close-action" type="button" aria-label="Return to the Start Page">
+        <span class="close-icon" aria-hidden="true"></span>
+      </button>
+
+      <section class="manager-content" aria-label="Reading topics">
+        <div class="topic-list-heading" aria-hidden="true">
+          <span>Topic</span>
+          <span>Finished</span>
+          <span>Available</span>
+        </div>
+
+        <div class="topic-manager-list" data-topic-list></div>
+      </section>
+
+      <div class="manager-modal-backdrop" data-modal hidden>
+        <section class="manager-modal" role="dialog" aria-modal="true" aria-labelledby="modal-topic-title">
+          <button class="modal-close" type="button" data-close-modal aria-label="Close topic details">
+            <span aria-hidden="true"></span>
+          </button>
+
+          <p class="modal-eyebrow">Reading inventory</p>
+          <h2 id="modal-topic-title">Food, Cooking and Eating Out</h2>
+          <p class="manager-modal-description">Choose how many new readings to generate at each level.</p>
+
+          <div class="level-manager-grid" aria-label="Food, Cooking and Eating Out reading inventory by level">
+            <div class="level-grid-corner"></div>
+            <div class="level-grid-heading">A1</div>
+            <div class="level-grid-heading">A2</div>
+            <div class="level-grid-heading">B1</div>
+            <div class="level-grid-heading">B2</div>
+            <div class="level-grid-heading">C1</div>
+            <div class="level-grid-heading">C2</div>
+
+            <div class="level-grid-label">Available</div>
+            <div class="level-grid-value">1</div>
+            <div class="level-grid-value">3</div>
+            <div class="level-grid-value">5</div>
+            <div class="level-grid-value">4</div>
+            <div class="level-grid-value">2</div>
+            <div class="level-grid-value is-empty">0</div>
+
+            <div class="level-grid-label">Generating</div>
+            <div class="level-grid-value is-generating is-empty">0</div>
+            <div class="level-grid-value is-generating">1</div>
+            <div class="level-grid-value is-generating">2</div>
+            <div class="level-grid-value is-generating is-empty">0</div>
+            <div class="level-grid-value is-generating is-empty">0</div>
+            <div class="level-grid-value is-generating is-empty">0</div>
+
+          </div>
+
+          <div class="level-add-controls" aria-label="Additional readings to generate">
+            <span aria-hidden="true"></span>
+            <button type="button" data-add-count="0" aria-label="Add one A1 reading">+</button>
+            <button type="button" data-add-count="0" aria-label="Add one A2 reading">+</button>
+            <button type="button" data-add-count="0" data-demo-count="3" aria-label="Add one B1 reading">+</button>
+            <button type="button" data-add-count="0" data-demo-count="3" aria-label="Add one B2 reading">+</button>
+            <button type="button" data-add-count="0" aria-label="Add one C1 reading">+</button>
+            <button type="button" data-add-count="0" aria-label="Add one C2 reading">+</button>
+          </div>
+
+          <div class="modal-footer">
+            <button class="reset-additions" type="button" data-reset-additions hidden>Clear new requests</button>
+            <button class="manager-primary-action" type="button" data-generate-action disabled>Generate readings</button>
+          </div>
+        </section>
+      </div>
+
+      <div class="manager-modal-backdrop" data-reading-list-modal hidden>
+        <section class="manager-modal reading-list-modal" role="dialog" aria-modal="true" aria-labelledby="reading-list-topic-title">
+          <button class="modal-close" type="button" data-close-reading-list aria-label="Close available readings">
+            <span aria-hidden="true"></span>
+          </button>
+
+          <p class="modal-eyebrow">Available readings</p>
+          <h2 id="reading-list-topic-title">Food, Cooking and Eating Out</h2>
+          <p class="manager-modal-description" data-reading-list-content>Select one or more difficulty levels if you want to filter the list.</p>
+
+          <div class="reading-level-filter" data-reading-list-content aria-label="Filter readings by difficulty level">
+            <button type="button" data-reading-level="A1" aria-pressed="false">A1</button>
+            <button type="button" data-reading-level="A2" aria-pressed="false">A2</button>
+            <button type="button" data-reading-level="B1" aria-pressed="false">B1</button>
+            <button type="button" data-reading-level="B2" aria-pressed="false">B2</button>
+            <button type="button" data-reading-level="C1" aria-pressed="false">C1</button>
+            <button type="button" data-reading-level="C2" aria-pressed="false">C2</button>
+          </div>
+
+          <div class="reading-list-heading" data-reading-list-content aria-hidden="true">
+            <span>Reading</span>
+          </div>
+
+          <div class="available-reading-list" data-reading-list-content aria-label="Available readings">
+            <button class="available-reading-item" type="button" data-reading-item data-level="B1"><span>A quiet morning at the market</span><strong>B1</strong></button>
+            <button class="available-reading-item" type="button" data-reading-item data-level="A2"><span>The neighborhood bakery</span><strong>A2</strong></button>
+            <button class="available-reading-item" type="button" data-reading-item data-level="B2"><span>Cooking dinner for unexpected guests</span><strong>B2</strong></button>
+            <button class="available-reading-item" type="button" data-reading-item data-level="B1"><span>A family recipe passed down</span><strong>B1</strong></button>
+            <button class="available-reading-item" type="button" data-reading-item data-level="C1"><span>Why seasonal food tastes different</span><strong>C1</strong></button>
+            <button class="available-reading-item" type="button" data-reading-item data-level="A1"><span>Preparing a simple breakfast</span><strong>A1</strong></button>
+            <button class="available-reading-item" type="button" data-reading-item data-level="A2"><span>Shopping for a first apartment</span><strong>A2</strong></button>
+            <button class="available-reading-item" type="button" data-reading-item data-level="C2"><span>The science of fermentation</span><strong>C2</strong></button>
+            <button class="available-reading-item" type="button" data-reading-item data-level="B2"><span>Working in a busy restaurant</span><strong>B2</strong></button>
+            <button class="available-reading-item" type="button" data-reading-item data-level="A1"><span>A conversation over coffee</span><strong>A1</strong></button>
+            <button class="available-reading-item" type="button" data-reading-item data-level="C1"><span>How shared meals shape communities</span><strong>C1</strong></button>
+            <button class="available-reading-item" type="button" data-reading-item data-level="B1"><span>Choosing ingredients for the week</span><strong>B1</strong></button>
+          </div>
+
+          <div class="reading-list-footer" data-reading-list-content>
+            <button class="manager-primary-action" type="button" data-generate-from-readings>Prepare new readings</button>
+          </div>
+
+          <p class="no-reading-results" data-no-reading-results hidden>No available readings match the selected levels.</p>
+
+          <div class="reading-empty-state" data-reading-empty hidden>
+            <p>No readings are available for this topic yet.</p>
+            <button class="manager-primary-action" type="button" data-generate-from-empty>Prepare new readings</button>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script src="topics.js"></script>
+    <script>
+      const availableCounts = {
+        food_cooking_and_eating_out: 15,
+        family_and_relationships: 12,
+        personal_identity_and_everyday_life: 11,
+        travel_and_transport: 11,
+        health_and_well_being: 9,
+        free_time_hobbies_and_sport: 8,
+        culture_arts_and_traditions: 7,
+        education_and_learning: 6,
+        home_and_local_community: 5,
+        work_and_career: 5,
+        shopping_and_consumer_choices: 4,
+        technology_and_digital_life: 4,
+        media_and_communication: 3,
+        nature_environment_and_climate: 3,
+        money_and_personal_finance: 2,
+        society_and_public_services: 2,
+        science_and_innovation: 1,
+        current_affairs_and_global_issues: 0,
+      };
+      const finishedCounts = {
+        food_cooking_and_eating_out: 8,
+        family_and_relationships: 6,
+        personal_identity_and_everyday_life: 10,
+        travel_and_transport: 7,
+        health_and_well_being: 5,
+        free_time_hobbies_and_sport: 9,
+        culture_arts_and_traditions: 4,
+        education_and_learning: 6,
+        home_and_local_community: 3,
+        work_and_career: 5,
+        shopping_and_consumer_choices: 2,
+        technology_and_digital_life: 4,
+        media_and_communication: 3,
+        nature_environment_and_climate: 2,
+        money_and_personal_finance: 1,
+        society_and_public_services: 2,
+        science_and_innovation: 1,
+        current_affairs_and_global_issues: 0,
+      };
+      const orderedTopics = [...window.VOCABULARY_TOPICS].sort((left, right) => {
+        const countDifference = availableCounts[right.key] - availableCounts[left.key];
+        return countDifference || left.label.localeCompare(right.label);
+      });
+      document.querySelector("[data-topic-list]").innerHTML = orderedTopics
+        .map((topic) => `
+          <article class="topic-manager-row">
+            <button class="topic-open" type="button" data-open-readings="${topic.label}" data-topic-key="${topic.key}">${topic.label}</button>
+            <strong class="finished-count">${finishedCounts[topic.key]}</strong>
+            <strong>${availableCounts[topic.key]}</strong>
+          </article>
+        `)
+        .join("");
+
+      const modal = document.querySelector("[data-modal]");
+      const modalTitle = document.querySelector("#modal-topic-title");
+      const addButtons = [...document.querySelectorAll("[data-add-count]")];
+      const resetAdditions = document.querySelector("[data-reset-additions]");
+      const generateAction = document.querySelector("[data-generate-action]");
+      const readingListModal = document.querySelector("[data-reading-list-modal]");
+      const readingListTitle = document.querySelector("#reading-list-topic-title");
+      const readingLevelFilters = [...document.querySelectorAll("[data-reading-level]")];
+      const readingItems = [...document.querySelectorAll("[data-reading-item]")];
+      const noReadingResults = document.querySelector("[data-no-reading-results]");
+      const readingListContent = [...document.querySelectorAll("[data-reading-list-content]")];
+      const readingEmptyState = document.querySelector("[data-reading-empty]");
+
+      function setReadingListEmpty(empty) {
+        readingListContent.forEach((element) => {
+          element.hidden = empty;
+        });
+        readingEmptyState.hidden = !empty;
+        noReadingResults.hidden = true;
+      }
+
+      function refreshAction() {
+        const total = addButtons.reduce((sum, button) => sum + Number(button.dataset.addCount), 0);
+        addButtons.forEach((button) => {
+          const count = Number(button.dataset.addCount);
+          button.textContent = count ? `+${count}` : "+";
+          button.classList.toggle("has-count", count > 0);
+        });
+        resetAdditions.hidden = total === 0;
+        generateAction.textContent = total ? `Generate ${total} readings` : "Generate readings";
+        generateAction.disabled = total === 0;
+      }
+
+      function resetRequestedReadings() {
+        addButtons.forEach((button) => {
+          button.dataset.addCount = "0";
+        });
+        refreshAction();
+      }
+
+      function resetReadingFilters() {
+        readingLevelFilters.forEach((button) => {
+          button.classList.remove("is-active");
+          button.setAttribute("aria-pressed", "false");
+        });
+        applyReadingFilters();
+      }
+
+      function applyReadingFilters() {
+        const activeLevels = new Set(
+          readingLevelFilters
+            .filter((button) => button.classList.contains("is-active"))
+            .map((button) => button.dataset.readingLevel),
+        );
+        let visibleCount = 0;
+        readingItems.forEach((item) => {
+          const visible = activeLevels.size === 0 || activeLevels.has(item.dataset.level);
+          item.hidden = !visible;
+          if (visible) visibleCount += 1;
+        });
+        noReadingResults.hidden = visibleCount !== 0;
+      }
+
+      document.querySelectorAll("[data-open-readings]").forEach((button) => {
+        button.addEventListener("click", () => {
+          readingListTitle.textContent = button.dataset.openReadings;
+          resetReadingFilters();
+          setReadingListEmpty(availableCounts[button.dataset.topicKey] === 0);
+          readingListModal.hidden = false;
+        });
+      });
+
+      function openGenerationFromReadingList() {
+        modalTitle.textContent = readingListTitle.textContent;
+        resetRequestedReadings();
+        modal.hidden = false;
+      }
+
+      document.querySelector("[data-generate-from-empty]").addEventListener("click", openGenerationFromReadingList);
+      document.querySelector("[data-generate-from-readings]").addEventListener("click", openGenerationFromReadingList);
+
+      document.querySelector("[data-close-modal]").addEventListener("click", () => {
+        modal.hidden = true;
+      });
+
+      modal.addEventListener("click", (event) => {
+        if (event.target === modal) modal.hidden = true;
+      });
+
+      document.querySelector("[data-close-reading-list]").addEventListener("click", () => {
+        readingListModal.hidden = true;
+      });
+
+      readingListModal.addEventListener("click", (event) => {
+        if (event.target === readingListModal) readingListModal.hidden = true;
+      });
+
+      addButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          button.dataset.addCount = String(Number(button.dataset.addCount) + 1);
+          refreshAction();
+        });
+      });
+
+      resetAdditions.addEventListener("click", resetRequestedReadings);
+
+      readingLevelFilters.forEach((button) => {
+        button.addEventListener("click", () => {
+          const active = !button.classList.contains("is-active");
+          button.classList.toggle("is-active", active);
+          button.setAttribute("aria-pressed", String(active));
+          applyReadingFilters();
+        });
+      });
+
+      if (window.location.hash === "#modal" || window.location.hash === "#modal-empty") {
+        readingListModal.hidden = false;
+        resetReadingFilters();
+        setReadingListEmpty(false);
+        modal.hidden = false;
+        if (window.location.hash === "#modal") {
+          addButtons.forEach((button) => {
+            button.dataset.addCount = button.dataset.demoCount ?? "0";
+          });
+        }
+      }
+
+      if (window.location.hash === "#readings") {
+        readingListModal.hidden = false;
+        resetReadingFilters();
+        setReadingListEmpty(false);
+      }
+
+      if (window.location.hash === "#readings-empty") {
+        readingListTitle.textContent = "Food, Cooking and Eating Out";
+        readingListModal.hidden = false;
+        setReadingListEmpty(true);
+      }
+
+      refreshAction();
+    </script>
+  </body>
+</html>

@@ -238,7 +238,7 @@ CREATE TABLE readings (
 );
 ```
 
-The highlight object structure, offset convention, relationship to queued cards, and item-level update rules are documented with a concrete data example in [Saved highlight persistence](02b-reading-flow.md#saved-highlight-persistence).
+The highlight object structure, offset convention, relationship to queued cards, and item-level update rules are documented with a concrete data example in [Saved highlight persistence](04-reading-flow.md#saved-highlight-persistence).
 
 #### Sentence-aligned translations
 
@@ -284,8 +284,8 @@ D1 allows a maximum of **2,000,000 bytes (2 MB)** for a string, a `BLOB`, or an 
 
 This document defines the learner-facing Library behavior, generated-reading requirements, complete `readings` table, and reading statuses. Related details remain in:
 
-- [Reading and Expression Discovery Flow](02b-reading-flow.md) for reading content, actions, saved-highlight JSON, and highlight offsets;
-- [Card Data Model and Background Generation](04-version-2-data-design.md) for card creation, `created_at`, guarded queue claims, AI processing, and timeout recovery;
-- [Application State and View Restoration](03-application-state.md) for the persisted global and view state.
+- [Reading and Expression Discovery Flow](04-reading-flow.md) for reading content, actions, saved-highlight JSON, and highlight offsets;
+- [Card Data Model and Background Generation](07-version-2-data-design.md) for card creation, `created_at`, guarded queue claims, AI processing, and timeout recovery;
+- [Application State and View Restoration](06-application-state.md) for the persisted global and view state.
 
 The HTML and CSS source for all four mockups is [`img/html/reading-manager.html`](img/html/reading-manager.html). The PNG files are generated previews and should not be edited directly.

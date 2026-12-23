@@ -1,6 +1,6 @@
 # Reading Library Visual Design
 
-This document defines the visual presentation of the [Reading Library and Generation Requests](../02a-reading-library.md) flow.
+This document defines the visual presentation of the [Reading Library and Generation Requests](../03-reading-library.md) flow.
 
 ## Topic overview
 

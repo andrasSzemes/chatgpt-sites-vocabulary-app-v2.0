@@ -21,6 +21,6 @@ The application supports language practice in French, English, German, Hungarian
 
 The start page provides two primary actions in this order.
 
-The **Read an article** action opens [Reading Library and Generation Requests](02a-reading-library.md). There, the learner selects a topic and an available reading, then reads the text and collects expressions for future cards.
+The **Read an article** action opens [Reading Library and Generation Requests](03-reading-library.md). There, the learner selects a topic and an available reading, then reads the text and collects expressions for future cards.
 
-The **Create cards** action opens the vocabulary-card and Expression queue interface documented in [Create Cards Flow](02c-create-cards-flow.md).
+The **Create cards** action opens the vocabulary-card and Expression queue interface documented in [Create Cards Flow](05-create-cards-flow.md).

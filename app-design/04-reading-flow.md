@@ -46,13 +46,13 @@ This adds a second, complementary activity to the application:
 
 ### Through the Reading Library
 
-From the Start Page, the learner selects the **Read an article** main action. This opens the [Reading Library](02a-reading-library.md), where the learner chooses a topic and then selects an available reading.
+From the Start Page, the learner selects the **Read an article** main action. This opens the [Reading Library](03-reading-library.md), where the learner chooses a topic and then selects an available reading.
 
 ### Through Create Cards
 
 From the Start Page, the learner selects **Create cards**. In the Create Cards view, a **Read an article** button appears immediately after **Preparing** in the same row. The Reading Library remains the primary entry point, while this button provides a convenient shortcut when **Preparing** is empty or no study cards are currently available.
 
-When **Read an article** is selected from the Create Cards view, the application opens the same available-reading selector used after choosing a topic in the [Reading Library](02a-reading-library.md). The selector opens directly for the topic currently selected in Create Cards, so the learner does not need to choose that topic again.
+When **Read an article** is selected from the Create Cards view, the application opens the same available-reading selector used after choosing a topic in the [Reading Library](03-reading-library.md). The selector opens directly for the topic currently selected in Create Cards, so the learner does not need to choose that topic again.
 
 The action can remain available while study cards are available, but it becomes especially useful when the learner has no more expressions or cards to review.
 

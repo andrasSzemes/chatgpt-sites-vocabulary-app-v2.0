@@ -18,8 +18,8 @@ Version 2 moves AI generation into a periodic background process. Expressions ar
 The design is documented in three layers:
 
 - [Vocabulary App 2.0 design rationale](app-design/01-version-2-design-rationale.md) explains the first-version experience and the decisions behind version 2;
-- [Create Cards flow](app-design/02c-create-cards-flow.md) defines the learner-facing queue and card workflow;
-- [Card data model and background generation](app-design/04-version-2-data-design.md) defines the schema, lifecycle, queries, and Work processing.
+- [Create Cards flow](app-design/05-create-cards-flow.md) defines the learner-facing queue and card workflow;
+- [Card data model and background generation](app-design/07-version-2-data-design.md) defines the schema, lifecycle, queries, and Work processing.
 
 ### Mockups
 
@@ -88,8 +88,8 @@ ChatGPT Work ── MCP tool ──┘
 - [Minimal Cloudflare Worker for ChatGPT Sites](gathered-knowledge/minimal-cloudflare-worker.md)
 - [Cloudflare D1: concepts, SQL, indexes, and migrations](gathered-knowledge/cloudflare-d1.md)
 - [Vocabulary App 2.0 design rationale](app-design/01-version-2-design-rationale.md)
-- [Create Cards flow](app-design/02c-create-cards-flow.md)
-- [Card data model and background generation](app-design/04-version-2-data-design.md)
+- [Create Cards flow](app-design/05-create-cards-flow.md)
+- [Card data model and background generation](app-design/07-version-2-data-design.md)
 - [MCP structure: protocol, servers, and tools](gathered-knowledge/mcp/mcp-structure.md)
 - [MCP Events structure: subscriptions and delivery](gathered-knowledge/mcp/mcp-events-structure.md)
 - [General ChatGPT Work integration architecture](gathered-knowledge/chatgpt-worker-integration.md)

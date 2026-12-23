@@ -22,7 +22,7 @@
 
 This document defines the learner-facing Create Cards workflow in Vocabulary App 2.0. It covers how expressions enter the queue, how pending and completed cards are presented, and which actions remain available without waiting for AI.
 
-The reasons for this workflow are documented in [Vocabulary App 2.0: Design Rationale](01-version-2-design-rationale.md). The supporting schema and background processor are documented in [Vocabulary App 2.0: Card Data Model and Background Generation](04-version-2-data-design.md).
+The reasons for this workflow are documented in [Vocabulary App 2.0: Design Rationale](01-version-2-design-rationale.md). The supporting schema and background processor are documented in [Vocabulary App 2.0: Card Data Model and Background Generation](07-version-2-data-design.md).
 
 ## Overview
 
@@ -46,13 +46,13 @@ Saved to Anki
 
 ## Restored Create Cards state
 
-Opening Create Cards reads the persisted Create Cards values from the application's single `application_state` record, as defined in [Application State and View Restoration](03-application-state.md). It restores:
+Opening Create Cards reads the persisted Create Cards values from the application's single `application_state` record, as defined in [Application State and View Restoration](06-application-state.md). It restores:
 
 - the selected topic from `cards_topic`;
 - the selected difficulty filter from `cards_filter`, containing one CEFR level or `all`;
 - the cards present in the learner's study area from `cards_actual`, preserving their stored order.
 
-`cards_topic` uses the same fixed application topic key as the Reading Library and card records. The selector displays the catalog defined in [Reading Library and Generation Requests](02a-reading-library.md); it does not create or edit topics.
+`cards_topic` uses the same fixed application topic key as the Reading Library and card records. The selector displays the catalog defined in [Reading Library and Generation Requests](03-reading-library.md); it does not create or edit topics.
 
 The application uses the IDs in `cards_actual` to load the complete card records required by the study area. This restores the learner's meaningful working position rather than only restoring the visible filters.
 
@@ -71,7 +71,7 @@ Both sources join the same queue. Neither starts an immediate individual AI requ
 
 Finishing a reading sends every selected expression into the Create Cards queue. The selected forms appear immediately in the pending group using the exact highlighted text.
 
-The Reading flow is specified separately in [Reading and Expression Discovery Flow](02b-reading-flow.md).
+The Reading flow is specified separately in [Reading and Expression Discovery Flow](04-reading-flow.md).
 
 ## Entry from an existing card
 

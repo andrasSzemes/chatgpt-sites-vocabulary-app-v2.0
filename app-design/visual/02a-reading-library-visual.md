@@ -26,9 +26,13 @@ The modal never fills the complete screen. Its top and bottom margins are at lea
 
 The **Prepare new readings** button remains visible at the bottom right of the modal even when readings are available. Reserving this fixed action area may reduce the number of simultaneously visible titles by approximately one row, which is preferred over requiring the learner to scroll to reach the action.
 
+### In-progress indicator
+
+An in-progress reading displays a small muted-blue dot and the uppercase label **IN PROGRESS** before its CEFR chip. The indicator does not create another button or change the complete row's clickable area. The mockup shows this state on the first two readings.
+
 ### No available readings
 
-When a topic has no available readings, the modal keeps only the **AVAILABLE READINGS** heading and topic name. It does not show the difficulty-level instruction, CEFR filters, **READING** heading, or an empty list.
+When a topic has no available readings, the modal keeps only the **READING LIBRARY** heading and topic name. It does not show the difficulty-level instruction, CEFR filters, **READING** heading, or an empty list.
 
 The remaining content is centered and displays:
 

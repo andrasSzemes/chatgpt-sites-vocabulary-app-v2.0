@@ -10,12 +10,12 @@
   >
   <img
     src="img/reading-manager-reading-list.png"
-    alt="Available readings with multi-level filtering"
+    alt="Reading Library with multi-level filtering"
     width="32%"
   >
   <img
     src="img/reading-manager-reading-list-empty.png"
-    alt="Available readings empty state with a Prepare new readings action"
+    alt="Reading Library empty state with a Prepare new readings action"
     width="32%"
   >
 </p>
@@ -112,7 +112,7 @@ Selecting a topic opens a modal containing the titles and CEFR levels of its ava
 
 Returning from the Reading view triggers a new query for the topic's available readings, after which the preserved navigation state is reapplied. Closing the available-reading modal and returning to the topic overview triggers a new query for the topic counts. These event-based refreshes keep both views current without polling.
 
-The list is ordered from the oldest available reading to the newest. Ties use the reading ID for deterministic ordering.
+### Difficulty filters
 
 Six circular controls above the list represent `A1` through `C2`. They follow these filtering rules:
 
@@ -120,6 +120,14 @@ Six circular controls above the list represent `A1` through `C2`. They follow th
 - selecting one level shows readings from that level;
 - selecting several levels combines them with OR logic;
 - clearing every active level returns to the complete list.
+
+### In-progress readings
+
+A reading is in progress when it has `available` status and its stored `highlights` array contains at least one selection.
+
+The server returns an `in_progress` boolean with each available-reading list item. The first server-confirmed highlight makes the reading in progress.
+
+The CEFR filters determine which readings are included. Within the filtered results, in-progress readings appear first. Readings in each group are ordered from oldest to newest.
 
 ### No available readings
 
@@ -186,11 +194,14 @@ A generated reading can be a short story, personal account, situational descript
 
 ## Initial database design
 
-The reading feature initially needs one `readings` table. Target languages, difficulty levels, and topics do not need separate lookup tables. They remain enum-like values stored in `TEXT` columns and validated against shared application-level definitions. SQLite does not provide a dedicated `ENUM` column type, so technical constraints can also be protected with `CHECK` clauses when useful.
+The first implementation uses one `readings` table.
+
+- `topic`, `target_language`, and `difficulty_level` are stored directly in `TEXT` columns. Their allowed values come from shared application-level definitions and are validated by the application, so they do not need separate `topics`, `languages`, or `difficulty_levels` tables.
+- SQLite has no dedicated `ENUM` column type. Where database-level validation is useful, `CHECK` clauses enforce the allowed values.
 
 ### Readings table
 
-Each reading stores the fixed application topic key, target language, and difficulty level for which it was generated. These values are stored directly as `TEXT`; no separate topic, language, or difficulty-level tables are planned.
+Each row stores the generated content, its sentence-aligned translations, topic, target language, difficulty level, saved highlights, lifecycle status, and timestamps.
 
 ```sql
 CREATE TABLE readings (
@@ -203,6 +214,12 @@ CREATE TABLE readings (
 
   title TEXT NOT NULL,
   text TEXT NOT NULL,
+
+  translations TEXT NOT NULL
+    CHECK (
+      json_valid(translations)
+      AND json_type(translations) = 'array'
+    ),
 
   highlights TEXT NOT NULL DEFAULT '[]'
     CHECK (
@@ -221,9 +238,25 @@ CREATE TABLE readings (
 );
 ```
 
-The accepted target-language and topic values are defined in shared application-level enums and validated by the server before insertion. Topic display labels are resolved from the fixed catalog in this document; they are not stored in D1.
+The highlight object structure, offset convention, relationship to queued cards, and item-level update rules are documented with a concrete data example in [Saved highlight persistence](02b-reading-flow.md#saved-highlight-persistence).
 
-The `highlights` column stores a JSON array inside D1 `TEXT`. The object structure, offset convention, relationship to queued cards, and item-level update rules are documented with a concrete data example in [Saved highlight persistence](02b-reading-flow.md#saved-highlight-persistence).
+#### Sentence-aligned translations
+
+The AI generates the translation with the complete reading as context and returns one entry for each source sentence in source order:
+
+```json
+[
+  {
+    "start": 0,
+    "end": 82,
+    "translation": "The complete translation of the source sentence."
+  }
+]
+```
+
+`start` is the position of the sentence's first character in `readings.text`, and `end` is the exclusive end position. These fields use the same offset convention as highlights. They identify the static sentence segment, so no additional translation ID is required.
+
+Before insertion, the server validates that the offsets are ordered, do not overlap, remain within the reading text, and contain a non-empty translation. The Reading view uses the selected text position to find and display the corresponding sentence translation without another AI request.
 
 ### Reading statuses
 
@@ -243,26 +276,9 @@ available ──→ finished
 
 Opening or leaving a reading does not change its status. It stays `available` while the learner reads it, returns later, or saves highlights, and the schema does not limit the database to one active reading.
 
-Useful initial lookup indexes are:
-
-```sql
-CREATE INDEX idx_readings_status
-ON readings(status);
-
-CREATE INDEX idx_readings_selection
-ON readings(
-  target_language,
-  difficulty_level,
-  topic,
-  status
-);
-```
-
 ### D1 text and row size
 
-D1 allows a maximum of **2,000,000 bytes (2 MB)** for a string, a `BLOB`, or an entire table row. The row limit means that `title`, `text`, `highlights`, and the other fields in one reading row must fit within that combined size; it is not a separate 2 MB allowance for every column. See the current [Cloudflare D1 limits](https://developers.cloudflare.com/d1/platform/limits/).
-
-A planned reading and its highlight array will normally remain far below this limit. No separate content storage is needed for the planned reading sizes. The application should still avoid storing unrelated large generated data in the same row and can enforce a much smaller application-level maximum for reading length.
+D1 allows a maximum of **2,000,000 bytes (2 MB)** for a string, a `BLOB`, or an entire table row. The row limit means that `title`, `text`, `translations`, `highlights`, and the other fields in one reading row must fit within that combined size; it is not a separate 2 MB allowance for every column. The planned row size remains far below this limit, so no separate content storage is needed. See the current [Cloudflare D1 limits](https://developers.cloudflare.com/d1/platform/limits/).
 
 ## Data ownership
 

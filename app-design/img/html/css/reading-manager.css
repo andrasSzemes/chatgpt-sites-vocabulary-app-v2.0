@@ -412,7 +412,7 @@
   display: grid;
   min-height: 82px;
   flex: 0 0 82px;
-  grid-template-columns: minmax(0, 1fr) 64px;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 20px;
   padding: 0 24px 0 28px;
@@ -424,6 +424,32 @@
   font-weight: 600;
   text-align: left;
   cursor: pointer;
+}
+
+.available-reading-meta {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.reading-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--manager-blue);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.reading-progress::before {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--manager-blue);
+  content: "";
 }
 
 .available-reading-item strong {

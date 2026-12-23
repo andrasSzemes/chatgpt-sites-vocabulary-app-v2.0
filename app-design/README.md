@@ -10,22 +10,25 @@ This directory contains the product decisions, user flows, shared application be
 2. **[Start Page](02-start-page.md)**
    Introduces the application's entry point, global language selection, and the two primary learning activities.
 
-3. **[Reading Library and Generation Requests](03-reading-library.md)**
-   Defines topic selection, available-reading counts, and the per-level generation inventory.
+3. **[Reading Library](03-reading-library.md)**
+   Defines the fixed topic catalog, topic-level counts, and available-reading selection.
 
-4. **[Reading and Expression Discovery Flow](04-reading-flow.md)**
+4. **[Reading Generation](04-reading-generation.md)**
+   Defines per-level generation requests and the content requirements for generated readings.
+
+5. **[Reading and Expression Discovery Flow](05-reading-flow.md)**
    Defines generated readings, expression highlighting, saved reading progress, and how selected expressions enter card creation.
 
-5. **[Create Cards Flow](05-create-cards-flow.md)**
+6. **[Create Cards Flow](06-create-cards-flow.md)**
    Defines the Preparing queue, oldest-first study cards, difficulty filters, study actions, and the Anki lifecycle.
 
-6. **[Application State and View Restoration](06-application-state.md)**
+7. **[Application State and View Restoration](07-application-state.md)**
    Defines the shared persistent state used to restore the Start Page, Reading, and Create Cards views.
 
-7. **[Card Data Model and Background Generation](07-version-2-data-design.md)**
+8. **[Card Data Model and Background Generation](08-version-2-data-design.md)**
    Defines the D1 card schema, status lifecycle, normalization rules, background AI processing, and stuck-task recovery.
 
-8. **[Next Plans](08-next-plans.md)**
+9. **[Next Plans](09-next-plans.md)**
    Preserves possible later additions that are not part of the current committed design.
 
 [Implementation Readiness Decisions](_implementation-readiness.md) is a working checklist for unresolved implementation questions and is not part of the numbered reading order.
@@ -40,10 +43,11 @@ Vocabulary App 2.0: Design Rationale
           ┌─────┴─────┐
           ▼           ▼
  Reading Library  Create Cards Flow
-          │           │
-          ▼           │
-   Reading Flow       │
-          └─────┬─────┘
+       ┌──┴──┐        │
+       ▼     ▼        │
+  Reading  Reading    │
+Generation  Flow      │
+       └─────┬────────┘
                 ▼
         Application State
                 │
@@ -63,15 +67,17 @@ app-design/
 ├── 01-version-2-design-rationale.md
 ├── 02-start-page.md
 ├── 03-reading-library.md
-├── 04-reading-flow.md
-├── 05-create-cards-flow.md
-├── 06-application-state.md
-├── 07-version-2-data-design.md
-├── 08-next-plans.md
+├── 04-reading-generation.md
+├── 05-reading-flow.md
+├── 06-create-cards-flow.md
+├── 07-application-state.md
+├── 08-version-2-data-design.md
+├── 09-next-plans.md
 ├── _implementation-readiness.md
 ├── visual/
 │   ├── 02-start-page-visual.md
-│   └── 03-reading-library-visual.md
+│   ├── 03-reading-library-visual.md
+│   └── 04-reading-generation-visual.md
 └── img/
     ├── generated PNG mockups
     └── html/

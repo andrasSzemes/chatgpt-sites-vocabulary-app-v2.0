@@ -1,6 +1,6 @@
 # Reading Library Visual Design
 
-This document defines the visual presentation of the [Reading Library and Generation Requests](../03-reading-library.md) flow.
+This document defines the visual presentation of the [Reading Library](../03-reading-library.md).
 
 ## Topic overview
 
@@ -39,21 +39,3 @@ The remaining content is centered and displays:
 > No readings are available for this topic yet.
 
 The **Prepare new readings** button appears as the primary action.
-
-## Per-topic generation inventory
-
-The inventory appears as a compact modal over the Available Readings view, which remains visible underneath it. The topic name appears above six CEFR columns covering `A1` through `C2`.
-
-The **Available** and **Generating** values form two rows inside the inventory border. One generation button is aligned below each CEFR column outside that border, keeping the stored counts visually separate from the pending request.
-
-Before a level is incremented:
-
-- every level shows a plain **+**;
-- **Clear new requests** is hidden;
-- **Generate readings** is visible but disabled.
-
-After one or more readings have been added:
-
-- each selected level displays its pending quantity, such as `+1`, `+2`, or `+3`;
-- the reddish **Clear new requests** action becomes visible;
-- the primary generation action becomes enabled and includes the total, such as **Generate 6 readings**.

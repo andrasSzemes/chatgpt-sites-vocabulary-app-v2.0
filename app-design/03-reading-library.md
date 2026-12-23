@@ -1,4 +1,4 @@
-# Reading Library and Generation Requests
+# Reading Library
 
 ## Visual mockups
 
@@ -20,25 +20,9 @@
   >
 </p>
 
-<p align="center">
-  <img
-    src="img/reading-manager-modal-empty.png"
-    alt="Reading inventory without new generation requests"
-    width="32%"
-  >
-  <img
-    src="img/reading-manager-modal.png"
-    alt="Reading inventory with new generation requests"
-    width="32%"
-  >
-</p>
-
 ## Purpose
 
-The Reading Library organizes readings by topic. From the topic overview, the learner can:
-
-1. choose an already generated reading;
-2. request additional readings for a topic and CEFR level.
+The Reading Library organizes generated readings by topic and lets the learner choose what to read next. New reading requests are handled separately in [Reading Generation](04-reading-generation.md).
 
 The library inherits the globally selected target language from the Start Page, so no additional language selector is shown here.
 
@@ -72,10 +56,6 @@ The canonical topic keys and display labels are:
 | Current Affairs and Global Issues | `current_affairs_and_global_issues` |
 
 The stored key is shared by readings, cards, generation requests, and application state. Display labels remain a presentation concern and can later be localized without changing stored data.
-
-### Personalized content within a fixed topic
-
-The fixed catalog does not prevent personalized reading content. A future generation request may include an optional focus such as a subject, character, activity, keyword set, or short guidance. For example, a learner could request a Harry Potter reading within **Culture, Arts and Traditions**, or a massage-focused reading within **Health and Well-being**.
 
 ## Topic overview
 
@@ -131,66 +111,7 @@ The CEFR filters determine which readings are included. Within the filtered resu
 
 ### No available readings
 
-When a topic has no readings with `available` status, the view provides a **Prepare new readings** action that opens the per-level generation inventory for the same topic.
-
-## Per-topic generation inventory
-
-**Prepare new readings** opens the generation inventory for the selected topic. Closing the inventory returns to the available-reading list.
-
-For each CEFR level, the inventory provides:
-
-- the number of readings with `available` status;
-- the number of readings with `generating` status;
-- a pending quantity for additional readings.
-
-Each **+** action increases the pending quantity for its CEFR level by one. These additions remain temporary until the learner submits the request.
-
-The submission action remains disabled while every pending quantity is `0`. Once at least one reading has been added, the learner can either:
-
-- clear all pending quantities without affecting readings already being generated;
-- submit the pending quantities for the displayed topic and CEFR levels.
-
-After submission, the stored requests appear in the `generating` counts when the inventory data is refreshed.
-
-## Generated reading requirements
-
-A generated reading should:
-
-- be possible to complete in one sitting;
-- provide enough material for selecting approximately `5–12` interesting expressions.
-
-### Recommended length by level
-
-| Level | Target word count | Approximate sentence count |
-| --- | ---: | ---: |
-| A1 | 150–220 | 12–18 |
-| A2 | 220–320 | 15–22 |
-| B1 | 350–500 | 20–30 |
-| B2 | 450–650 | 25–35 |
-| C1 | 550–750 | 30–40 |
-| C2 | 600–800 | 30–45 |
-
-These are generation targets rather than strict validation limits. The generated text may vary naturally when required by its topic and structure.
-
-### Why word count is the primary target
-
-Sentence length changes with language proficiency:
-
-- A1 uses shorter and structurally simpler sentences;
-- B1 can introduce more compound and complex sentences;
-- C1–C2 sentences may extend across several visual lines.
-
-The generation instruction should therefore treat word count as the primary constraint and sentence count as guidance:
-
-```text
-Target length: 400–500 words
-Approximate structure: 5–7 paragraphs
-Approximate sentence count: 25–30
-Difficulty: B1
-Topic: Personal Identity and Everyday Life
-```
-
-A generated reading can be a short story, personal account, situational description, or informative text.
+When a topic has no readings with `available` status, the view provides a **Prepare new readings** action for the same topic. The request flow is defined in [Reading Generation](04-reading-generation.md).
 
 ## Initial database design
 
@@ -238,7 +159,7 @@ CREATE TABLE readings (
 );
 ```
 
-The highlight object structure, offset convention, relationship to queued cards, and item-level update rules are documented with a concrete data example in [Saved highlight persistence](04-reading-flow.md#saved-highlight-persistence).
+The highlight object structure, offset convention, relationship to queued cards, and item-level update rules are documented with a concrete data example in [Saved highlight persistence](05-reading-flow.md#saved-highlight-persistence).
 
 #### Sentence-aligned translations
 
@@ -282,10 +203,11 @@ D1 allows a maximum of **2,000,000 bytes (2 MB)** for a string, a `BLOB`, or an 
 
 ## Data ownership
 
-This document defines the learner-facing Library behavior, generated-reading requirements, complete `readings` table, and reading statuses. Related details remain in:
+This document defines the learner-facing Library behavior, complete `readings` table, and reading statuses. Related details remain in:
 
-- [Reading and Expression Discovery Flow](04-reading-flow.md) for reading content, actions, saved-highlight JSON, and highlight offsets;
-- [Card Data Model and Background Generation](07-version-2-data-design.md) for card creation, `created_at`, guarded queue claims, AI processing, and timeout recovery;
-- [Application State and View Restoration](06-application-state.md) for the persisted global and view state.
+- [Reading Generation](04-reading-generation.md) for generation requests and generated-content requirements;
+- [Reading and Expression Discovery Flow](05-reading-flow.md) for reading content, actions, saved-highlight JSON, and highlight offsets;
+- [Card Data Model and Background Generation](08-version-2-data-design.md) for card creation, `created_at`, guarded queue claims, AI processing, and timeout recovery;
+- [Application State and View Restoration](07-application-state.md) for the persisted global and view state.
 
-The HTML and CSS source for all four mockups is [`img/html/reading-manager.html`](img/html/reading-manager.html). The PNG files are generated previews and should not be edited directly.
+The HTML and CSS source for all three mockups is [`img/html/reading-manager.html`](img/html/reading-manager.html). The PNG files are generated previews and should not be edited directly.

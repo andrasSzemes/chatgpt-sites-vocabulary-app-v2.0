@@ -4,7 +4,7 @@
 
 This document defines the technical data model and background-generation workflow that support Vocabulary App 2.0.
 
-The product decisions behind this model are documented in [Vocabulary App 2.0: Design Rationale](01-version-2-design-rationale.md). The learner-facing behavior is documented in [Create Cards Flow](05-create-cards-flow.md).
+The product decisions behind this model are documented in [Vocabulary App 2.0: Design Rationale](01-version-2-design-rationale.md). The learner-facing behavior is documented in [Create Cards Flow](06-create-cards-flow.md).
 
 The technical objective is to keep study database-driven while AI generation runs asynchronously and recovers safely from delayed or failed Work tasks.
 

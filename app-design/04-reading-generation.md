@@ -1,0 +1,90 @@
+# Reading Generation
+
+## Visual mockups
+
+<p align="center">
+  <img
+    src="img/reading-manager-modal-empty.png"
+    alt="Reading inventory without new generation requests"
+    width="42%"
+  >
+  <img
+    src="img/reading-manager-modal.png"
+    alt="Reading inventory with new generation requests"
+    width="42%"
+  >
+</p>
+
+## Purpose
+
+Reading Generation lets the learner request additional readings for one topic and one or more CEFR levels. It opens from the **Prepare new readings** action in the [Reading Library](03-reading-library.md) and inherits the selected target language and topic.
+
+## Per-topic generation inventory
+
+The inventory shows the selected topic and all six CEFR levels. For each level, it provides:
+
+- the number of readings with `available` status;
+- the number of readings with `generating` status;
+- a pending quantity for additional readings.
+
+Each **+** action increases the pending quantity for its CEFR level by one. These additions remain temporary until the learner submits the request.
+
+The submission action remains disabled while every pending quantity is `0`. Once at least one reading has been added, the learner can either:
+
+- clear all pending quantities without affecting readings already being generated;
+- submit the pending quantities for the displayed topic and CEFR levels.
+
+After submission, the stored requests appear in the `generating` counts when the inventory data is refreshed. Closing the inventory returns to the available-reading list for the same topic.
+
+## Personalized content within a fixed topic
+
+The fixed topic catalog does not prevent personalized reading content. A future generation request may include an optional focus such as a subject, character, activity, keyword set, or short guidance. For example, a learner could request a Harry Potter reading within **Culture, Arts and Traditions**, or a massage-focused reading within **Health and Well-being**.
+
+The optional focus changes the generated title and content without creating another topic category.
+
+## Generated reading requirements
+
+A generated reading should:
+
+- be possible to complete in one sitting;
+- provide enough material for selecting approximately `5–12` interesting expressions.
+
+### Recommended length by level
+
+| Level | Target word count | Approximate sentence count |
+| --- | ---: | ---: |
+| A1 | 150–220 | 12–18 |
+| A2 | 220–320 | 15–22 |
+| B1 | 350–500 | 20–30 |
+| B2 | 450–650 | 25–35 |
+| C1 | 550–750 | 30–40 |
+| C2 | 600–800 | 30–45 |
+
+These are generation targets rather than strict validation limits. The generated text may vary naturally when required by its topic and structure.
+
+### Why word count is the primary target
+
+Sentence length changes with language proficiency:
+
+- A1 uses shorter and structurally simpler sentences;
+- B1 can introduce more compound and complex sentences;
+- C1–C2 sentences may extend across several visual lines.
+
+The generation instruction therefore treats word count as the primary constraint and sentence count as guidance:
+
+```text
+Target length: 400–500 words
+Approximate structure: 5–7 paragraphs
+Approximate sentence count: 25–30
+Difficulty: B1
+Topic: Personal Identity and Everyday Life
+```
+
+A generated reading can be a short story, personal account, situational description, or informative text.
+
+## Related documentation
+
+- [Reading Library](03-reading-library.md) defines the fixed topic catalog, available-reading selection, `readings` table, and reading statuses.
+- [Reading Generation Visual Design](visual/04-reading-generation-visual.md) defines the inventory layout and interaction states.
+
+The HTML and CSS source for both mockups is [`img/html/reading-manager.html`](img/html/reading-manager.html). The PNG files are generated previews and should not be edited directly.

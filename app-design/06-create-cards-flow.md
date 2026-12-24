@@ -38,7 +38,7 @@ Preparing
 Available card
         │ oldest eligible card first
         ▼
-Studying
+Shown in Create Cards
         │
         ▼
 Saved to Anki
@@ -69,19 +69,19 @@ Both sources join the same queue. Neither starts an immediate individual AI requ
 
 ## Entry from the Reading flow
 
-Finishing a reading sends every selected expression into the Create Cards queue. The selected forms appear immediately in the pending group using the exact highlighted text.
+Saving a highlight creates an `ai_pending` card. **Preparing** shows the exact highlighted text after the server saves it. The card can be picked up for generation after the highlight's one-minute grace period. **Finish reading** marks the reading as finished.
 
 The Reading flow is specified separately in [Reading and Expression Discovery Flow](05-reading-flow.md).
 
 ## Entry from an existing card
 
-When the learner selects an unfamiliar expression inside a card, the application stores another queued record. The current card remains usable and no blocking generation view opens.
+When the learner selects an unfamiliar expression inside a card, the application creates another `ai_pending` card. The current card remains usable while generation runs in the background.
 
 Selection has one purpose in this flow: collecting a new expression. It does not request an immediate translation and does not add another focus expression to the current card.
 
 ## Initially empty queue
 
-When no AI-processed expressions are available for the selected topic, the Create Cards view shows a dedicated empty state instead of offering a **+5** expression-generation action:
+When the selected topic has no cards in **Preparing** and no completed cards to show, the Create Cards view offers a reading:
 
 > **No expressions are available for this topic yet.**
 >
@@ -91,17 +91,7 @@ The empty state contains one action:
 
 > **Read an article**
 
-**Read an article** is preferred over **Read a text** or **Start a reading** because it is natural learner-facing English and matches the Start Page.
-
-The action opens the Reading flow with temporary values from Create Cards:
-
-- the global target language;
-- `cards_topic` as the reading topic;
-- `cards_filter` as the reading level when it contains a concrete `A1`–`C2` value.
-
-`all` is not a valid reading-generation level. If `cards_filter` is `all`, the full-page level selector opens first and the learner must choose one concrete level before a reading can be generated.
-
-These temporary launch values do not overwrite `reading_level`, `reading_topic`, or `reading_id` in the persisted Reading state.
+**Read an article** opens the Reading Library's list for the current card topic and target language. The learner can use the level filters in that list. See [Reading and Expression Discovery Flow](05-reading-flow.md#through-create-cards).
 
 ## Visible expression queue
 
@@ -131,7 +121,7 @@ Preparing
 
 ## Preparing group
 
-The upper group contains cards that are queued or being generated.
+**Preparing** shows cards in `ai_pending` or `ai_processing`. If a card moves to `ai_failed`, its chip disappears. The first version keeps the failed card and its last error for review. We will look at actual failures before deciding what to show.
 
 - The chips use a gray or neutral color.
 - Each label uses the exact highlighted `expression`.
@@ -167,7 +157,7 @@ For example, cards collected from `les maisons`, `maison`, and `maisons` can all
 
 ## Transition from Preparing to study
 
-When background generation completes successfully:
+When a card reaches `ai_completed`:
 
 1. the gray chip for the original selected form disappears;
 2. the complete card becomes eligible for the study area;
@@ -203,7 +193,7 @@ C1 ×5
 C2 ×1
 ```
 
-These totals are queried from current database state rather than persisted as application state. They count distinct `expression_normalized` values among completed cards in `ready` or `studying` state for the selected scope.
+The server counts distinct `expression_normalized` values among `ai_completed` cards for the selected scope. This includes cards already shown in the view.
 
 The difficulty-filter count is different from the badge on an individual card. The filter shows how many distinct normalized expressions are available at a level. The card badge shows how many currently available cards share that card's normalized expression in the active scope.
 
@@ -215,7 +205,7 @@ Both selector triggers keep their value on one line. If a selected topic name do
 
 ## Studying available cards
 
-Opening the view loads the current `cards_actual` working set. If no valid working set exists, the application loads the oldest eligible completed cards directly into the study area and moves them into the studying state. No intermediate expression-chip selection is required.
+Opening the view loads the cards saved in `cards_actual`. The app fills any empty spots with the oldest eligible completed cards and adds their IDs to the list. Cards stay `ai_completed` while they are shown.
 
 The learner sees:
 
@@ -240,7 +230,7 @@ The learner can remove an unwanted card while it is in an explicitly deletable p
 
 ### Regenerate an unsuitable context
 
-If the generated context is unsuitable, the learner can request regeneration. The card returns to the pending queue while preserving the original expression and its history.
+If the generated context is unsuitable, **Regenerate** puts the same card back in **Preparing**. It keeps the original expression and gets up to three new attempts.
 
 ### Save to Anki
 

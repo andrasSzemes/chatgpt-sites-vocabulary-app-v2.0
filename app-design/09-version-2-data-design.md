@@ -147,19 +147,19 @@ A later storage policy could clear all three fields together after a card reache
 ## Card lifecycle
 
 ```text
-queued → generating → ready → studying → anki
-            │            │         │
-            └── retry ───┘         └── regenerate → queued
+ai_pending → ai_processing → ai_completed → anki
+                   │              │
+                   └→ ai_failed   └→ regenerate → ai_pending
 
 Any eligible state → discarded
 ```
 
 | Status | Meaning |
 | --- | --- |
-| `queued` | The expression exists in D1 but has no completed card yet. A newly created record cannot be claimed during its first minute. |
-| `generating` | A background batch has claimed the record. |
-| `ready` | Context, offsets, translations, normalized expression, and difficulty have been generated and validated. |
-| `studying` | The learner pulled the complete card into the active study area. |
+| `ai_pending` | The card is waiting for generation. A new card spends its first minute here before it can be picked up. |
+| `ai_processing` | A background batch has picked up the card. |
+| `ai_completed` | The server has checked and saved the generated card. The card keeps this status while it is shown in Create Cards. |
+| `ai_failed` | Generation failed after three attempts. The card and its last error stay in the database for review. |
 | `anki` | The learner accepted and saved the card to Anki. |
 | `discarded` | The card has left the active workflow while its history is preserved. |
 
@@ -176,12 +176,12 @@ CREATE TABLE cards (
   source_focus_start INTEGER,
   source_focus_end INTEGER,
   expression_normalized TEXT,
-  status TEXT NOT NULL DEFAULT 'queued'
+  status TEXT NOT NULL DEFAULT 'ai_pending'
     CHECK (status IN (
-      'queued',
-      'generating',
-      'ready',
-      'studying',
+      'ai_pending',
+      'ai_processing',
+      'ai_completed',
+      'ai_failed',
       'anki',
       'discarded'
     )),
@@ -240,7 +240,7 @@ CREATE TABLE cards (
 
 The source columns are nullable only to leave room for a possible future retention policy that clears completed snapshots. Application code requires and validates all three values whenever a new queued card is created. The initial implementation does not clear them.
 
-All card timestamps use the same documented integer unit and `created_at` is assigned by the server. Generation eligibility is derived rather than stored: a queued card becomes eligible when the current server time is at least sixty seconds later than `created_at`.
+All card timestamps use the same integer unit. The server sets `created_at`. The job can pick up an `ai_pending` card once at least sixty seconds have passed since `created_at`.
 
 ## AI instructions in source code
 
@@ -261,7 +261,7 @@ The AI decision can use:
 - the expression's meaning in that context;
 - the canonical `expression_normalized` form.
 
-The result must be `A1`, `A2`, `B1`, `B2`, `C1`, or `C2`. The server validates the value before moving the card to `ready`.
+The result must be `A1`, `A2`, `B1`, `B2`, `C1`, or `C2`. The server checks the value before moving the card to `ai_completed`.
 
 A card does not inherit the difficulty of the reading or other source from which the expression was selected. An elementary expression selected from a C1 reading still receives its own appropriate CEFR classification.
 
@@ -303,7 +303,7 @@ The normalized form supports grouping without erasing meaningful distinctions. I
 
 Choosing the lemma, identifying a fixed expression, and preserving a meaningful complement are linguistic tasks and belong to the AI processor. The server validates only technical constraints such as type, length, and normalized whitespace.
 
-Until AI processing completes, `expression_normalized` may be `NULL`. A successful result must populate it before the card becomes `ready`.
+The server saves `expression_normalized` before setting `ai_completed`. It can be `NULL` while the card is waiting for generation.
 
 ## Card generation configuration
 
@@ -312,21 +312,18 @@ Card generation follows the shared [Automatic AI Generation Flow](08-automatic-a
 | Decision | Card configuration |
 | --- | --- |
 | Domain table | `cards` |
-| Pending state | `queued` |
-| Processing state | `generating` |
-| Completed state | `ready` |
 | Grace period | One minute from the server-defined `created_at` |
 | Batch limit | Up to ten cards |
 | Item correlation | Card `id` |
 | Batch correlation | `worker_task_id`, which may use the MCP `eventId` |
 
-The shared [timeout and retry policy](08-automatic-ai-generation-flow.md#timeout-and-retries) applies to cards. The card interface still needs to define how it surfaces failures and whether it offers manual retry.
+The shared [timeout and retry policy](08-automatic-ai-generation-flow.md#timeout-and-retries) applies to cards. The first version keeps `ai_failed` cards and their last errors for review. See [Preparing group](06-create-cards-flow.md#preparing-group) for how this affects the view.
 
 ### Card creation and grace period
 
-Selecting an expression creates one incomplete `queued` card with its exact expression, bounded source snapshot, source offsets, language, topic, and server-defined timestamps. The generated fields remain `NULL`.
+Selecting an expression creates one incomplete `ai_pending` card with its exact expression, bounded source snapshot, source offsets, language, topic, and server-defined timestamps. The generated fields start as `NULL`.
 
-The one-minute grace period and its relationship to reading highlights are defined in [Reading and Expression Discovery Flow](05-reading-flow.md#selecting-expressions). A successful withdrawal physically deletes the still-queued card; otherwise the same row remains throughout generation and later card states.
+Removing a reading highlight during the one-minute grace period deletes its `ai_pending` card. Otherwise, the same card row stays in use throughout generation and later states. See [Reading and Expression Discovery Flow](05-reading-flow.md#deleting-expressions-within-the-grace-period).
 
 ### Card-specific Work input
 
@@ -349,7 +346,7 @@ In addition to the common result checks, the server validates:
 - `expression_difficulty` is one of `A1` through `C2`;
 - the requested language and topic still match the card.
 
-A valid result populates the generated context, focus offsets, translations, normalized expression, AI-assigned difficulty, completion time, and diagnostic metadata. The same row then moves to `ready`.
+A valid result fills in the context, focus offsets, translations, normalized expression, and AI-assigned difficulty. The server updates the attempt details and save time, then moves the same row to `ai_completed`.
 
 ## Database-backed application operations
 
@@ -365,7 +362,7 @@ WITH scoped_cards AS (
   FROM cards
   WHERE target_language = ?
     AND topic = ?
-    AND status IN ('ready', 'studying')
+    AND status = 'ai_completed'
     AND expression_normalized IS NOT NULL
     AND (? = 'all' OR expression_difficulty = ?)
 )
@@ -392,7 +389,7 @@ SELECT
 FROM cards
 WHERE target_language = ?
   AND topic = ?
-  AND status IN ('ready', 'studying')
+  AND status = 'ai_completed'
   AND expression_normalized IS NOT NULL
   AND expression_difficulty IS NOT NULL
 GROUP BY expression_difficulty;
@@ -407,23 +404,18 @@ Allowed states are enforced by the query rather than only by the UI:
 ```sql
 DELETE FROM cards
 WHERE id = ?
-  AND status IN ('queued', 'ready', 'studying');
+  AND status IN ('ai_pending', 'ai_completed');
 ```
 
 If history must be preserved, the application uses the discard transition instead of physical deletion.
 
-### Pull a ready card into study
+### Add a completed card to the view
 
-The UI does not require the learner to select a ready-expression chip. When the current study list needs another card, the application selects the oldest eligible `ready` record using `created_at ASC, id ASC`, loads the complete card, and changes `ready` to `studying` through a guarded update. Its ID is appended to `cards_actual` so the working list can be restored after reopening the view.
+When the view has room, the server picks the oldest eligible `ai_completed` card, skipping cards already in `cards_actual`. It orders candidates by `created_at ASC, id ASC`. It adds the chosen ID to `cards_actual`, and the card stays `ai_completed`.
 
 ### Regenerate an unsuitable context
 
-Regeneration:
-
-1. returns the card to `queued`;
-2. clears context, offsets, translations, and active worker identifiers;
-3. preserves the expression, source snapshot, scope, original creation time, history, and attempt count;
-4. allows the background processor to claim the card again.
+**Regenerate** returns the same card to `ai_pending`. The server clears the generated fields and active Work task details, and resets `generation_attempts` to `0`. The card keeps its ID, original expression, source snapshot, language, topic, and `created_at`. The job can pick it up again with a fresh limit of three attempts.
 
 ### Mark a card as saved to Anki
 
@@ -431,7 +423,7 @@ Moving a card to `anki` records acceptance. Later iterations may add deck, note 
 
 ### Store a selected expression
 
-The server validates selected offsets against the displayed source, extracts the bounded source snapshot, converts the offsets to positions relative to that snapshot, and inserts a new `queued` card with a server-defined `created_at`. No AI call occurs in the selection request.
+The server checks the selected offsets against the displayed source, extracts the source snapshot, and converts the offsets to positions within it. It then creates an `ai_pending` card with a server-defined `created_at`. AI generation runs separately.
 
 ### Discard a card
 

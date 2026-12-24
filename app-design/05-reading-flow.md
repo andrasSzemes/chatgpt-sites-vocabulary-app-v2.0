@@ -69,7 +69,7 @@ The basic interaction should support:
 
 ### Card table updates
 
-Each selection creates its own card row with `queued` status and server-defined `id` and `created_at` values.
+Each selection creates its own card row with `ai_pending` status and server-defined `id` and `created_at` values.
 
 ### Reading table updates
 
@@ -89,7 +89,7 @@ The learner can tap a gray highlight to remove a mistaken selection. A blue high
 
 ### Card table updates
 
-Removing a selection does not change the card's status to `deleted`; it physically removes the card row from the database. The server performs this deletion only if the supplied `card_id` belongs to a card that is still `queued` and still within the one-minute grace period. Otherwise, nothing is deleted. After the grace period, the card remains in the database and can be picked up for background generation.
+Removing a selection deletes its card row from the database. The server deletes the row only if the card is still `ai_pending` and within the one-minute grace period. After the grace period, the card stays in the database and can be picked up for generation.
 
 ### Reading table updates
 
@@ -115,11 +115,9 @@ The Reading view has one action in the right-hand action position. Its purpose c
 
 As soon as the reading contains at least one selection, **Finish reading** replaces **Discard article** in the same position. Activating it changes the reading's status to `finished` and returns to the view from which the Reading flow was opened. Expression collection and card generation do not wait for this action: every highlight follows its own grace period and generation lifecycle independently.
 
-Finalized selections appear as gray **Preparing** chips in Create Cards using the exact highlighted text. When generation completes, the Preparing chip disappears and the completed card becomes eligible for the oldest-first study area. Its canonical expression, AI-assigned difficulty, and current available-card count are shown on the full card.
-
 ## Integration with the existing queue
 
-The reading is a new source of expressions, not a separate card system.
+Saved selections appear as gray **Preparing** chips using the exact highlighted text. A card can be picked up for generation once its grace period ends. When it reaches `ai_completed`, the chip disappears and the card can enter the study area. See [Create Cards Flow](06-create-cards-flow.md#preparing-group).
 
 ```text
 Read an article
@@ -128,15 +126,12 @@ Read an article
 Highlight words and expressions
       │
       ▼
-Gray highlight: 60-second grace period
+Gray highlight + ai_pending card in Preparing
       │
-      ├── tap while gray → remove highlight and delete queued card
-      │
-      ▼
-Blue highlight: generation eligible
+      ├── tap during the first minute → remove highlight and delete card
       │
       ▼
-Gray Preparing chips
+Blue highlight: card can be picked up for generation
       │
       ▼
 Oldest eligible completed cards
@@ -181,7 +176,7 @@ Timing is not duplicated inside the highlight JSON. The matching card's server-d
 
 The application must use one documented offset convention when creating and restoring highlights. The reading text must remain unchanged after highlights have been stored, because editing the text would invalidate their positions. When progress is reopened, the application can also verify that the substring between `start` and `end` still equals `expression`.
 
-The frontend keeps the server-returned `highlight_id` and `card_id` for every selection and sends both when requesting removal. The server removes the highlight object whose `id` matches the `highlight_id`; it never replaces the array with a potentially stale client snapshot. The separate `card_id` identifies the `queued` card row that must be deleted by the same guarded operation. Generation scheduling does not query this JSON: it uses the card row and its `created_at`. If the application later needs to query, update, or analyze individual highlights independently, they can be moved into a separate `reading_highlights` table.
+The frontend keeps the server-returned `highlight_id` and `card_id` for every selection and sends both when requesting removal. The server removes the highlight object with the matching `highlight_id` and deletes the `ai_pending` card identified by `card_id` in the same operation. The generation job uses the card row and its `created_at` to decide when to pick it up. If the application later needs to query, update, or analyze individual highlights independently, they can be moved into a separate `reading_highlights` table.
 
 ## Style notes
 

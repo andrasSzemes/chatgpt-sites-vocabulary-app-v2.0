@@ -69,7 +69,7 @@ The later lifecycle remains domain-specific:
 
 ```text
 Cards:
-ai_pending → ai_processing → ai_completed → studying → anki
+ai_pending → ai_processing → ai_completed → anki
                    │              ├→ discarded
                    │              └→ regenerate → ai_pending
                    └→ ai_failed (third failed attempt)
@@ -148,7 +148,7 @@ An attempt expires one hour after `worker_started_at`. On the next run, the job 
 
 If sending the MCP event fails, the records stay in `ai_processing`. The same one-hour timeout and retry rules apply.
 
-Each record gets up to three automatic attempts, including the first. A timeout, an error reported by Work, or a result that fails validation counts as one failure for that record. After the first or second failure, the record returns to `ai_pending`. After the third, it moves to `ai_failed` and leaves the automatic queue.
+Each round of generation allows up to three automatic attempts per record, including the first. A timeout, an error reported by Work, or a result that fails validation counts as one failure for that record. After the first or second failure, the record returns to `ai_pending`. After the third, it moves to `ai_failed` and leaves the automatic queue.
 
 Sending the same Work task again keeps its task ID and counts as the same attempt. Starting a new attempt gives it a new task ID and keeps the record's `id`.
 

@@ -63,7 +63,7 @@ Each topic row shows:
 
 - the topic name, which opens its available-reading list;
 - the number of completed readings with `finished` status;
-- the number of readings with `available` status.
+- the number of readings with `ai_completed` status.
 
 The application queries these counts when the Reading Library is opened. The Reading Library does not poll these counts automatically because it is a short-lived navigation view: the learner is expected either to open a topic or return to the previous screen rather than remain on the overview for an extended period. Entering the library again performs a new query and displays the current values.
 
@@ -78,7 +78,7 @@ Topics are ordered by:
 
 The topic overview combines the fixed catalog in application code with current reading counts from D1.
 
-The frontend requests these counts for the selected target language. The Worker queries D1 and groups the matching readings by their stored topic key. For each topic, it counts readings with `finished` and `available` status across all CEFR levels.
+The frontend requests these counts for the selected target language. The Worker queries D1 and groups the matching readings by their stored topic key. For each topic, it counts readings with `finished` and `ai_completed` status across all CEFR levels.
 
 The Worker returns only the stored topic keys and their counts. Display labels and the complete topic catalog remain frontend responsibilities because they are part of the interface rather than database content.
 
@@ -103,7 +103,7 @@ Six circular controls above the list represent `A1` through `C2`. They follow th
 
 ### In-progress readings
 
-A reading is in progress when it has `available` status and its stored `highlights` array contains at least one selection.
+A reading is in progress when it has `ai_completed` status and its stored `highlights` array contains at least one selection.
 
 The server returns an `in_progress` boolean with each available-reading list item. The first server-confirmed highlight makes the reading in progress.
 
@@ -111,7 +111,7 @@ The CEFR filters determine which readings are included. Within the filtered resu
 
 ### No available readings
 
-When a topic has no readings with `available` status, the view provides a **Prepare new readings** action for the same topic. The request flow is defined in [Reading Generation](04-reading-generation.md).
+When a topic has no readings with `ai_completed` status, the view provides a **Prepare new readings** action for the same topic. The request flow is defined in [Reading Generation](04-reading-generation.md).
 
 ## Initial database design
 
@@ -122,7 +122,7 @@ The first implementation uses one `readings` table.
 
 ### Readings table
 
-Each row stores the generated content, its sentence-aligned translations, topic, target language, difficulty level, saved highlights, lifecycle status, and timestamps.
+Each row starts with the topic, target language, and difficulty level. The server fills in the title, text, and sentence translations when generation succeeds. The row also stores generation attempts, highlights, and reading status.
 
 ```sql
 CREATE TABLE readings (
@@ -133,13 +133,13 @@ CREATE TABLE readings (
   difficulty_level TEXT NOT NULL
     CHECK (difficulty_level IN ('A1', 'A2', 'B1', 'B2', 'C1', 'C2')),
 
-  title TEXT NOT NULL,
-  text TEXT NOT NULL,
+  title TEXT,
+  text TEXT,
 
-  translations TEXT NOT NULL
+  translations TEXT
     CHECK (
-      json_valid(translations)
-      AND json_type(translations) = 'array'
+      translations IS NULL
+      OR (json_valid(translations) AND json_type(translations) = 'array')
     ),
 
   highlights TEXT NOT NULL DEFAULT '[]'
@@ -148,14 +148,24 @@ CREATE TABLE readings (
       AND json_type(highlights) = 'array'
     ),
 
-  status TEXT NOT NULL DEFAULT 'available'
+  status TEXT NOT NULL DEFAULT 'ai_pending'
     CHECK (
-      status IN ('available', 'discarded', 'finished')
+      status IN ('ai_pending', 'ai_processing', 'ai_completed', 'ai_failed', 'discarded', 'finished')
     ),
+
+  worker_task_id TEXT,
+  worker_started_at TEXT,
+  generation_attempts INTEGER NOT NULL DEFAULT 0,
+  last_generation_error TEXT,
 
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  finished_at TEXT
+  finished_at TEXT,
+
+  CHECK (
+    status IN ('ai_pending', 'ai_processing', 'ai_failed')
+    OR (title IS NOT NULL AND text IS NOT NULL AND translations IS NOT NULL)
+  )
 );
 ```
 
@@ -177,25 +187,19 @@ The AI generates the translation with the complete reading as context and return
 
 `start` is the position of the sentence's first character in `readings.text`, and `end` is the exclusive end position. These fields use the same offset convention as highlights. They identify the static sentence segment, so no additional translation ID is required.
 
-Before insertion, the server validates that the offsets are ordered, do not overlap, remain within the reading text, and contain a non-empty translation. The Reading view uses the selected text position to find and display the corresponding sentence translation without another AI request.
+Before saving the result, the server checks that the offsets are in order, do not overlap, and stay within the reading text. Each sentence must have a non-empty translation. The Reading view uses the selected text position to look up the saved sentence translation.
 
 ### Reading statuses
 
 | Status | Meaning |
 | --- | --- |
-| `available` | The generated reading remains available to open or resume. Saving highlights does not change this status. |
+| `ai_pending` and `ai_processing` | The reading is waiting to be generated or Work is generating it. |
+| `ai_completed` | The reading is available to open or resume. |
+| `ai_failed` | Generation failed after three attempts. The server keeps the row for review. |
 | `finished` | The learner has completed the reading. Its finalized expressions continue through the card workflow independently. |
 | `discarded` | The learner abandoned the reading; the row remains as history but is no longer available for reading. |
 
-The lifecycle is deliberately small:
-
-```text
-available ──→ finished
-    │
-    └───────→ discarded
-```
-
-Opening or leaving a reading does not change its status. It stays `available` while the learner reads it, returns later, or saves highlights, and the schema does not limit the database to one active reading.
+Opening, leaving, or highlighting text in an available reading keeps it at `ai_completed`. The learner can finish or discard it from that state. Several readings can be available at the same time.
 
 ### D1 text and row size
 

@@ -23,9 +23,9 @@ Reading Generation lets the learner request additional readings for one topic an
 
 The inventory shows the selected topic and all six CEFR levels. For each level, it provides:
 
-- the number of readings with `available` status;
-- the number of readings with `generating` status;
-- a pending quantity for additional readings.
+- **Available** counts readings with `ai_completed` status.
+- **Generating** counts readings with `ai_pending` or `ai_processing` status.
+- The requested quantity shows how many readings the learner has added before submission.
 
 Each **+** action increases the pending quantity for its CEFR level by one. These additions remain temporary until the learner submits the request.
 
@@ -34,11 +34,17 @@ The submission action remains disabled while every pending quantity is `0`. Once
 - clear all pending quantities without affecting readings already being generated;
 - submit the pending quantities for the displayed topic and CEFR levels.
 
-After submission, the stored requests appear in the `generating` counts when the inventory data is refreshed. Closing the inventory returns to the available-reading list for the same topic.
+Closing the inventory returns to the available-reading list for the same topic.
 
 ## Automatic generation
 
-Reading creation follows the shared generation lifecycle, batch composition, and retry policy. The reading batch size and the way the inventory surfaces failures and manual recovery remain open. See [Automatic AI Generation Flow](08-automatic-ai-generation-flow.md#timeout-and-retries).
+On submission, the server creates one `ai_pending` row in `readings` for every requested reading. Each row starts with the selected target language, topic, and CEFR level. The new rows appear in **Generating** when the inventory refreshes.
+
+A Work batch holds up to ten readings, including at most one retry. After the server checks the result, it saves the title, text, and sentence translations in the same row and sets its status to `ai_completed`. See [Automatic AI Generation Flow](08-automatic-ai-generation-flow.md).
+
+If a reading moves to `ai_failed`, the server keeps the row and its last error for review. The reading drops out of **Generating**. The first version shows neither a failure message nor a retry action. We will review actual failures before deciding what to show.
+
+The Start Page sets the language of the reading. The language to use for sentence translations remains open.
 
 ## Personalized content within a fixed topic
 

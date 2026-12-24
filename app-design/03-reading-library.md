@@ -207,7 +207,8 @@ This document defines the learner-facing Library behavior, complete `readings` t
 
 - [Reading Generation](04-reading-generation.md) for generation requests and generated-content requirements;
 - [Reading and Expression Discovery Flow](05-reading-flow.md) for reading content, actions, saved-highlight JSON, and highlight offsets;
-- [Card Data Model and Background Generation](08-version-2-data-design.md) for card creation, `created_at`, guarded queue claims, AI processing, and timeout recovery;
+- [Automatic AI Generation Flow](08-automatic-ai-generation-flow.md) for incomplete records, guarded queue claims, Work correlation, and timeout recovery;
+- [Card Data Model and Background Generation](09-version-2-data-design.md) for card-specific fields and generation configuration;
 - [Application State and View Restoration](07-application-state.md) for the persisted global and view state.
 
 The HTML and CSS source for all three mockups is [`img/html/reading-manager.html`](img/html/reading-manager.html). The PNG files are generated previews and should not be edited directly.

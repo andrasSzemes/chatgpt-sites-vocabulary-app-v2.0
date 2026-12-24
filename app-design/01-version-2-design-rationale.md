@@ -10,7 +10,7 @@ The central decision is:
 
 > Vocabulary App 2.0 should be database-driven during study. AI generation should happen asynchronously in the background and should not block the learner's current activity.
 
-The resulting learner workflow is specified in [Create Cards Flow](06-create-cards-flow.md). The supporting schema and background processing are specified in [Vocabulary App 2.0: Card Data Model and Background Generation](08-version-2-data-design.md).
+The resulting learner workflow is specified in [Create Cards Flow](06-create-cards-flow.md). The shared processing pattern is defined in [Automatic AI Generation Flow](08-automatic-ai-generation-flow.md), while the card schema and domain-specific configuration are specified in [Vocabulary App 2.0: Card Data Model and Background Generation](09-version-2-data-design.md).
 
 ## Application context
 
@@ -146,7 +146,7 @@ The first implementation keeps the card as the main database entity. A queued ex
 
 The initial table may be relatively wide. That is acceptable because the immediate priority is to capture every value required by the complete lifecycle. Normalization should follow observed access patterns rather than precede working code.
 
-The complete schema, lifecycle, normalization rules, and background-processing contract are documented in [Vocabulary App 2.0: Card Data Model and Background Generation](08-version-2-data-design.md).
+The complete card schema, lifecycle, normalization rules, and generation configuration are documented in [Vocabulary App 2.0: Card Data Model and Background Generation](09-version-2-data-design.md).
 
 ## What this design deliberately gives up
 

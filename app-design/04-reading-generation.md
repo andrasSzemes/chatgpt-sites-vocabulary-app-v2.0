@@ -36,6 +36,10 @@ The submission action remains disabled while every pending quantity is `0`. Once
 
 After submission, the stored requests appear in the `generating` counts when the inventory data is refreshed. Closing the inventory returns to the available-reading list for the same topic.
 
+## Automatic generation
+
+Reading creation follows the shared generation lifecycle, batch composition, and retry policy. The reading batch size and the way the inventory surfaces failures and manual recovery remain open. See [Automatic AI Generation Flow](08-automatic-ai-generation-flow.md#timeout-and-retries).
+
 ## Personalized content within a fixed topic
 
 The fixed topic catalog does not prevent personalized reading content. A future generation request may include an optional focus such as a subject, character, activity, keyword set, or short guidance. For example, a learner could request a Harry Potter reading within **Culture, Arts and Traditions**, or a massage-focused reading within **Health and Well-being**.
@@ -85,6 +89,7 @@ A generated reading can be a short story, personal account, situational descript
 ## Related documentation
 
 - [Reading Library](03-reading-library.md) defines the fixed topic catalog, available-reading selection, `readings` table, and reading statuses.
+- [Automatic AI Generation Flow](08-automatic-ai-generation-flow.md) defines the shared durable background-processing pattern.
 - [Reading Generation Visual Design](visual/04-reading-generation-visual.md) defines the inventory layout and interaction states.
 
 The HTML and CSS source for both mockups is [`img/html/reading-manager.html`](img/html/reading-manager.html). The PNG files are generated previews and should not be edited directly.

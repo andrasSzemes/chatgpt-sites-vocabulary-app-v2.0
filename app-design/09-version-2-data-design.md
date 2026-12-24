@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This document defines the technical data model and background-generation workflow that support Vocabulary App 2.0.
+This document defines the card data model and card-specific generation configuration that support Vocabulary App 2.0.
 
 The product decisions behind this model are documented in [Vocabulary App 2.0: Design Rationale](01-version-2-design-rationale.md). The learner-facing behavior is documented in [Create Cards Flow](06-create-cards-flow.md).
 
@@ -305,102 +305,51 @@ Choosing the lemma, identifying a fixed expression, and preserving a meaningful 
 
 Until AI processing completes, `expression_normalized` may be `NULL`. A successful result must populate it before the card becomes `ready`.
 
-## Background generation workflow
+## Card generation configuration
 
-### 1. Collect an expression
+Card generation follows the shared [Automatic AI Generation Flow](08-automatic-ai-generation-flow.md). This section defines only the card-specific inputs, outputs, validation, and selected lifecycle options.
 
-When the learner selects an expression in a reading, the application creates one card record with `queued` status, a server-defined `created_at`, and its bounded source-context snapshot. It also creates a separate highlight ID used only for the object stored in the reading's `highlights` array. The response returns the independent `highlight_id`, `card_id`, and card `created_at`; the frontend stores all three with the visible selection. The card record remains throughout the complete lifecycle unless the learner removes the highlight during its grace period. Later steps otherwise update its status and populate its initially empty generated fields rather than creating replacement card records.
+| Decision | Card configuration |
+| --- | --- |
+| Domain table | `cards` |
+| Pending state | `queued` |
+| Processing state | `generating` |
+| Completed state | `ready` |
+| Grace period | One minute from the server-defined `created_at` |
+| Batch limit | Up to ten cards |
+| Item correlation | Card `id` |
+| Batch correlation | `worker_task_id`, which may use the MCP `eventId` |
 
-The database write completes the interactive request. It does not wait for AI. During the first minute after `created_at`, the reading renders the highlight in gray. A removal request succeeds only while the card is still `queued` and `created_at` is newer than the one-minute cutoff. No new card status is introduced for this short-lived correction: removing the highlight physically deletes its `queued` card row from the database. At or after the cutoff, the highlight is blue and the background processor may claim it.
+The shared [timeout and retry policy](08-automatic-ai-generation-flow.md#timeout-and-retries) applies to cards. The card interface still needs to define how it surfaces failures and whether it offers manual retry.
 
-The server uses the selection's `card_id` and enforces a guarded deletion equivalent to:
+### Card creation and grace period
 
-```sql
-DELETE FROM cards
-WHERE id = ?
-  AND status = 'queued'
-  AND created_at > ?;
-```
+Selecting an expression creates one incomplete `queued` card with its exact expression, bounded source snapshot, source offsets, language, topic, and server-defined timestamps. The generated fields remain `NULL`.
 
-The bound cutoff is the current server time minus sixty seconds. The removal is confirmed only when this deletion affects exactly one row; otherwise the card remains unchanged and the client must keep or restore the selection.
+The one-minute grace period and its relationship to reading highlights are defined in [Reading and Expression Discovery Flow](05-reading-flow.md#selecting-expressions). A successful withdrawal physically deletes the still-queued card; otherwise the same row remains throughout generation and later card states.
 
-The matching reading update is item-based rather than snapshot-based. Creating a selection appends one object with its own highlight `id` to the reading's current `highlights` JSON array. This ID is independent from the card row's `card_id`. Removing the selection deletes only the highlight object with the supplied `highlight_id`, while the separate `card_id` identifies the card row to delete. The client never replaces the complete stored array, so independent rapid interactions cannot overwrite one another with stale state and do not require client-side serialization.
+### Card-specific Work input
 
-The removal and scheduler claims must use complementary guarded `created_at` conditions so they cannot both succeed at the one-minute boundary.
+Each claimed item sends:
 
-### 2. Periodically claim a batch
+- card `id`;
+- exact selected `expression`;
+- `source_context` and source offsets;
+- target and translation languages;
+- topic.
 
-A recurring process runs at an interval such as once per minute.
+### Card-specific result validation
 
-It should:
+In addition to the common result checks, the server validates:
 
-1. recover or requeue work that exceeded the timeout;
-2. select up to ten `queued` records whose `created_at` is at least sixty seconds old;
-3. claim them so another processor cannot claim the same records;
-4. set their status to `generating`;
-5. set `worker_task_id` and `worker_started_at`;
-6. increment `generation_attempts`;
-7. send one batch request to Work.
+- the stored source offsets still identify the exact selected expression;
+- the generated context and translations satisfy the schema;
+- the generated context slice identified by `focus_start` and `focus_end` equals the returned focus expression;
+- `expression_normalized` satisfies the technical string rules;
+- `expression_difficulty` is one of `A1` through `C2`;
+- the requested language and topic still match the card.
 
-The scheduler calculates one cutoff from server time and applies a condition equivalent to:
-
-```sql
-WHERE status = 'queued'
-  AND created_at <= ?
-```
-
-The bound value is the current server time minus sixty seconds. The claim must be atomic or guarded by current status and the same cutoff. Two scheduler invocations must not process the same queued row independently, and an ineligible gray highlight must never be claimed early.
-
-### 3. Accept and validate AI results
-
-Each result item includes the application card `id`. `worker_task_id` correlates the batch-level Work task, while the card ID identifies each result inside the batch.
-
-For every returned item, the result processor validates:
-
-- that the card exists and belongs to the expected batch;
-- that it remains in a state that accepts the result;
-- that its stored source offsets still identify the exact selected expression;
-- that expression, context, translations, and offsets satisfy the schema;
-- that the context slice identified by the offsets equals the focus expression;
-- that `expression_normalized` is technically valid;
-- that `expression_difficulty` is a valid A1–C2 value;
-- that the requested language and topic still match the card.
-
-After validation, it stores:
-
-- context;
-- focus offsets;
-- expression translation;
-- context translation;
-- normalized expression;
-- AI-assigned difficulty;
-- completion timestamps and diagnostic metadata.
-
-The card then moves to `ready`.
-
-One malformed result must not block every other card in the batch. Valid items can complete while missing or invalid items return to `queued` or receive an error according to the retry policy.
-
-## Stuck-task recovery
-
-`worker_started_at` prevents one task from blocking generation indefinitely.
-
-At the start of each scheduler run, the system can find timed-out records:
-
-```sql
-SELECT id, worker_task_id, worker_started_at
-FROM cards
-WHERE status = 'generating'
-  AND worker_started_at < ?;
-```
-
-The timeout threshold is **one hour**. On each scheduler run, the query parameter is the timestamp representing the current time minus one hour. Records whose `worker_started_at` value is older than that cutoff can be:
-
-- returned to `queued` for another attempt;
-- moved to a separate failed state if one is introduced later;
-- discarded after a configured maximum number of attempts;
-- surfaced in an operational view for manual inspection.
-
-The essential rule is that a timed-out item cannot hold the rest of the queue behind it.
+A valid result populates the generated context, focus offsets, translations, normalized expression, AI-assigned difficulty, completion time, and diagnostic metadata. The same row then moves to `ready`.
 
 ## Database-backed application operations
 
@@ -490,15 +439,4 @@ Changing status to `discarded` removes the card from active workflows while reta
 
 ## Summary
 
-The technical model treats AI generation as a durable background workflow:
-
-1. an expression is stored immediately as a queued card with a one-minute grace period;
-2. the learner may remove it while its reading highlight remains gray, which also deletes the associated queued card row;
-3. a scheduler atomically claims only eligible batches;
-4. Work returns generated card data correlated by task and card IDs;
-5. the server validates every result before storage;
-6. completed cards become ready for study;
-7. timeout recovery prevents one stuck task from blocking later work;
-8. non-AI actions remain ordinary database operations.
-
-This supports the product goal defined in the rationale: study remains responsive while AI continuously prepares future material in the background.
+The card model applies the shared durable generation flow to one self-contained row: the selected expression and source snapshot exist before AI processing, the same card receives the validated generated fields, and non-AI study actions remain ordinary database operations.

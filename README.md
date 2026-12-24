@@ -15,11 +15,12 @@ The first version generated some contexts and translations on demand. Because Ch
 
 Version 2 moves AI generation into a periodic background process. Expressions are stored immediately in D1, shown in a visible queue, and converted into complete cards in batches. Each completed card stores one focus expression, its exact position in a dedicated context, the expression translation, and the full-context translation. The learner can continue studying existing cards while future cards are being prepared.
 
-The design is documented in three layers:
+The design is documented across these layers:
 
 - [Vocabulary App 2.0 design rationale](app-design/01-version-2-design-rationale.md) explains the first-version experience and the decisions behind version 2;
 - [Create Cards flow](app-design/06-create-cards-flow.md) defines the learner-facing queue and card workflow;
-- [Card data model and background generation](app-design/08-version-2-data-design.md) defines the schema, lifecycle, queries, and Work processing.
+- [Automatic AI generation flow](app-design/08-automatic-ai-generation-flow.md) defines the shared durable background-processing pattern;
+- [Card data model and background generation](app-design/09-version-2-data-design.md) defines the card schema, lifecycle, queries, and domain-specific generation rules.
 
 ### Mockups
 
@@ -89,7 +90,8 @@ ChatGPT Work ── MCP tool ──┘
 - [Cloudflare D1: concepts, SQL, indexes, and migrations](gathered-knowledge/cloudflare-d1.md)
 - [Vocabulary App 2.0 design rationale](app-design/01-version-2-design-rationale.md)
 - [Create Cards flow](app-design/06-create-cards-flow.md)
-- [Card data model and background generation](app-design/08-version-2-data-design.md)
+- [Automatic AI generation flow](app-design/08-automatic-ai-generation-flow.md)
+- [Card data model and background generation](app-design/09-version-2-data-design.md)
 - [MCP structure: protocol, servers, and tools](gathered-knowledge/mcp/mcp-structure.md)
 - [MCP Events structure: subscriptions and delivery](gathered-knowledge/mcp/mcp-events-structure.md)
 - [General ChatGPT Work integration architecture](gathered-knowledge/chatgpt-worker-integration.md)

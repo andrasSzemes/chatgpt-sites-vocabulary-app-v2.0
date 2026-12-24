@@ -22,7 +22,7 @@
 
 This document defines the learner-facing Create Cards workflow in Vocabulary App 2.0. It covers how expressions enter the queue, how pending and completed cards are presented, and which actions remain available without waiting for AI.
 
-The reasons for this workflow are documented in [Vocabulary App 2.0: Design Rationale](01-version-2-design-rationale.md). The supporting schema and background processor are documented in [Vocabulary App 2.0: Card Data Model and Background Generation](08-version-2-data-design.md).
+The reasons for this workflow are documented in [Vocabulary App 2.0: Design Rationale](01-version-2-design-rationale.md). The shared processor behavior is documented in [Automatic AI Generation Flow](08-automatic-ai-generation-flow.md), while the supporting card schema and configuration are documented in [Vocabulary App 2.0: Card Data Model and Background Generation](09-version-2-data-design.md).
 
 ## Overview
 

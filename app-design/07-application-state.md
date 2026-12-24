@@ -4,7 +4,7 @@
 
 Vocabulary App 2.0 should preserve the meaningful working state of each learning activity in the database. **Create cards** restores its most recent working state, while **Read an article** first opens the Reading Library so the learner can choose a topic rather than being sent directly into the latest reading.
 
-This is a cross-cutting application concern because restoration affects the Start Page, the reading flow, the card workflow, and the data model. It is therefore documented separately rather than treated as a future idea in `09-next-plans.md`.
+This is a cross-cutting application concern because restoration affects the Start Page, the reading flow, the card workflow, and the data model. It is therefore documented separately rather than treated as a future idea in `10-next-plans.md`.
 
 ## Documentation ownership
 
@@ -15,7 +15,8 @@ This is a cross-cutting application concern because restoration affects the Star
 | `03-reading-library.md` | Defines the Reading Library entry view; it never bypasses topic selection by reopening a reading automatically. |
 | `05-reading-flow.md` | Describes restoring the last reading level, topic, and active reading. |
 | `06-create-cards-flow.md` | Describes restoring the last card topic, level filter, and active card set in the learner-facing Create Cards workflow. |
-| `08-version-2-data-design.md` | Defines the card schema, AI-assigned difficulty, live counting queries, and background generation workflow. |
+| `08-automatic-ai-generation-flow.md` | Defines the shared durable background-generation pattern. |
+| `09-version-2-data-design.md` | Defines the card schema, AI-assigned difficulty, live counting queries, and card-specific generation configuration. |
 
 The feature-specific documents describe the user experience. This document remains the source of truth for the shared persistence and restoration rules.
 

@@ -25,10 +25,13 @@ This directory contains the product decisions, user flows, shared application be
 7. **[Application State and View Restoration](07-application-state.md)**
    Defines the shared persistent state used to restore the Start Page, Reading, and Create Cards views.
 
-8. **[Card Data Model and Background Generation](08-version-2-data-design.md)**
-   Defines the D1 card schema, status lifecycle, normalization rules, background AI processing, and stuck-task recovery.
+8. **[Automatic AI Generation Flow](08-automatic-ai-generation-flow.md)**
+   Defines the shared incomplete-record, background-processing, validation, timeout, and retry pattern used by AI-generated content.
 
-9. **[Next Plans](09-next-plans.md)**
+9. **[Card Data Model and Background Generation](09-version-2-data-design.md)**
+   Defines the D1 card schema, status lifecycle, normalization rules, and card-specific generation configuration.
+
+10. **[Next Plans](10-next-plans.md)**
    Preserves possible later additions that are not part of the current committed design.
 
 [Implementation Readiness Decisions](_implementation-readiness.md) is a working checklist for unresolved implementation questions and is not part of the numbered reading order.
@@ -48,11 +51,14 @@ Vocabulary App 2.0: Design Rationale
   Reading  Reading    │
 Generation  Flow      │
        └─────┬────────┘
-                ▼
-        Application State
-                │
-                ▼
-          V2 Data Design
+             │
+       ┌─────┴─────┐
+       ▼           ▼
+Application   Automatic AI
+   State       Generation
+       └─────┬─────┘
+             ▼
+       V2 Data Design
 
 Next Plans → possible future changes across all layers
 
@@ -71,8 +77,9 @@ app-design/
 ├── 05-reading-flow.md
 ├── 06-create-cards-flow.md
 ├── 07-application-state.md
-├── 08-version-2-data-design.md
-├── 09-next-plans.md
+├── 08-automatic-ai-generation-flow.md
+├── 09-version-2-data-design.md
+├── 10-next-plans.md
 ├── _implementation-readiness.md
 ├── visual/
 │   ├── 02-start-page-visual.md

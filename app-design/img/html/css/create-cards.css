@@ -8,25 +8,57 @@
   --action-soft-background: #f1f4f7;
   --action-soft-border: #c7d0dc;
   --close-right: 78px;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 28px;
+  padding: 92px 86px 24px;
+}
+
+.create-cards-eyebrow {
+  margin: 0 0 10px;
+  color: var(--primary-blue);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+}
+
+.create-cards-header h1 {
+  margin: 0;
+  font-size: 48px;
+  font-weight: 700;
+  letter-spacing: -1.3px;
+  line-height: 1.05;
 }
 
 .create-cards-controls {
-  position: absolute;
-  z-index: 10;
-  top: calc(var(--close-top) + (var(--close-hit-size) - var(--selector-height)) / 2);
-  left: 50%;
-  display: flex;
+  display: grid;
+  justify-items: start;
   gap: var(--selector-gap);
-  height: var(--selector-height);
-  transform: translateX(-50%);
+  margin-top: 20px;
 }
 
-.cards-selector--difficulty {
-  width: 272px;
+.cards-difficulty-filter {
+  display: flex;
+  justify-self: center;
+  gap: 29px;
+}
+
+.cards-level-option {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+}
+
+.cards-level-count {
+  color: #66738a;
+  font-size: 16px;
+  font-weight: 600;
 }
 
 .cards-selector--topic {
   width: 300px;
+  height: var(--selector-height);
 }
 
 .cards-selector {
@@ -51,18 +83,7 @@
   white-space: nowrap;
 }
 
-.selector-total {
-  margin-left: 5px;
-  color: #66738a;
-  font-weight: 600;
-}
-
 .create-cards-workspace {
-  position: absolute;
-  top: 204px;
-  right: 86px;
-  bottom: 24px;
-  left: 86px;
   display: grid;
   grid-template-rows: max-content max-content;
   align-content: start;

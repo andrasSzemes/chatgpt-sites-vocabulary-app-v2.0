@@ -357,14 +357,19 @@ These operations require no AI and should remain fast and predictable.
 Completed cards are displayed directly in oldest-first order. The count shown beside each card's difficulty is calculated from currently available, AI-processed cards that share the same `expression_normalized` in the active language, topic, and difficulty scope. It does not include cards already saved to Anki or discarded cards.
 
 ```sql
-WITH scoped_cards AS (
+WITH selected_levels AS (
+  SELECT value FROM json_each(?)
+), scoped_cards AS (
   SELECT *
   FROM cards
   WHERE target_language = ?
     AND topic = ?
     AND status = 'ai_completed'
     AND expression_normalized IS NOT NULL
-    AND (? = 'all' OR expression_difficulty = ?)
+    AND (
+      NOT EXISTS (SELECT 1 FROM selected_levels)
+      OR expression_difficulty IN (SELECT value FROM selected_levels)
+    )
 )
 SELECT
   scoped_cards.*,
@@ -376,7 +381,7 @@ ORDER BY created_at ASC, id ASC
 LIMIT ?;
 ```
 
-The count includes the displayed card itself. It is not persisted as application state; accepting, discarding, or regenerating a card changes the result of the next query. `created_at ASC` defines the oldest-first study order, while `id ASC` makes ties deterministic.
+Pass the selected levels as a JSON array in the first parameter. An empty array includes every level. The count includes the displayed card and updates after a card is accepted, discarded, or put back into generation. `created_at ASC` orders cards from oldest to newest, and `id ASC` breaks ties.
 
 ### Calculate difficulty-filter counts
 
@@ -394,8 +399,6 @@ WHERE target_language = ?
   AND expression_difficulty IS NOT NULL
 GROUP BY expression_difficulty;
 ```
-
-**All available** counts distinct normalized expressions across every CEFR level for the same language, topic, and completed available-card scope. It should be calculated directly rather than by adding displayed per-level totals, because inconsistent AI classifications in separate rows could otherwise count one expression more than once.
 
 ### Remove an early-stage entry
 

@@ -47,15 +47,15 @@
 ## [Create Cards](06-create-cards-flow.md)
 
 <p align="center">
-  <img src="img/create-cards-view.png" alt="Create Cards view with the Preparing group and completed cards" width="32%">
-  <img src="img/create-cards-filter-selector.png" alt="Create Cards difficulty filter with All available and CEFR counts" width="32%">
+  <img src="img/create-cards-view.png" alt="Create Cards view with six CEFR filter circles above the topic selector" width="32%">
   <img src="img/create-cards-topic-selector.png" alt="Create Cards topic selector" width="32%">
 </p>
 
 <details>
-<summary>Earlier expression queue mockup</summary>
+<summary>Earlier Create Cards mockups</summary>
 
 <p align="center">
+  <img src="img/create-cards-filter-selector.png" alt="Earlier full-page Create Cards difficulty filter" width="32%">
   <img src="img/queue-chip-ui-mockup.png" alt="Earlier mockup of the expression queue chips" width="32%">
 </p>
 

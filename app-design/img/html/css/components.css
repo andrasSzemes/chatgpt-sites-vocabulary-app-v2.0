@@ -72,6 +72,31 @@ button {
   transform: translateY(-50%) rotate(-45deg);
 }
 
+.cefr-filter-button {
+  display: grid;
+  width: 86px;
+  height: 86px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--inactive-background);
+  color: var(--inactive-text);
+  font-size: 27px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.cefr-filter-button[aria-pressed="true"] {
+  background: var(--primary-blue);
+  color: #ffffff;
+}
+
+.cefr-filter-button:focus-visible {
+  outline: 4px solid rgba(63, 111, 174, 0.28);
+  outline-offset: 4px;
+}
+
 .close-action:focus-visible,
 .selector-trigger:focus-visible,
 .action-button:focus-visible,

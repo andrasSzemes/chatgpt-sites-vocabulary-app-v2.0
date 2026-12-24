@@ -59,20 +59,10 @@ If the referenced reading has been finished or discarded, it is no longer active
 The card workflow preserves:
 
 - the last selected topic;
-- the last used difficulty filter;
+- the last selected difficulty levels;
 - the ordered identifiers of the cards currently present in the study view.
 
-The difficulty filter supports:
-
-- `A1`;
-- `A2`;
-- `B1`;
-- `B2`;
-- `C1`;
-- `C2`;
-- `all` for **All available**.
-
-`all` is a view-filter value, not a CEFR level and not a valid value for a card's `expression_difficulty`. It allows the learner to study every available card without having to remember the level of each expression.
+The difficulty filter saves the selected CEFR levels in `cards_filter`. It starts as an empty list, which shows cards at every level. The server validates that each entry is a distinct value from `A1` through `C2`.
 
 ## Unified application-state table
 
@@ -86,7 +76,7 @@ Each state value receives its own typed column. The design deliberately avoids a
 | `reading_level` | The last difficulty selected in the reading view. |
 | `reading_topic` | The fixed application topic key last selected in the reading view. |
 | `reading_id` | The unfinished reading that should be reopened. |
-| `cards_filter` | The last card difficulty filter: A1–C2 or `all`. |
+| `cards_filter` | A JSON array of the last selected CEFR levels. An empty array shows all levels. |
 | `cards_topic` | The fixed application topic key last selected in the card view. |
 | `cards_actual` | A JSON array containing the ordered IDs of the cards currently present in the study view. |
 
@@ -107,8 +97,8 @@ CREATE TABLE application_state (
   reading_topic TEXT,
   reading_id TEXT,
 
-  cards_filter TEXT NOT NULL DEFAULT 'all'
-    CHECK (cards_filter IN ('all', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2')),
+  cards_filter TEXT NOT NULL DEFAULT '[]'
+    CHECK (json_valid(cards_filter) AND json_type(cards_filter) = 'array'),
   cards_topic TEXT,
   cards_actual TEXT NOT NULL DEFAULT '[]',
 
@@ -116,7 +106,7 @@ CREATE TABLE application_state (
 ) STRICT;
 ```
 
-`cards_actual` is the only intentional JSON value in this table. It is not a flexible container for unrelated UI state; it has one fixed structure: an array of card IDs, for example:
+The two lists have their own columns. `cards_filter` stores levels such as `["A1", "B1"]`. `cards_actual` stores an ordered list of card IDs:
 
 ```json
 ["card-104", "card-112", "card-119"]

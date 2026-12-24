@@ -3,12 +3,7 @@
 <p align="center">
   <img
     src="img/create-cards-view.png"
-    alt="Create Cards view"
-    width="32%"
-  >
-  <img
-    src="img/create-cards-filter-selector.png"
-    alt="Create Cards difficulty filter with All available and CEFR counts"
+    alt="Create Cards view with six CEFR filter circles above the topic selector"
     width="32%"
   >
   <img
@@ -49,7 +44,7 @@ Saved to Anki
 Opening Create Cards reads the persisted Create Cards values from the application's single `application_state` record, as defined in [Application State and View Restoration](07-application-state.md). It restores:
 
 - the selected topic from `cards_topic`;
-- the selected difficulty filter from `cards_filter`, containing one CEFR level or `all`;
+- the selected difficulty levels from `cards_filter`;
 - the cards present in the learner's study area from `cards_actual`, preserving their stored order.
 
 `cards_topic` uses the same fixed application topic key as the Reading Library and card records. The selector displays the catalog defined in [Reading Library](03-reading-library.md); it does not create or edit topics.
@@ -103,7 +98,7 @@ The learner can continue using current study cards while the queue changes in th
 
 ### Control styling
 
-The difficulty and topic triggers use the same restrained control language as the cards: a near-white surface, thin slate-gray border, fully rounded shape, subtle shadow, and muted blue chevron. They avoid the heavier gray gradient of a native system dropdown and use `23px` DM Sans so they remain secondary to the study content. **Read an article** uses the same surface, border, radius, and shadow, with a slightly smaller `18px` label and blue icon to preserve its role as a secondary action.
+The difficulty filter uses the same circular buttons as the Reading Library. The topic selector sits in a separate row below the circles. It uses a near-white surface, a thin slate-gray border, and rounded corners. **Read an article** uses the same style, with a smaller label and a blue icon.
 
 ### Compact wireframe
 
@@ -176,15 +171,11 @@ Any animation should be subtle and must not interrupt the learner or move the pa
 
 ## Difficulty filters
 
-The Create Cards view supports these filters:
-
-- `A1`–`C2` for one AI-assigned expression difficulty;
-- **All available** for every completed difficulty level.
+The six level buttons appear in one row on the Create Cards page. Tap a level to select or clear it. Cards at any selected level are shown. By default, all buttons are off and cards at every level are shown. Selecting all six levels also shows every level.
 
 Each option can show the number of distinct canonical expressions currently available for the selected target language and topic:
 
 ```text
-All available ×38
 A1 ×4
 A2 ×7
 B1 ×12
@@ -197,11 +188,11 @@ The server counts distinct `expression_normalized` values among `ai_completed` c
 
 The difficulty-filter count is different from the badge on an individual card. The filter shows how many distinct normalized expressions are available at a level. The card badge shows how many currently available cards share that card's normalized expression in the active scope.
 
-Opening the difficulty filter replaces the Create Cards view with a vertically centered full-page selector. The six CEFR levels appear first in a two-column grid, followed by **All available** as a wide option below them. Every option includes its current database-derived count in `×N` format. The **All available** count is plain text beside its label rather than a separate circular badge. Selecting an option, pressing **X**, or tapping outside an option returns to Create Cards.
+The `×N` counts appear below the level buttons.
 
 The topic trigger opens the same full-page topic-selector structure used by the Reading flow. Its layout, spacing, scrolling behavior, and close interaction remain unchanged, while its active state uses the same muted `#3F6FAE` blue as the rest of Create Cards.
 
-Both selector triggers keep their value on one line. If a selected topic name does not fit inside the available width, the visible label is shortened with an ellipsis while the complete topic value remains unchanged.
+The topic selector displays its label on one line. A long label ends with an ellipsis and the full topic name stays available to assistive technology.
 
 ## Studying available cards
 

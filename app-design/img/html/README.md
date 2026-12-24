@@ -6,8 +6,8 @@ This directory is the editable design source for the Reading and Create Cards fl
 
 - [`start-page.html`](start-page.html): localized slogan, language selector, and two primary learning actions;
 - [`reading.html`](reading.html): focused reading view with empty and selected-expression action states;
-- [`create-cards.html`](create-cards.html): Create Cards queue and active study-card view.
-- [`create-cards-filter-selector.html`](create-cards-filter-selector.html): Create Cards difficulty filter with **All available** and live counts.
+- [`create-cards.html`](create-cards.html): Create Cards view with six inline difficulty filters, the queue, and completed cards.
+- [`create-cards-filter-selector.html`](create-cards-filter-selector.html): earlier full-page Create Cards difficulty filter.
 - [`create-cards-topic-selector.html`](create-cards-topic-selector.html): full-page topic selector for the Create Cards workflow.
 - [`reading-manager.html`](reading-manager.html): topic inventory with per-level availability, active generation, and requested quantities.
 

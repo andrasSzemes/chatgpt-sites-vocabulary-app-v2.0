@@ -10,15 +10,43 @@
     <link rel="stylesheet" href="css/create-cards.css">
   </head>
   <body>
-    <main class="mockup-page create-cards-page" aria-label="Create Cards mockup">
-      <nav class="create-cards-controls" aria-label="Card filters">
-        <button class="selector-trigger cards-selector cards-selector--difficulty" type="button" aria-label="Difficulty filter: All available, 38 cards">
-          <span class="selector-label">All available <span class="selector-total">×38</span></span>
-        </button>
-        <button class="selector-trigger cards-selector cards-selector--topic" type="button" aria-label="Topic: Personal Identity and Everyday Life">
-          <span class="selector-label">Personal Identity and Everyday Life</span>
-        </button>
-      </nav>
+    <main class="mockup-page create-cards-page" aria-labelledby="create-cards-title">
+      <header class="create-cards-header">
+        <p class="create-cards-eyebrow">Vocabulary</p>
+        <h1 id="create-cards-title">Create cards</h1>
+
+        <nav class="create-cards-controls" aria-label="Card filters">
+          <div class="cards-difficulty-filter" role="group" aria-label="Filter cards by difficulty level">
+            <div class="cards-level-option">
+              <button class="cefr-filter-button" type="button" data-card-filter="A1" aria-label="A1, 4 available expressions" aria-pressed="false">A1</button>
+              <span class="cards-level-count" aria-hidden="true">×4</span>
+            </div>
+            <div class="cards-level-option">
+              <button class="cefr-filter-button" type="button" data-card-filter="A2" aria-label="A2, 7 available expressions" aria-pressed="false">A2</button>
+              <span class="cards-level-count" aria-hidden="true">×7</span>
+            </div>
+            <div class="cards-level-option">
+              <button class="cefr-filter-button" type="button" data-card-filter="B1" aria-label="B1, 12 available expressions" aria-pressed="false">B1</button>
+              <span class="cards-level-count" aria-hidden="true">×12</span>
+            </div>
+            <div class="cards-level-option">
+              <button class="cefr-filter-button" type="button" data-card-filter="B2" aria-label="B2, 9 available expressions" aria-pressed="false">B2</button>
+              <span class="cards-level-count" aria-hidden="true">×9</span>
+            </div>
+            <div class="cards-level-option">
+              <button class="cefr-filter-button" type="button" data-card-filter="C1" aria-label="C1, 5 available expressions" aria-pressed="false">C1</button>
+              <span class="cards-level-count" aria-hidden="true">×5</span>
+            </div>
+            <div class="cards-level-option">
+              <button class="cefr-filter-button" type="button" data-card-filter="C2" aria-label="C2, 1 available expression" aria-pressed="false">C2</button>
+              <span class="cards-level-count" aria-hidden="true">×1</span>
+            </div>
+          </div>
+          <button class="selector-trigger cards-selector cards-selector--topic" type="button" aria-label="Topic: Personal Identity and Everyday Life">
+            <span class="selector-label">Personal Identity and Everyday Life</span>
+          </button>
+        </nav>
+      </header>
 
       <button class="close-action" type="button" aria-label="Return to the Start Page">
         <span class="close-icon" aria-hidden="true"></span>
@@ -58,7 +86,7 @@
           <p class="selection-hint">Highlight another word or expression to add it to Preparing.</p>
 
           <div class="study-card-list">
-            <article class="study-card" aria-labelledby="study-card-title-1">
+            <article class="study-card" data-card-level="A1" aria-labelledby="study-card-title-1">
               <div class="study-card-main">
                 <header class="expression-row">
                   <button class="translation-icon-button" type="button" data-translation-target="expression-translation-1" aria-label="Show expression translation" aria-pressed="false" title="Expression translation">
@@ -120,7 +148,7 @@
               </aside>
             </article>
 
-            <article class="study-card" aria-labelledby="study-card-title-2">
+            <article class="study-card" data-card-level="B1" aria-labelledby="study-card-title-2">
               <div class="study-card-main">
                 <header class="expression-row">
                   <button class="translation-icon-button is-active" type="button" data-translation-target="expression-translation-2" aria-label="Hide expression translation" aria-pressed="true" title="Expression translation">
@@ -166,7 +194,7 @@
               </aside>
             </article>
 
-            <article class="study-card" aria-labelledby="study-card-title-3">
+            <article class="study-card" data-card-level="A2" aria-labelledby="study-card-title-3">
               <div class="study-card-main">
                 <header class="expression-row">
                   <button class="translation-icon-button" type="button" data-translation-target="expression-translation-3" aria-label="Show expression translation" aria-pressed="false" title="Expression translation">
@@ -217,6 +245,25 @@
     </main>
 
     <script>
+      const cardFilters = document.querySelectorAll("[data-card-filter]");
+      const studyCards = document.querySelectorAll("[data-card-level]");
+      const selectedCardLevels = new Set();
+
+      cardFilters.forEach((button) => {
+        button.addEventListener("click", () => {
+          const level = button.dataset.cardFilter;
+          if (selectedCardLevels.has(level)) {
+            selectedCardLevels.delete(level);
+          } else {
+            selectedCardLevels.add(level);
+          }
+          button.setAttribute("aria-pressed", String(selectedCardLevels.has(level)));
+          studyCards.forEach((card) => {
+            card.hidden = selectedCardLevels.size > 0 && !selectedCardLevels.has(card.dataset.cardLevel);
+          });
+        });
+      });
+
       document.querySelectorAll(".translation-icon-button").forEach((button) => {
         button.addEventListener("click", () => {
           const value = document.querySelector(`#${button.dataset.translationTarget}`);

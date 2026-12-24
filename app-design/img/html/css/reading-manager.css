@@ -353,26 +353,6 @@
   margin: 4px 0 34px;
 }
 
-.reading-level-filter button {
-  display: grid;
-  width: 86px;
-  height: 86px;
-  padding: 0;
-  place-items: center;
-  border: 0;
-  border-radius: 50%;
-  background: #eef2f6;
-  color: #8190a4;
-  font-size: 27px;
-  font-weight: 650;
-  cursor: pointer;
-}
-
-.reading-level-filter button.is-active {
-  background: var(--manager-blue);
-  color: #ffffff;
-}
-
 .reading-list-heading {
   display: flex;
   align-items: center;
@@ -502,7 +482,6 @@
 .topic-open:focus-visible,
 .modal-close:focus-visible,
 .level-add-controls button:focus-visible,
-.reading-level-filter button:focus-visible,
 .available-reading-item:focus-visible,
 .reading-list-footer button:focus-visible,
 .reading-empty-state button:focus-visible,

@@ -34,6 +34,9 @@ This directory contains the product decisions, user flows, shared application be
 10. **[Next Plans](10-next-plans.md)**
    Preserves possible later additions that are not part of the current committed design.
 
+11. **[All Mockups](11-all-mockups.md)**
+   Collects the PNG mockups by feature.
+
 [Implementation Readiness Decisions](_implementation-readiness.md) is a working checklist for unresolved implementation questions and is not part of the numbered reading order.
 
 ## Documentation hierarchy
@@ -80,6 +83,7 @@ app-design/
 ├── 08-automatic-ai-generation-flow.md
 ├── 09-version-2-data-design.md
 ├── 10-next-plans.md
+├── 11-all-mockups.md
 ├── _implementation-readiness.md
 ├── visual/
 │   ├── 02-start-page-visual.md

@@ -16,6 +16,7 @@ const pages = [
   ["create-cards-filter-selector.html", "create-cards-filter-selector.png"],
   ["create-cards-topic-selector.html", "create-cards-topic-selector.png"],
   ["reading-manager.html", "reading-manager.png"],
+  ["reading-manager.html", "reading-manager-cards.png", "#cards"],
   ["reading-manager.html", "reading-manager-reading-list.png", "#readings"],
   ["reading-manager.html", "reading-manager-reading-list-empty.png", "#readings-empty"],
   ["reading-manager.html", "reading-manager-modal-empty.png", "#modal-empty"],

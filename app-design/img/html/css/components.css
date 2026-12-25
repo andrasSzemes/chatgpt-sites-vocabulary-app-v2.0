@@ -73,6 +73,7 @@ button {
 }
 
 .cefr-filter-button {
+  position: relative;
   display: grid;
   width: 86px;
   height: 86px;
@@ -90,6 +91,25 @@ button {
 .cefr-filter-button[aria-pressed="true"] {
   background: var(--primary-blue);
   color: #ffffff;
+}
+
+.cefr-filter-button .level-count-badge {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  display: grid;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 2px;
+  place-items: center;
+  border: 3px solid white;
+  border-radius: 999px;
+  background: var(--primary-blue);
+  color: white;
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
 }
 
 .cefr-filter-button:focus-visible {

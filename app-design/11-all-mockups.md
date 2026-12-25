@@ -47,6 +47,7 @@
 ## [Create Cards](06-create-cards-flow.md)
 
 <p align="center">
+  <img src="img/reading-manager-cards.png" alt="Card topics with finished, preparing and available counts" width="32%">
   <img src="img/create-cards-view.png" alt="Create Cards view with six CEFR filter circles above the topic selector" width="32%">
   <img src="img/create-cards-topic-selector.png" alt="Create Cards topic selector" width="32%">
 </p>

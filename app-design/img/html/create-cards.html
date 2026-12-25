@@ -12,35 +12,28 @@
   <body>
     <main class="mockup-page create-cards-page" aria-labelledby="create-cards-title">
       <header class="create-cards-header">
-        <p class="create-cards-eyebrow">Vocabulary</p>
         <h1 id="create-cards-title">Create cards</h1>
 
         <nav class="create-cards-controls" aria-label="Card filters">
           <div class="cards-difficulty-filter" role="group" aria-label="Filter cards by difficulty level">
-            <div class="cards-level-option">
-              <button class="cefr-filter-button" type="button" data-card-filter="A1" aria-label="A1, 4 available expressions" aria-pressed="false">A1</button>
-              <span class="cards-level-count" aria-hidden="true">×4</span>
-            </div>
-            <div class="cards-level-option">
-              <button class="cefr-filter-button" type="button" data-card-filter="A2" aria-label="A2, 7 available expressions" aria-pressed="false">A2</button>
-              <span class="cards-level-count" aria-hidden="true">×7</span>
-            </div>
-            <div class="cards-level-option">
-              <button class="cefr-filter-button" type="button" data-card-filter="B1" aria-label="B1, 12 available expressions" aria-pressed="false">B1</button>
-              <span class="cards-level-count" aria-hidden="true">×12</span>
-            </div>
-            <div class="cards-level-option">
-              <button class="cefr-filter-button" type="button" data-card-filter="B2" aria-label="B2, 9 available expressions" aria-pressed="false">B2</button>
-              <span class="cards-level-count" aria-hidden="true">×9</span>
-            </div>
-            <div class="cards-level-option">
-              <button class="cefr-filter-button" type="button" data-card-filter="C1" aria-label="C1, 5 available expressions" aria-pressed="false">C1</button>
-              <span class="cards-level-count" aria-hidden="true">×5</span>
-            </div>
-            <div class="cards-level-option">
-              <button class="cefr-filter-button" type="button" data-card-filter="C2" aria-label="C2, 1 available expression" aria-pressed="false">C2</button>
-              <span class="cards-level-count" aria-hidden="true">×1</span>
-            </div>
+            <button class="cefr-filter-button" type="button" data-card-filter="A1" aria-label="A1, 4 available expressions" aria-pressed="false">
+              A1 <span class="level-count-badge" aria-hidden="true">4</span>
+            </button>
+            <button class="cefr-filter-button" type="button" data-card-filter="A2" aria-label="A2, 7 available expressions" aria-pressed="false">
+              A2 <span class="level-count-badge" aria-hidden="true">7</span>
+            </button>
+            <button class="cefr-filter-button" type="button" data-card-filter="B1" aria-label="B1, 12 available expressions" aria-pressed="false">
+              B1 <span class="level-count-badge" aria-hidden="true">12</span>
+            </button>
+            <button class="cefr-filter-button" type="button" data-card-filter="B2" aria-label="B2, 9 available expressions" aria-pressed="false">
+              B2 <span class="level-count-badge" aria-hidden="true">9</span>
+            </button>
+            <button class="cefr-filter-button" type="button" data-card-filter="C1" aria-label="C1, 5 available expressions" aria-pressed="false">
+              C1 <span class="level-count-badge" aria-hidden="true">5</span>
+            </button>
+            <button class="cefr-filter-button" type="button" data-card-filter="C2" aria-label="C2, 1 available expression" aria-pressed="false">
+              C2 <span class="level-count-badge" aria-hidden="true">1</span>
+            </button>
           </div>
           <button class="selector-trigger cards-selector cards-selector--topic" type="button" aria-label="Topic: Personal Identity and Everyday Life">
             <span class="selector-label">Personal Identity and Everyday Life</span>
@@ -244,7 +237,16 @@
       </div>
     </main>
 
+    <script src="topics.js"></script>
     <script>
+      const topicKey = new URLSearchParams(location.search).get("topic");
+      const selectedTopic = window.VOCABULARY_TOPICS.find((topic) => topic.key === topicKey);
+      if (selectedTopic) {
+        const topicButton = document.querySelector(".cards-selector--topic");
+        topicButton.querySelector(".selector-label").textContent = selectedTopic.label;
+        topicButton.setAttribute("aria-label", "Topic: " + selectedTopic.label);
+      }
+
       const cardFilters = document.querySelectorAll("[data-card-filter]");
       const studyCards = document.querySelectorAll("[data-card-level]");
       const selectedCardLevels = new Set();

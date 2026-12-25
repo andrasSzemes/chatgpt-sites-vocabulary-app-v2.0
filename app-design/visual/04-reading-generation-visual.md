@@ -4,7 +4,11 @@ This document defines the visual presentation of [Reading Generation](../04-read
 
 ## Per-topic generation inventory
 
-The inventory appears as a compact modal over the Available Readings view, which remains visible underneath it. The topic name appears above six CEFR columns covering `A1` through `C2`.
+The **Prepare new readings** modal opens over the reading list. The topic name remains visible in the blurred background.
+
+The following instruction appears above the six CEFR columns from `A1` to `C2`.
+
+> Choose how many new readings to generate at each level.
 
 The **Available** and **Generating** values form two rows inside the inventory border. One generation button is aligned below each CEFR column outside that border, keeping the stored counts visually separate from the pending request.
 

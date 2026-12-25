@@ -11,10 +11,9 @@
   <body>
     <main class="mockup-page reading-manager-page" aria-label="Reading Manager mockup">
       <header class="manager-header">
-        <p class="manager-eyebrow">Reading topics</p>
-        <h1>Choose a topic</h1>
+        <h1 id="topic-heading">Choose a topic</h1>
         <div class="manager-instructions">
-          <p>Select a topic to read an article.</p>
+          <p>Choose an activity to see the reading or card counts for each topic. Click a topic row to browse articles and highlight useful expressions, or to create cards from saved expressions.</p>
         </div>
       </header>
 
@@ -22,10 +21,35 @@
         <span class="close-icon" aria-hidden="true"></span>
       </button>
 
-      <section class="manager-content" aria-label="Reading topics">
+      <section class="manager-content" aria-labelledby="topic-heading">
+        <div class="topic-mode-switch" role="radiogroup" aria-label="Choose an activity">
+          <label>
+            <input type="radio" name="activity" value="reading" checked>
+            <span>
+              <svg viewBox="0 0 28 28" aria-hidden="true">
+                <path d="M14 6.5C10.8 4 6.5 3.8 2 5.2v17c4.5-1.4 8.8-1.2 12 1.3 3.2-2.5 7.5-2.7 12-1.3v-17C21.5 3.8 17.2 4 14 6.5Zm0 0v17"></path>
+                <path d="M5.5 10c1.9-.4 3.7-.3 5.2.3m6.6 0c1.5-.6 3.3-.7 5.2-.3M5.5 14.5c1.9-.4 3.7-.3 5.2.3"></path>
+              </svg>
+              Read an article
+            </span>
+          </label>
+          <label>
+            <input type="radio" name="activity" value="cards">
+            <span>
+              <svg viewBox="0 0 28 28" aria-hidden="true">
+                <path d="M6 20v1.5a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3v-10a3 3 0 0 0-3-3h-1"></path>
+                <rect x="2" y="4" width="20" height="16" rx="3"></rect>
+                <path d="M8.5 12h7M12 8.5v7"></path>
+              </svg>
+              Create cards
+            </span>
+          </label>
+        </div>
+
         <div class="topic-list-heading" aria-hidden="true">
           <span>Topic</span>
           <span>Finished</span>
+          <span>Preparing</span>
           <span>Available</span>
         </div>
 
@@ -33,13 +57,12 @@
       </section>
 
       <div class="manager-modal-backdrop" data-modal hidden>
-        <section class="manager-modal" role="dialog" aria-modal="true" aria-labelledby="modal-topic-title">
+        <section class="manager-modal" role="dialog" aria-modal="true" aria-labelledby="generation-title">
           <button class="modal-close" type="button" data-close-modal aria-label="Close topic details">
             <span aria-hidden="true"></span>
           </button>
 
-          <p class="modal-eyebrow">Reading inventory</p>
-          <h2 id="modal-topic-title">Food, Cooking and Eating Out</h2>
+          <h2 id="generation-title">Prepare new readings</h2>
           <p class="manager-modal-description">Choose how many new readings to generate at each level.</p>
 
           <div class="level-manager-grid" aria-label="Food, Cooking and Eating Out reading inventory by level">
@@ -92,7 +115,6 @@
             <span aria-hidden="true"></span>
           </button>
 
-          <p class="modal-eyebrow">Reading library</p>
           <h2 id="reading-list-topic-title">Food, Cooking and Eating Out</h2>
           <p class="manager-modal-description" data-reading-list-content>Select one or more difficulty levels if you want to filter the list.</p>
 
@@ -117,11 +139,14 @@
             <button class="available-reading-item" type="button" data-reading-item data-level="C1"><span>Why seasonal food tastes different</span><strong>C1</strong></button>
             <button class="available-reading-item" type="button" data-reading-item data-level="A1"><span>Preparing a simple breakfast</span><strong>A1</strong></button>
             <button class="available-reading-item" type="button" data-reading-item data-level="A2"><span>Shopping for a first apartment</span><strong>A2</strong></button>
-            <button class="available-reading-item" type="button" data-reading-item data-level="C2"><span>The science of fermentation</span><strong>C2</strong></button>
+            <button class="available-reading-item" type="button" data-reading-item data-level="B2"><span>The science of fermentation</span><strong>B2</strong></button>
             <button class="available-reading-item" type="button" data-reading-item data-level="B2"><span>Working in a busy restaurant</span><strong>B2</strong></button>
-            <button class="available-reading-item" type="button" data-reading-item data-level="A1"><span>A conversation over coffee</span><strong>A1</strong></button>
+            <button class="available-reading-item" type="button" data-reading-item data-level="A2"><span>A conversation over coffee</span><strong>A2</strong></button>
             <button class="available-reading-item" type="button" data-reading-item data-level="C1"><span>How shared meals shape communities</span><strong>C1</strong></button>
             <button class="available-reading-item" type="button" data-reading-item data-level="B1"><span>Choosing ingredients for the week</span><strong>B1</strong></button>
+            <button class="available-reading-item" type="button" data-reading-item data-level="B1"><span>Making lunch with yesterday's leftovers</span><strong>B1</strong></button>
+            <button class="available-reading-item" type="button" data-reading-item data-level="B2"><span>How a restaurant plans its menu</span><strong>B2</strong></button>
+            <button class="available-reading-item" type="button" data-reading-item data-level="B1"><span>A picnic by the river</span><strong>B1</strong></button>
           </div>
 
           <div class="reading-list-footer" data-reading-list-content>
@@ -140,62 +165,112 @@
 
     <script src="topics.js"></script>
     <script>
-      const availableCounts = {
-        food_cooking_and_eating_out: 15,
-        family_and_relationships: 12,
-        personal_identity_and_everyday_life: 11,
-        travel_and_transport: 11,
-        health_and_well_being: 9,
-        free_time_hobbies_and_sport: 8,
-        culture_arts_and_traditions: 7,
-        education_and_learning: 6,
-        home_and_local_community: 5,
-        work_and_career: 5,
-        shopping_and_consumer_choices: 4,
-        technology_and_digital_life: 4,
-        media_and_communication: 3,
-        nature_environment_and_climate: 3,
-        money_and_personal_finance: 2,
-        society_and_public_services: 2,
-        science_and_innovation: 1,
-        current_affairs_and_global_issues: 0,
-      };
-      const finishedCounts = {
-        food_cooking_and_eating_out: 8,
-        family_and_relationships: 6,
-        personal_identity_and_everyday_life: 10,
-        travel_and_transport: 7,
-        health_and_well_being: 5,
-        free_time_hobbies_and_sport: 9,
-        culture_arts_and_traditions: 4,
-        education_and_learning: 6,
-        home_and_local_community: 3,
-        work_and_career: 5,
-        shopping_and_consumer_choices: 2,
-        technology_and_digital_life: 4,
-        media_and_communication: 3,
-        nature_environment_and_climate: 2,
-        money_and_personal_finance: 1,
-        society_and_public_services: 2,
-        science_and_innovation: 1,
-        current_affairs_and_global_issues: 0,
+      const topicCounts = {
+        food_cooking_and_eating_out: {
+          reading: { finished: 8, preparing: 3, available: 15 },
+          cards: { finished: 24, preparing: 7, available: 38 },
+        },
+        family_and_relationships: {
+          reading: { finished: 6, preparing: 1, available: 12 },
+          cards: { finished: 18, preparing: 2, available: 26 },
+        },
+        personal_identity_and_everyday_life: {
+          reading: { finished: 10, preparing: 2, available: 11 },
+          cards: { finished: 31, preparing: 4, available: 21 },
+        },
+        travel_and_transport: {
+          reading: { finished: 7, preparing: 0, available: 11 },
+          cards: { finished: 16, preparing: 0, available: 19 },
+        },
+        health_and_well_being: {
+          reading: { finished: 5, preparing: 1, available: 9 },
+          cards: { finished: 12, preparing: 3, available: 18 },
+        },
+        free_time_hobbies_and_sport: {
+          reading: { finished: 9, preparing: 2, available: 8 },
+          cards: { finished: 22, preparing: 5, available: 15 },
+        },
+        culture_arts_and_traditions: {
+          reading: { finished: 4, preparing: 0, available: 7 },
+          cards: { finished: 10, preparing: 1, available: 13 },
+        },
+        education_and_learning: {
+          reading: { finished: 6, preparing: 1, available: 6 },
+          cards: { finished: 9, preparing: 0, available: 12 },
+        },
+        home_and_local_community: {
+          reading: { finished: 3, preparing: 0, available: 5 },
+          cards: { finished: 7, preparing: 2, available: 9 },
+        },
+        work_and_career: {
+          reading: { finished: 5, preparing: 0, available: 5 },
+          cards: { finished: 13, preparing: 0, available: 8 },
+        },
+        shopping_and_consumer_choices: {
+          reading: { finished: 2, preparing: 1, available: 4 },
+          cards: { finished: 6, preparing: 1, available: 7 },
+        },
+        technology_and_digital_life: {
+          reading: { finished: 4, preparing: 0, available: 4 },
+          cards: { finished: 8, preparing: 3, available: 6 },
+        },
+        media_and_communication: {
+          reading: { finished: 3, preparing: 1, available: 3 },
+          cards: { finished: 4, preparing: 0, available: 5 },
+        },
+        nature_environment_and_climate: {
+          reading: { finished: 2, preparing: 0, available: 3 },
+          cards: { finished: 9, preparing: 1, available: 4 },
+        },
+        money_and_personal_finance: {
+          reading: { finished: 1, preparing: 0, available: 2 },
+          cards: { finished: 3, preparing: 0, available: 2 },
+        },
+        society_and_public_services: {
+          reading: { finished: 2, preparing: 0, available: 2 },
+          cards: { finished: 2, preparing: 0, available: 1 },
+        },
+        science_and_innovation: {
+          reading: { finished: 1, preparing: 0, available: 1 },
+          cards: { finished: 1, preparing: 1, available: 0 },
+        },
+        current_affairs_and_global_issues: {
+          reading: { finished: 0, preparing: 0, available: 0 },
+          cards: { finished: 0, preparing: 0, available: 0 },
+        },
       };
       const orderedTopics = [...window.VOCABULARY_TOPICS].sort((left, right) => {
-        const countDifference = availableCounts[right.key] - availableCounts[left.key];
+        const countDifference = topicCounts[right.key].reading.available - topicCounts[left.key].reading.available;
         return countDifference || left.label.localeCompare(right.label);
       });
       document.querySelector("[data-topic-list]").innerHTML = orderedTopics
         .map((topic) => `
-          <article class="topic-manager-row">
-            <button class="topic-open" type="button" data-open-readings="${topic.label}" data-topic-key="${topic.key}">${topic.label}</button>
-            <strong class="finished-count">${finishedCounts[topic.key]}</strong>
-            <strong>${availableCounts[topic.key]}</strong>
-          </article>
+          <button class="topic-manager-row" type="button" data-open-readings="${topic.label}" data-topic-key="${topic.key}">
+            <span class="topic-name">${topic.label}</span>
+            <strong data-count="finished"></strong>
+            <strong data-count="preparing"></strong>
+            <strong data-count="available"></strong>
+          </button>
         `)
         .join("");
+      const cardsMode = document.querySelector('input[name="activity"][value="cards"]');
+      const topicButtons = document.querySelectorAll("[data-open-readings]");
+      function updateTopicMode() {
+        const cards = cardsMode.checked;
+        topicButtons.forEach((button) => {
+          const counts = topicCounts[button.dataset.topicKey][cards ? "cards" : "reading"];
+          button.querySelectorAll("[data-count]").forEach((cell) => {
+            cell.textContent = counts[cell.dataset.count];
+          });
+        });
+      }
+
+      document.querySelector(".topic-mode-switch").addEventListener("change", updateTopicMode);
+      if (window.location.hash === "#cards") cardsMode.checked = true;
+      updateTopicMode();
 
       const modal = document.querySelector("[data-modal]");
-      const modalTitle = document.querySelector("#modal-topic-title");
+      const generationGrid = modal.querySelector(".level-manager-grid");
       const addButtons = [...document.querySelectorAll("[data-add-count]")];
       const resetAdditions = document.querySelector("[data-reset-additions]");
       const generateAction = document.querySelector("[data-generate-action]");
@@ -257,17 +332,21 @@
         noReadingResults.hidden = visibleCount !== 0;
       }
 
-      document.querySelectorAll("[data-open-readings]").forEach((button) => {
+      topicButtons.forEach((button) => {
         button.addEventListener("click", () => {
+          if (cardsMode.checked) {
+            window.location.href = "create-cards.html?topic=" + encodeURIComponent(button.dataset.topicKey);
+            return;
+          }
           readingListTitle.textContent = button.dataset.openReadings;
           resetReadingFilters();
-          setReadingListEmpty(availableCounts[button.dataset.topicKey] === 0);
+          setReadingListEmpty(topicCounts[button.dataset.topicKey].reading.available === 0);
           readingListModal.hidden = false;
         });
       });
 
       function openGenerationFromReadingList() {
-        modalTitle.textContent = readingListTitle.textContent;
+        generationGrid.setAttribute("aria-label", readingListTitle.textContent + " reading inventory by level");
         resetRequestedReadings();
         modal.hidden = false;
       }
@@ -301,6 +380,17 @@
       resetAdditions.addEventListener("click", resetRequestedReadings);
 
       readingLevelFilters.forEach((button) => {
+        const level = button.dataset.readingLevel;
+        const count = readingItems.filter((item) => item.dataset.level === level).length;
+        button.setAttribute("aria-label", `${level}, ${count} available ${count === 1 ? "reading" : "readings"}`);
+        if (count !== 1) {
+          const badge = document.createElement("span");
+          badge.className = "level-count-badge";
+          badge.setAttribute("aria-hidden", "true");
+          badge.textContent = String(count);
+          button.append(badge);
+        }
+
         button.addEventListener("click", () => {
           const active = !button.classList.contains("is-active");
           button.classList.toggle("is-active", active);

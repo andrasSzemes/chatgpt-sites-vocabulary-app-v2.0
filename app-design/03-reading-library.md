@@ -62,8 +62,9 @@ The stored key is shared by readings, cards, generation requests, and applicatio
 Each topic row shows:
 
 - the topic name, which opens its available-reading list;
-- the number of completed readings with `finished` status;
-- the number of readings with `ai_completed` status.
+- **Finished** counts readings with `finished` status;
+- **Preparing** counts readings with `ai_pending` or `ai_processing` status;
+- **Available** counts readings with `ai_completed` status.
 
 The application queries these counts when the Reading Library is opened. The Reading Library does not poll these counts automatically because it is a short-lived navigation view: the learner is expected either to open a topic or return to the previous screen rather than remain on the overview for an extended period. Entering the library again performs a new query and displays the current values.
 
@@ -78,7 +79,7 @@ Topics are ordered by:
 
 The topic overview combines the fixed catalog in application code with current reading counts from D1.
 
-The frontend requests these counts for the selected target language. The Worker queries D1 and groups the matching readings by their stored topic key. For each topic, it counts readings with `finished` and `ai_completed` status across all CEFR levels.
+The frontend requests the three counts for the selected target language. The Worker groups readings in D1 by topic and calculates each count across all CEFR levels.
 
 The Worker returns only the stored topic keys and their counts. Display labels and the complete topic catalog remain frontend responsibilities because they are part of the interface rather than database content.
 
@@ -94,7 +95,7 @@ Returning from the Reading view triggers a new query for the topic's available r
 
 ### Difficulty filters
 
-Six circular controls above the list represent `A1` through `C2`. They follow these filtering rules:
+The six level buttons show how many readings are available at each level for the selected topic and target language. The counts include in-progress readings and stay the same as the learner filters the list.
 
 - every level is inactive initially, which means all available readings are shown;
 - selecting one level shows readings from that level;

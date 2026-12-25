@@ -30,6 +30,7 @@ The renderer uses a local Chrome or Chromium installation and writes these files
 - `create-cards-filter-selector.png`;
 - `create-cards-topic-selector.png`;
 - `reading-manager.png`;
+- `reading-manager-cards.png`;
 - `reading-manager-reading-list.png`;
 - `reading-manager-reading-list-empty.png`;
 - `reading-manager-modal-empty.png`;

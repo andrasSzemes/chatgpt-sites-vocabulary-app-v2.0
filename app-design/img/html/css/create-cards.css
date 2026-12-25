@@ -11,19 +11,13 @@
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   gap: 28px;
-  padding: 92px 86px 24px;
-}
-
-.create-cards-eyebrow {
-  margin: 0 0 10px;
-  color: var(--primary-blue);
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: 1.8px;
-  text-transform: uppercase;
+  padding: var(--close-top) 86px 24px;
 }
 
 .create-cards-header h1 {
+  display: flex;
+  align-items: center;
+  min-height: var(--close-hit-size);
   margin: 0;
   font-size: 48px;
   font-weight: 700;
@@ -42,18 +36,6 @@
   display: flex;
   justify-self: center;
   gap: 29px;
-}
-
-.cards-level-option {
-  display: grid;
-  justify-items: center;
-  gap: 5px;
-}
-
-.cards-level-count {
-  color: #66738a;
-  font-size: 16px;
-  font-weight: 600;
 }
 
 .cards-selector--topic {

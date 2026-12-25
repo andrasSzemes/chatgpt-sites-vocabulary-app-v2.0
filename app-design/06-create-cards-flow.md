@@ -173,22 +173,9 @@ Any animation should be subtle and must not interrupt the learner or move the pa
 
 The six level buttons appear in one row on the Create Cards page. Tap a level to select or clear it. Cards at any selected level are shown. By default, all buttons are off and cards at every level are shown. Selecting all six levels also shows every level.
 
-Each option can show the number of distinct canonical expressions currently available for the selected target language and topic:
+Each level button has a small circular badge on its lower-right edge. The number shows how many distinct expressions are available at that level for the selected language and topic. The server counts distinct `expression_normalized` values among `ai_completed` cards, including those already on screen.
 
-```text
-A1 ×4
-A2 ×7
-B1 ×12
-B2 ×9
-C1 ×5
-C2 ×1
-```
-
-The server counts distinct `expression_normalized` values among `ai_completed` cards for the selected scope. This includes cards already shown in the view.
-
-The difficulty-filter count is different from the badge on an individual card. The filter shows how many distinct normalized expressions are available at a level. The card badge shows how many currently available cards share that card's normalized expression in the active scope.
-
-The `×N` counts appear below the level buttons.
+For example, a **12** badge on B1 means twelve distinct expressions are available at B1. The **×3** badge on a card means three available cards share that expression in the current view.
 
 The topic trigger opens the same full-page topic-selector structure used by the Reading flow. Its layout, spacing, scrolling behavior, and close interaction remain unchanged, while its active state uses the same muted `#3F6FAE` blue as the rest of Create Cards.
 

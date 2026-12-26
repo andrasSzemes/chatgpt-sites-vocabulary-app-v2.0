@@ -10,19 +10,20 @@ This directory contains the product decisions, user flows, shared application be
 2. **[Start Page](02-start-page.md)**
    Describes how selecting a target language opens the topic overview.
 
-<!-- Keep the list numbers aligned with the file prefixes after 02. -->
+3. **[Topic Page](03-topic-page.md)**
+   Defines the activity switch, topic catalog, row actions, and counts for readings and cards.
 
 4. **[Reading Library](04-reading-library.md)**
-   Defines the fixed topic catalog, topic-level counts, and available-reading selection.
+   Covers the reading list, difficulty filters, in-progress readings, and reading statuses.
 
 5. **[Reading and Expression Discovery Flow](05-reading-flow.md)**
    Covers reading actions and how the app saves and restores highlights.
 
-6. **[Create Cards Flow](06-create-cards-flow.md)**
-   Covers topic selection, generation counts, card order, difficulty filters, and card actions.
+6. **[Card List Flow](06-create-cards-flow.md)**
+   Covers card order, difficulty filters, translations, and card actions.
 
 7. **[Application State and View Restoration](07-application-state.md)**
-   Defines the shared persistent state used to restore the Start Page, Reading, and Create Cards views.
+   Defines the shared persistent state used to restore the Start Page, Reading, and Card list views.
 
 8. **[Automatic AI Generation Flow](08-automatic-ai-generation-flow.md)**
    Defines the shared incomplete-record, background-processing, validation, timeout, and retry pattern used by AI-generated content.
@@ -50,9 +51,12 @@ Vocabulary App 2.0: Design Rationale
                 │
                 ▼
             Start Page
+                │
+                ▼
+            Topic Page
           ┌─────┴─────┐
           ▼           ▼
- Reading Library  Create Cards Flow
+ Reading Library  Card List Flow
           │           │
           ▼           │
      Reading Flow     │
@@ -80,6 +84,7 @@ app-design/
 ├── README.md
 ├── 01-version-2-design-rationale.md
 ├── 02-start-page.md
+├── 03-topic-page.md
 ├── 04-reading-library.md
 ├── 05-reading-flow.md
 ├── 06-create-cards-flow.md
@@ -93,6 +98,7 @@ app-design/
 ├── _implementation-readiness.md
 ├── visual/
 │   ├── 02-start-page-visual.md
+│   ├── 03-topic-page-visual.md
 │   ├── 03-reading-library-visual.md
 │   └── 04-reading-generation-visual.md
 └── img/

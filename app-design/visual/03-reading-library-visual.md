@@ -2,22 +2,6 @@
 
 This document defines the visual presentation of the [Reading Library](../04-reading-library.md).
 
-## Topic overview
-
-Both activities use **Choose a topic** as the page title. The title and close button are vertically centered in the same row.
-
-The **Read an article** and **Create cards** switch spans the width of the table above its column headings. The switch and headings stay in place while the topic rows scroll.
-
-```text
-TOPIC   FINISHED   PREPARING   AVAILABLE
-```
-
-Each count is centered under its heading. **Finished** uses light gray, **Preparing** uses muted blue, and **Available** uses dark gray. Switching activities updates the counts in place.
-
-Both activities share the same description below the title. The entire topic row is clickable, including its counts.
-
-> Choose an activity to see the reading or card counts for each topic. Click a topic row to browse articles and highlight useful expressions, or to create cards from saved expressions.
-
 ## Available-reading selection
 
 The selector displays this instruction above the difficulty controls:
@@ -26,7 +10,7 @@ The selector displays this instruction above the difficulty controls:
 
 Levels with two or more available readings show the count in a small blue circle on the lower-right edge of the button. Levels with zero or one reading show only the level. Each button’s accessible label includes the exact count.
 
-The reading list fills the screen. The topic title and **X** use the same positions and sizes as the heading and close button on **Choose a topic**. The instruction, difficulty filters, list heading, and **Prepare new readings** button stay in place while the titles scroll.
+The reading list fills the screen. The topic title and **X** use the same positions and sizes as the heading and close button on the [Topic Page](03-topic-page-visual.md). The instruction, difficulty filters, list heading, and **Prepare new readings** button stay in place while the titles scroll.
 
 **Prepare new readings** sits at the bottom right and opens the [generation modal](04-reading-generation-visual.md).
 

@@ -4,7 +4,7 @@
 
 This document defines the card data model and card-specific generation configuration that support Vocabulary App 2.0.
 
-The product decisions behind this model are documented in [Vocabulary App 2.0: Design Rationale](01-version-2-design-rationale.md). The learner-facing behavior is documented in [Create Cards Flow](06-create-cards-flow.md).
+The product decisions behind this model are documented in [Vocabulary App 2.0: Design Rationale](01-version-2-design-rationale.md). The learner-facing behavior is documented in [Card List Flow](06-create-cards-flow.md).
 
 The technical objective is to keep study database-driven while AI generation runs asynchronously and recovers safely from delayed or failed Work tasks.
 
@@ -77,7 +77,7 @@ The initial table is intentionally wide. The priority is to capture every value 
 | `created_at` | Server-defined creation time, also used to derive the one-minute generation grace period. |
 | `updated_at` | Last state-change time. |
 
-`topic` uses the same fixed application enum as `readings.topic`, `application_state.reading_topic`, and `application_state.cards_topic`. There is no `topics` lookup table. The server validates the stored key, while application code resolves its display label and any future localization.
+`topic` uses the same [topic catalog](03-topic-page.md#topic-catalog) as `readings.topic`, `application_state.reading_topic`, and `application_state.cards_topic`. There is no `topics` lookup table. The server validates the stored key, while application code resolves its display label and any future localization.
 
 If the UI and Worker use JavaScript string indexes, `focus_start` and `focus_end` must use JavaScript UTF-16 code-unit offsets consistently. The server validates:
 
@@ -158,7 +158,7 @@ Any eligible state → discarded
 | --- | --- |
 | `ai_pending` | The card is waiting for generation. A new card spends its first minute here before it can be picked up. |
 | `ai_processing` | A background batch has picked up the card. |
-| `ai_completed` | The server has checked and saved the generated card. The card keeps this status while it is shown in Create Cards. |
+| `ai_completed` | The server has checked and saved the generated card. The card keeps this status while it is shown in the card list. |
 | `ai_failed` | Generation failed after three attempts. The card and its last error stay in the database for review. |
 | `anki` | The learner accepted and saved the card to Anki. |
 | `discarded` | The card has left the active workflow while its history is preserved. |
@@ -317,7 +317,7 @@ Card generation follows the shared [Automatic AI Generation Flow](08-automatic-a
 | Item correlation | Card `id` |
 | Batch correlation | `worker_task_id`, which may use the MCP `eventId` |
 
-The shared [timeout and retry policy](08-automatic-ai-generation-flow.md#timeout-and-retries) applies to cards. The first version keeps `ai_failed` cards and their last errors for review. See [Choosing a topic](06-create-cards-flow.md#choosing-a-topic) for how this affects the view.
+The shared [timeout and retry policy](08-automatic-ai-generation-flow.md#timeout-and-retries) applies to cards. The first version keeps `ai_failed` cards and their last errors for review. See [Topic counts](03-topic-page.md#topic-counts) for how the overview handles failures.
 
 ### Card creation and grace period
 
@@ -385,17 +385,16 @@ Pass the selected levels as a JSON array in the first parameter. An empty array 
 
 ### Calculate difficulty-filter counts
 
-Difficulty totals are calculated from current database state rather than persisted in application state.
+The server counts each `ai_completed` card once per [difficulty level](06-create-cards-flow.md#difficulty-filters) for the selected language and topic. Cards that share the same normalized expression count separately. The server calculates these totals from D1 on request.
 
 ```sql
 SELECT
   expression_difficulty,
-  COUNT(DISTINCT expression_normalized) AS available_expression_count
+  COUNT(*) AS available_card_count
 FROM cards
 WHERE target_language = ?
   AND topic = ?
   AND status = 'ai_completed'
-  AND expression_normalized IS NOT NULL
   AND expression_difficulty IS NOT NULL
 GROUP BY expression_difficulty;
 ```
@@ -413,7 +412,7 @@ WHERE id = ?
 
 If no row matches, the server rejects the removal. For a [reading highlight](05-reading-flow.md#saved-highlight-persistence), the transaction must also remove the matching highlight object. Both changes succeed or fail together.
 
-The [Create Cards trash button](06-create-cards-flow.md#delete-permanently) deletes only an `ai_completed` row and removes its ID from `cards_actual` in the same transaction.
+The [trash button in the card list](06-create-cards-flow.md#delete-permanently) deletes only an `ai_completed` row and removes its ID from `cards_actual` in the same transaction.
 
 ### Add a completed card to the view
 

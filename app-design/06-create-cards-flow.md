@@ -1,21 +1,18 @@
-# Create Cards Flow
+# Card List Flow
 
 <p align="center">
-  <img src="img/reading-manager-cards.png" alt="Choose a topic with Create cards selected and card counts for each topic" width="32%">
-  <img src="img/create-cards-view.png" alt="Create Cards with B2 selected and nine available expressions" width="32%">
+  <img src="img/create-cards-view.png" alt="Card list with B2 selected and nine available cards" width="32%">
 </p>
 
-Create Cards lets learners review generated cards, collect new expressions, and save accepted cards to Anki. The [design rationale](01-version-2-design-rationale.md) explains why generation runs in the background. The [card data model](09-version-2-data-design.md) defines the stored fields and status changes.
+The card list lets learners review generated cards, collect new expressions, and save accepted cards to Anki. The [design rationale](01-version-2-design-rationale.md) explains why generation runs in the background. The [card data model](09-version-2-data-design.md) defines the stored fields and status changes.
 
-## Choosing a topic
+## Opening a card list
 
-On **Choose a topic**, select **Create cards** to see card counts for each topic in the selected language. **Preparing** counts cards in `ai_pending` or `ai_processing`, including expressions saved during the one-minute grace period. The count drops when a card reaches `ai_completed` or `ai_failed`.
-
-Select a topic row to open its completed cards. The topic name appears as plain text directly below **Create cards**, using the same style as the metadata below the reading title. Each card shows its own CEFR level. The **X** returns to **Choose a topic** with **Create cards** selected. From there, select another topic or switch to **Read an article**.
+The topic selected on the [Topic Page](03-topic-page.md) appears directly below **Card list**, in the same style as the metadata below a reading title. Each card shows its own CEFR level. **X** returns to the Topic Page with **Card list** selected.
 
 ## Restoring cards
 
-The app saves the selected topic key in [application state](07-application-state.md) as `cards_topic`. Create Cards applies the saved difficulty levels from `cards_filter` and restores eligible cards from `cards_actual` in their saved order. Only cards that match the selected language, topic, and filters appear in the study area.
+The app saves the selected topic key in [application state](07-application-state.md) as `cards_topic`. The app applies the saved difficulty levels from `cards_filter` and restores eligible cards from `cards_actual` in their saved order. Only cards that match the selected language, topic, and filters appear in the study area.
 
 ## Selecting expressions
 
@@ -47,11 +44,11 @@ For example, cards collected from `les maisons`, `maison`, and `maisons` can all
 
 ## Difficulty filters
 
-The six level buttons appear in one row on the Create Cards page. Tap a level to select or clear it. Cards at any selected level are shown. By default, all buttons are off and cards at every level are shown. Selecting all six levels also shows every level.
+The six level buttons appear in one row on the Card list page. Tap a level to select or clear it. Cards at any selected level are shown. By default, all buttons are off and cards at every level are shown. Selecting all six levels also shows every level.
 
-Each level with at least one available expression shows a small circular badge on the button’s lower-right edge. The number shows how many distinct expressions are available at that level for the selected language and topic. The server counts distinct `expression_normalized` values among `ai_completed` cards, including those already on screen.
+Each level with available cards shows a small circular badge on the button’s lower-right edge. The badge counts every `ai_completed` card at that level for the selected language and topic, including cards already on screen.
 
-For example, a **12** badge on B1 means twelve distinct expressions are available at B1. The **×3** badge on a card means three available cards share that expression in the current view.
+For example, if B1 has twelve available cards and three of them share the expression *maison*, the B1 badge shows **12**. Those three cards each contribute one to the total. The **×3** badge beside *maison* counts the cards for that expression in the current view.
 
 ## Studying available cards
 
@@ -80,7 +77,7 @@ The trash button permanently deletes the selected `ai_completed` card. The serve
 
 ### Regenerate
 
-Use the circular arrow when the generated example or translation needs work. The app generates fresh content from the original expression and its saved source context. The same card returns to `ai_pending` with up to three new attempts. **Choose a topic** includes it in **Preparing** while generation is pending or in progress.
+Use the circular arrow when the generated example or translation needs work. The app generates fresh content from the original expression and its saved source context. The same card returns to `ai_pending` with up to three new attempts.
 
 ### Save to Anki
 
@@ -100,10 +97,9 @@ Card controls must be large enough for touch input on a tablet.
 
 ## Resulting experience
 
-The Create Cards UI is a view over durable workflow state rather than a representation of one running AI request:
+The card list reflects the saved state of each card:
 
 - current cards remain usable during generation;
-- the topic overview shows how many cards are being prepared;
 - completed expressions become full study cards without an intermediate selection step;
 - the oldest eligible card is presented first;
 - repeated available cards become visible through the normalized-expression count on each card;

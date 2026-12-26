@@ -12,9 +12,10 @@ This is a cross-cutting application concern because restoration affects the Star
 | --- | --- |
 | `07-application-state.md` | Defines the single persisted application-state record, its columns, and how each view restores them. |
 | `02-start-page.md` | Describes the global, persistent target-language selection. |
-| `04-reading-library.md` | Defines the Reading Library entry view; it never bypasses topic selection by reopening a reading automatically. |
+| [Topic Page](03-topic-page.md) | Defines the shared activity switch, topic catalog, and topic counts. |
+| [Reading Library](04-reading-library.md) | Defines how the learner opens a reading from the selected topic. |
 | `05-reading-flow.md` | Describes restoring the last reading level, topic, and active reading. |
-| `06-create-cards-flow.md` | Describes restoring the last card topic, level filter, and active card set in the learner-facing Create Cards workflow. |
+| `06-create-cards-flow.md` | Describes restoring the last card topic, level filter, and active card set in the learner-facing Card list workflow. |
 | `08-automatic-ai-generation-flow.md` | Defines the shared durable background-generation pattern. |
 | `09-version-2-data-design.md` | Defines the card schema, AI-assigned difficulty, live counting queries, and card-specific generation configuration. |
 
@@ -25,8 +26,8 @@ The feature-specific documents describe the user experience. This document remai
 - The application always starts on the Start Page.
 - The target language selected on the Start Page is global and applies to both learning activities.
 - Each learning activity preserves its own most recent settings and current work independently.
-- **Create cards** opens the topic overview with card counts. Selecting a topic restores the eligible cards for that topic.
-- Opening **Read an article** always opens the Reading Library before an individual reading is shown.
+- Selecting a topic in **Card list** restores the eligible cards for that topic.
+- Selecting a topic in **Read an article** opens its reading list. The learner chooses a title to open or resume.
 - The database stores durable learning state, not incidental visual details such as whether a dropdown was open.
 - Restoring a view should return the learner to the same reading or set of active cards, rather than trying to restore an exact pixel or scroll position.
 
@@ -54,11 +55,11 @@ Entering the Reading Library does not automatically open `reading_id`. The refer
 
 If the referenced reading has been finished or discarded, it is no longer active. The view can still restore the last selected level and topic, but it should open without an unfinished reading to continue.
 
-## Create Cards state
+## Card list state
 
 The card workflow preserves:
 
-- the last topic selected on **Choose a topic** with **Create cards** active;
+- the last topic selected on **Choose a topic** with **Card list** active;
 - the last selected difficulty levels;
 - the ordered identifiers of the cards currently present in the study view.
 
@@ -79,7 +80,7 @@ Each state value receives its own typed column. The design deliberately avoids a
 | `reading_topic` | The fixed application topic key last selected in the reading view. |
 | `reading_id` | The unfinished reading that should be reopened. |
 | `cards_filter` | A JSON array of the last selected CEFR levels. An empty array shows all levels. |
-| `cards_topic` | The topic key selected on **Choose a topic** for **Create cards**. |
+| `cards_topic` | The topic key selected on **Choose a topic** for **Card list**. |
 | `cards_actual` | A JSON array containing the ordered IDs of the cards currently present in the study view. |
 
 For the current single-user application, the table contains one singleton row. A first-pass D1 schema can therefore be:
@@ -114,7 +115,7 @@ The two lists have their own columns. `cards_filter` stores levels such as `["A1
 ["card-104", "card-112", "card-119"]
 ```
 
-`reading_topic` and `cards_topic` store the same stable keys defined by the Reading Library's fixed topic catalog. The server validates both values through the shared application enum. Topic names are display labels resolved in application code, not database records.
+`reading_topic` and `cards_topic` store keys from the [shared topic catalog](03-topic-page.md#topic-catalog). The server validates both keys against the same application enum.
 
 The array order preserves the order of the cards in the restored study view. Application code must validate that the stored value is an array of strings and handle IDs that no longer refer to an available card. Because the IDs are inside a TEXT value, D1 cannot enforce a normal foreign key for each array element.
 

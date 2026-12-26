@@ -6,10 +6,16 @@
   <img src="img/start-page-home-mockup.gif" alt="Seven flags moving in a circle as the highlighted language and slogan change every four seconds" width="32%">
 </p>
 
+## [Topic Page](03-topic-page.md)
+
+<p align="center">
+  <img src="img/reading-manager.png" alt="Choose a topic with Read an article selected" width="32%">
+  <img src="img/reading-manager-cards.png" alt="Choose a topic with Card list selected" width="32%">
+</p>
+
 ## [Reading Library](04-reading-library.md)
 
 <p align="center">
-  <img src="img/reading-manager.png" alt="Reading Library topic overview" width="32%">
   <img src="img/reading-manager-reading-list.png" alt="Reading list with filters for multiple CEFR levels" width="32%">
   <img src="img/reading-manager-reading-list-empty.png" alt="Empty reading list with a Prepare new readings action" width="32%">
 </p>
@@ -44,11 +50,10 @@
 
 </details>
 
-## [Create Cards](06-create-cards-flow.md)
+## [Card list](06-create-cards-flow.md)
 
 <p align="center">
-  <img src="img/reading-manager-cards.png" alt="Card topics with finished, preparing and available counts" width="32%">
-  <img src="img/create-cards-view.png" alt="Create Cards with B2 selected and nine available expressions" width="32%">
+  <img src="img/create-cards-view.png" alt="Card list with B2 selected and nine available cards" width="32%">
 </p>
 
 <details>

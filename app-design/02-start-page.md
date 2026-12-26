@@ -12,4 +12,4 @@
 
 The flags move slowly around a circle. Every four seconds, the page highlights the next flag and displays the slogan in that language. Each language name stays horizontal below its flag.
 
-Tap any flag or its label to set the target language and open **Choose a topic**. The application supports French, English, German, Hungarian, Spanish, Italian, and Dutch.
+Tap any flag or its label to set the target language and open [**Choose a topic**](03-topic-page.md). The application supports French, English, German, Hungarian, Spanish, Italian, and Dutch.

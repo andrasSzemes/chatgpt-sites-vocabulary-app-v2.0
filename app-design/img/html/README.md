@@ -1,6 +1,6 @@
 # HTML Design Mockups
 
-This directory is the editable design source for the Reading and Create Cards flows. The HTML pages share the same design tokens, components, local DM Sans font files, and fixed `1086 × 1448` canvas.
+This directory is the editable design source for the Reading and Card List flows. The HTML pages share the same design tokens, components, local DM Sans font files, and fixed `1086 × 1448` canvas.
 
 ## Views
 
@@ -50,8 +50,8 @@ Do not edit these PNG files directly. Update the HTML or shared CSS and regenera
 - `css/components.css`: shared page, close control, and action-button rules;
 - `css/start-page.css`: slogan, circular language layout, selection prompt, and footer;
 - `css/views.css`: layout rules for the focused Reading view;
-- `css/create-cards.css`: layout and component rules for the Create Cards view;
-- `css/create-cards-filter.css`: full-page Create Cards difficulty-filter rules;
+- `css/create-cards.css`: layout and component rules for the Card list view;
+- `css/create-cards-filter.css`: full-page Card list difficulty-filter rules;
 - `css/reading-manager.css`: topic inventory, available-reading selection, and level-management modal;
 - `topics.js`: shared fixed topic keys and display labels used by the mockup views;
 - `fonts/`: local DM Sans files used for deterministic rendering;

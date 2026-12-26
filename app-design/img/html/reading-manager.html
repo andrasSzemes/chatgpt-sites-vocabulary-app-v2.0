@@ -14,7 +14,7 @@
         <header class="manager-header">
           <h1 id="topic-heading">Choose a topic</h1>
           <div class="manager-instructions">
-            <p>Choose an activity to see the reading or card counts for each topic. Click a topic row to browse articles and highlight useful expressions, or to create cards from saved expressions.</p>
+            <p>Choose an activity to see the reading or card counts for each topic. Click a topic row to read an article or review the available cards.</p>
           </div>
         </header>
 
@@ -42,7 +42,7 @@
                   <rect x="2" y="4" width="20" height="16" rx="3"></rect>
                   <path d="M8.5 12h7M12 8.5v7"></path>
                 </svg>
-                Create cards
+                Card list
               </span>
             </label>
           </div>
@@ -251,10 +251,9 @@
           cards: { finished: 0, preparing: 0, available: 0 },
         },
       };
-      const orderedTopics = [...window.VOCABULARY_TOPICS].sort((left, right) => {
-        const countDifference = topicCounts[right.key].reading.available - topicCounts[left.key].reading.available;
-        return countDifference || left.label.localeCompare(right.label);
-      });
+      const orderedTopics = [...window.VOCABULARY_TOPICS].sort((left, right) =>
+        left.label.localeCompare(right.label)
+      );
       document.querySelector("[data-topic-list]").innerHTML = orderedTopics
         .map((topic) => `
           <button class="topic-manager-row" type="button" data-open-readings="${topic.label}" data-topic-key="${topic.key}">

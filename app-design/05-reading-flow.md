@@ -21,7 +21,7 @@ The learner chooses which expressions to turn into cards by highlighting them in
 
 ## Opening a reading
 
-On **Choose a topic**, select **Read an article**, choose a topic, and open a title from the [Reading Library](04-reading-library.md).
+On [**Choose a topic**](03-topic-page.md), select **Read an article**, choose a topic, and open a title from the [Reading Library](04-reading-library.md).
 
 ## Selecting expressions
 
@@ -92,4 +92,4 @@ Once a reading is opened, its CEFR level and topic are immutable properties of t
 
 ### Shared palette
 
-Reading and Create Cards share the same [highlight colors](08b-card-generation.md#highlight-colors). Both views use muted blue (`#3F6FAE`) for active controls, near-white surfaces, thin slate-gray borders, and subtle shadows.
+Reading and Card list share the same [highlight colors](08b-card-generation.md#highlight-colors). Both views use muted blue (`#3F6FAE`) for active controls, near-white surfaces, thin slate-gray borders, and subtle shadows.

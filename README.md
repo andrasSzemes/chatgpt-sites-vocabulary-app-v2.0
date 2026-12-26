@@ -18,7 +18,8 @@ Version 2 moves AI generation into a periodic background process. Expressions ar
 The design is documented across these layers:
 
 - [Vocabulary App 2.0 design rationale](app-design/01-version-2-design-rationale.md) explains the first-version experience and the decisions behind version 2;
-- [Create Cards flow](app-design/06-create-cards-flow.md) covers topic selection, generation counts, and card actions;
+- [Topic Page](app-design/03-topic-page.md) covers activity selection and topic counts for readings and cards;
+- [Card List flow](app-design/06-create-cards-flow.md) covers card order, difficulty filters, and card actions;
 - [Card generation](app-design/08b-card-generation.md) covers expression selection, removal, and the 60-second wait before generation;
 - [Automatic AI generation flow](app-design/08-automatic-ai-generation-flow.md) defines the shared durable background-processing pattern;
 - [Card data model and background generation](app-design/09-version-2-data-design.md) defines the card schema, lifecycle, queries, and domain-specific generation rules.
@@ -33,7 +34,7 @@ The design is documented across these layers:
   >
   <img
     src="app-design/img/reading-manager.png"
-    alt="Reading Library topic overview"
+    alt="Choose a topic with Read an article selected"
     width="32%"
   >
   <img
@@ -51,7 +52,7 @@ The design is documented across these layers:
   >
   <img
     src="app-design/img/create-cards-view.png"
-    alt="Create Cards study view"
+    alt="Card list study view"
     width="32%"
   >
 </p>
@@ -90,7 +91,8 @@ ChatGPT Work ── MCP tool ──┘
 - [Minimal Cloudflare Worker for ChatGPT Sites](gathered-knowledge/minimal-cloudflare-worker.md)
 - [Cloudflare D1: concepts, SQL, indexes, and migrations](gathered-knowledge/cloudflare-d1.md)
 - [Vocabulary App 2.0 design rationale](app-design/01-version-2-design-rationale.md)
-- [Create Cards flow](app-design/06-create-cards-flow.md)
+- [Topic Page](app-design/03-topic-page.md)
+- [Card List flow](app-design/06-create-cards-flow.md)
 - [Card generation](app-design/08b-card-generation.md)
 - [Automatic AI generation flow](app-design/08-automatic-ai-generation-flow.md)
 - [Card data model and background generation](app-design/09-version-2-data-design.md)

@@ -89,9 +89,11 @@ This process keeps every language-exam topic visible even when no reading has be
 
 ## Available-reading selection
 
-Selecting a topic opens a modal containing the titles and CEFR levels of its available readings. Choosing a title preserves the modal's selected topic, active difficulty filters, and scroll position in client state while opening that reading.
+Selecting a topic in **Read an article** opens a full-screen list of available readings. Each row shows a title and its CEFR level. Opening a title saves the selected topic, active filters, and list scroll position in client state.
 
-Returning from the Reading view triggers a new query for the topic's available readings, after which the preserved navigation state is reapplied. Closing the available-reading modal and returning to the topic overview triggers a new query for the topic counts. These event-based refreshes keep both views current without polling.
+Returning from a reading refreshes the list and restores the filters and scroll position. The **X** returns to **Choose a topic** and refreshes the topic counts.
+
+**Prepare new readings** opens the [generation modal](04-reading-generation.md) over the current list. Closing it preserves the selected topic, filters, and scroll position.
 
 ### Difficulty filters
 

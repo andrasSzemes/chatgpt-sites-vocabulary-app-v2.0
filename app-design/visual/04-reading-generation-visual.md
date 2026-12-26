@@ -4,7 +4,7 @@ This document defines the visual presentation of [Reading Generation](../04-read
 
 ## Per-topic generation inventory
 
-The **Prepare new readings** modal opens over the reading list. The topic name remains visible in the blurred background.
+**Prepare new readings** is the only modal in the Reading Library. It opens over the [full-screen reading list](03-reading-library-visual.md#available-reading-selection). The topic name stays visible in the blurred background.
 
 The following instruction appears above the six CEFR columns from `A1` to `C2`.
 

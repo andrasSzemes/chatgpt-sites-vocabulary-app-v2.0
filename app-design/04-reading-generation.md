@@ -34,7 +34,7 @@ The submission action remains disabled while every pending quantity is `0`. Once
 - clear all pending quantities without affecting readings already being generated;
 - submit the pending quantities for the displayed topic and CEFR levels.
 
-Closing the inventory returns to the available-reading list for the same topic.
+Closing **Prepare new readings** returns to the same full-screen reading list with its filters and scroll position preserved.
 
 ## Automatic generation
 

@@ -26,9 +26,9 @@ The selector displays this instruction above the difficulty controls:
 
 Each level button shows the available reading count in a small blue circle on its lower-right edge, matching the [Create Cards filters](../06-create-cards-flow.md#difficulty-filters). When exactly one reading is available at a level, the button shows just the level. Its accessible label still includes the count.
 
-The modal never fills the complete screen. Its top and bottom margins are at least as large as its left and right margins. The topic name, instruction, difficulty filters, list heading, and bottom action remain fixed; only the reading-title list becomes scrollable when its content no longer fits.
+The reading list fills the screen. The topic title and **X** use the same positions and sizes as the heading and close button on **Choose a topic**. The instruction, difficulty filters, list heading, and **Prepare new readings** button stay in place while the titles scroll.
 
-The **Prepare new readings** button remains visible at the bottom right of the modal even when readings are available. Reserving this fixed action area may reduce the number of simultaneously visible titles by approximately one row, which is preferred over requiring the learner to scroll to reach the action.
+**Prepare new readings** sits at the bottom right and opens the [generation modal](04-reading-generation-visual.md).
 
 ### In-progress indicator
 

@@ -50,7 +50,7 @@
 
 </details>
 
-## [Card list](06-create-cards-flow.md)
+## [Card list](06-card-list-flow.md)
 
 <p align="center">
   <img src="img/create-cards-view.png" alt="Card list with B2 selected and nine available cards" width="32%">

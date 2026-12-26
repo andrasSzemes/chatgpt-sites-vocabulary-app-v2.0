@@ -15,7 +15,7 @@ This is a cross-cutting application concern because restoration affects the Star
 | [Topic Page](03-topic-page.md) | Defines the shared activity switch, topic catalog, and topic counts. |
 | [Reading Library](04-reading-library.md) | Defines how the learner opens a reading from the selected topic. |
 | `05-reading-flow.md` | Describes restoring the last reading level, topic, and active reading. |
-| `06-create-cards-flow.md` | Describes restoring the last card topic, level filter, and active card set in the learner-facing Card list workflow. |
+| `06-card-list-flow.md` | Describes restoring the last card topic, level filter, and active card set in the learner-facing Card list workflow. |
 | `08-automatic-ai-generation-flow.md` | Defines the shared durable background-generation pattern. |
 | `09-version-2-data-design.md` | Defines the card schema, AI-assigned difficulty, live counting queries, and card-specific generation configuration. |
 
@@ -65,7 +65,7 @@ The card workflow preserves:
 
 The difficulty filter saves the selected CEFR levels in `cards_filter`. It starts as an empty list, which shows cards at every level. The server validates that each entry is a distinct value from `A1` through `C2`.
 
-When a card reopens, the example shows only its [focus expression](06-create-cards-flow.md#selecting-expressions). Additional highlights from that example last for the current visit. Each new card created from a selection keeps its own generation state.
+When a card reopens, the example shows only its [focus expression](06-card-list-flow.md#selecting-expressions). Additional highlights from that example last for the current visit. Each new card created from a selection keeps its own generation state.
 
 ## Unified application-state table
 

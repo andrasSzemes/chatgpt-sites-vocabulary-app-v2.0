@@ -19,7 +19,7 @@ This directory contains the product decisions, user flows, shared application be
 5. **[Reading and Expression Discovery Flow](05-reading-flow.md)**
    Covers reading actions and how the app saves and restores highlights.
 
-6. **[Card List Flow](06-create-cards-flow.md)**
+6. **[Card List Flow](06-card-list-flow.md)**
    Covers card order, difficulty filters, translations, and card actions.
 
 7. **[Application State and View Restoration](07-application-state.md)**
@@ -87,7 +87,7 @@ app-design/
 ├── 03-topic-page.md
 ├── 04-reading-library.md
 ├── 05-reading-flow.md
-├── 06-create-cards-flow.md
+├── 06-card-list-flow.md
 ├── 07-application-state.md
 ├── 08-automatic-ai-generation-flow.md
 ├── 08a-reading-generation.md

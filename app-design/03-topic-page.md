@@ -12,7 +12,7 @@
 Switching activities updates the counts for every topic. Click a topic row to open the selected activity.
 
 - **Read an article** opens the [Reading Library](04-reading-library.md) for the topic. If the list is empty, the learner can request new readings there.
-- [**Card list**](06-create-cards-flow.md) opens the topic’s available cards with the saved difficulty filters.
+- [**Card list**](06-card-list-flow.md) opens the topic’s available cards with the saved difficulty filters.
 
 Closing either view returns to **Choose a topic** with the same activity selected.
 
@@ -28,7 +28,7 @@ Each row counts [readings](04-reading-library.md#reading-statuses) or [cards](09
 
 **Preparing** includes `ai_pending` and `ai_processing` records. A new selection counts immediately, including during the [60-second correction period](08b-card-generation.md#when-generation-can-start). Regenerating a card returns it to **Preparing**. Records leave this count when generation succeeds or fails with `ai_failed`.
 
-Under **Card list**, three available B1 cards for *maison* add three to both **Available** and the [B1 filter count](06-create-cards-flow.md#difficulty-filters).
+Under **Card list**, three available B1 cards for *maison* add three to both **Available** and the [B1 filter count](06-card-list-flow.md#difficulty-filters).
 
 ### Loading and ordering topics
 

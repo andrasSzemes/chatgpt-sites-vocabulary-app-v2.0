@@ -10,7 +10,7 @@ The central decision is:
 
 > Vocabulary App 2.0 should be database-driven during study. AI generation should happen asynchronously in the background and should not block the learner's current activity.
 
-The resulting learner workflow is specified in [Card List Flow](06-create-cards-flow.md). The shared processing pattern is defined in [Automatic AI Generation Flow](08-automatic-ai-generation-flow.md), while the card schema and domain-specific configuration are specified in [Vocabulary App 2.0: Card Data Model and Background Generation](09-version-2-data-design.md).
+The resulting learner workflow is specified in [Card List Flow](06-card-list-flow.md). The shared processing pattern is defined in [Automatic AI Generation Flow](08-automatic-ai-generation-flow.md), while the card schema and domain-specific configuration are specified in [Vocabulary App 2.0: Card Data Model and Background Generation](09-version-2-data-design.md).
 
 ## Application context
 
@@ -124,7 +124,7 @@ New cards can originate from:
 
 The application stores each expression in D1. A background job generates cards in batches while the learner continues working. On **Choose a topic**, the **Preparing** column shows how many cards in each topic are waiting for generation or being generated.
 
-The detailed behavior is described in [Card List Flow](06-create-cards-flow.md).
+The detailed behavior is described in [Card List Flow](06-card-list-flow.md).
 
 ## Decision 3: simplify selection
 

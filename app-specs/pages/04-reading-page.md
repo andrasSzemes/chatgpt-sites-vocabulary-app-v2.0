@@ -31,6 +31,8 @@ When the learner reopens an unfinished reading, the app restores the saved highl
 
 ## Reading actions
 
+**X** returns to the [Reading Library](03-library-page.md) with the same topic, filters, and scroll position. The reading stays available with its saved highlights.
+
 The bottom action depends on the number of saved selections. Both actions return the learner to the previous view.
 
 - **Discard article** appears when the reading has no selections. It changes the reading’s status to `discarded`.
@@ -88,7 +90,7 @@ The shorter text shown in the visual mockup demonstrates the structure of the vi
 
 ### Reading metadata
 
-Once a reading is opened, its CEFR level and topic are immutable properties of that reading. The top row therefore displays them as static metadata, for example **B2 · Food, Cooking and Eating Out**, rather than editable selectors. Choosing another level, topic, or title requires returning to the Reading Library.
+The header displays the CEFR level and current topic title as static metadata, for example **B2 · Food, Cooking and Eating Out**. Each reading keeps its original level and `topic_id`. Renaming the topic updates the displayed label while the reading text and highlights stay intact.
 
 ### Shared palette
 

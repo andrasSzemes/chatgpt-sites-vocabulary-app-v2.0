@@ -12,6 +12,12 @@ The server saves the selected text and its [surrounding context](../02-version2.
 
 The UI waits for the server to confirm the save before showing the highlight. This brief delay ensures the client has the card ID needed to undo the selection as soon as the highlight appears.
 
+## Topic and source meaning
+
+A new card inherits `topic_id` from the reading or card where the learner selected the expression. Selecting a phrase in that new card passes the same topic ID to the next card.
+
+The [topic guidance](01-automatic-ai-generation-flow.md#topic-input) helps Work choose a setting for the example sentence. The original source context determines the meaning and translation of the selected expression. If the two conflict, Work preserves the meaning from the source.
+
 ## Highlight colors
 
 | Highlight | Meaning |

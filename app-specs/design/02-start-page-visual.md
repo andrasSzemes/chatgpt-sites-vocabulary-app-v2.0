@@ -46,7 +46,7 @@ The slogan follows the highlighted flag. Each translation expresses the same ide
 | Italian | **Una parola al giorno fa la differenza.** |
 | Dutch | **Eén woord per dag maakt het verschil.** |
 
-The mockup starts with the English slogan. Returning from the topic overview starts the preview with the chosen language.
+The blue ring starts on the French flag each time the [Start Page](../pages/01-start-page.md) opens.
 
 ## Language selector
 

@@ -10,7 +10,7 @@
   </head>
   <body>
     <main class="mockup-page start-page" aria-label="Vocabulary App start page">
-      <h1 class="start-slogan">One word a day makes a difference.</h1>
+      <h1 class="start-slogan" lang="fr">Un mot par jour fait toute la différence.</h1>
 
       <nav class="language-selector" aria-labelledby="language-prompt">
         <a class="language-option" href="reading-manager.html?language=fr" lang="fr" data-slogan="Un mot par jour fait toute la différence.">
@@ -58,10 +58,7 @@
         flag.style.setProperty("--angle", (index / flags.length) + "turn");
       });
 
-      const language = new URLSearchParams(location.search).get("language");
-      const initialFlag = Array.from(flags).find(flag => flag.lang === language)
-        || document.querySelector('.language-option[lang="en"]');
-      let preview = initialFlag;
+      let preview = flags[0];
 
       function showPreview(flag) {
         preview.classList.remove("is-active");
@@ -71,7 +68,7 @@
         slogan.lang = preview.lang;
       }
 
-      showPreview(initialFlag);
+      showPreview(preview);
       window.setInterval(() => {
         showPreview(preview.nextElementSibling || flags[0]);
       }, 4000);

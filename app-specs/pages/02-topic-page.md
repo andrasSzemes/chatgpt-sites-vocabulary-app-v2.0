@@ -12,9 +12,24 @@
 Switching activities updates the counts for every topic. Click a topic row to open the selected activity.
 
 - **Read an article** opens the [Reading Library](03-library-page.md) for the topic. If the list is empty, the learner can request new readings there.
-- [**Card list**](05-card-list-page.md) opens the topic’s available cards with the saved difficulty filters.
+- [**Card list**](05-card-list-page.md) opens the topic’s available cards at every difficulty level.
 
 Closing either view returns to **Choose a topic** with the same activity selected.
+
+## Creating and editing topics
+
+In either activity, the learner can create or edit a topic on **Choose a topic**. Both actions open the same modal. The form starts empty for a new topic and shows the saved values for an existing one.
+
+| Field | Purpose |
+| --- | --- |
+| **Title** | Required name shown in the topic list and both activities. |
+| **Description** | Optional guidance for the subject, situations, and vocabulary in new readings and card examples. |
+
+Saving refreshes both activities. New topics appear with all counts at zero. Renaming a topic changes its display title across languages and preserves its readings, cards, and progress. Closing the modal without saving leaves the catalog unchanged.
+
+For example, the learner can track three books in a series separately by creating one topic per book. Each topic has its own generation guidance and counts.
+
+The first version supports creation and editing. [Deletion](../04-next-plans.md#topic-deletion) is reserved for a later version.
 
 ## Topic counts
 
@@ -32,41 +47,44 @@ Under **Card list**, three available B1 cards for *maison* add three to both **A
 
 ### Loading and ordering topics
 
-The app requests fresh counts on entry and when the learner returns from either activity. Because the learner usually leaves after choosing a topic, the app skips periodic polling.
+The app loads the counts when the learner opens the page, saves a topic, or returns from either activity. Visits are usually brief, so the app skips periodic polling.
 
-The Worker groups readings and cards in D1 by topic for the selected language and returns the stored topic keys and counts. The frontend matches the keys to the full catalog and fills missing counts with `0`. Every topic stays visible, even when all three counts are zero.
+The Worker starts with all rows in `topics` and groups readings and cards separately by `topic_id` for the selected target language. It matches each set of totals to the catalog by ID and fills missing counts with `0`. This keeps empty topics visible and avoids multiplying counts when a topic has both readings and cards.
 
-**Read an article** and **Card list** both show topics alphabetically by display label (A–Z). Switching activities or refreshing the counts keeps every topic in the same row.
+Both activities show the most recently created or edited topic first. Topics with the same timestamp are sorted by title (A–Z), then by ID. Switching activities or refreshing counts keeps the order stable.
 
 ## Topic catalog
 
-All supported languages share the same 18 language-exam topics. This helps the learner track progress by topic and see which areas still need practice.
+All supported languages share the same catalog in D1. A topic created while learning French also appears in German. Its counts reflect progress in the selected language.
 
-The catalog lives in application code. Learners can choose from these topics. Adding, renaming, or removing one requires a code change. D1 needs no `topics` table or seed records.
+### Topics table
 
-Readings, cards, generation requests, and [application state](../03-application-state.md) share the stored keys. The frontend can translate the labels without changing those keys.
+```sql
+CREATE TABLE topics (
+  id TEXT PRIMARY KEY NOT NULL,
+  title TEXT NOT NULL CHECK (length(trim(title)) > 0),
+  description TEXT,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+) STRICT;
+```
 
-| Display label | Stored key |
-| --- | --- |
-| Personal Identity and Everyday Life | `personal_identity_and_everyday_life` |
-| Family and Relationships | `family_and_relationships` |
-| Home and Local Community | `home_and_local_community` |
-| Education and Learning | `education_and_learning` |
-| Work and Career | `work_and_career` |
-| Food, Cooking and Eating Out | `food_cooking_and_eating_out` |
-| Shopping and Consumer Choices | `shopping_and_consumer_choices` |
-| Travel and Transport | `travel_and_transport` |
-| Health and Well-being | `health_and_well_being` |
-| Free Time, Hobbies and Sport | `free_time_hobbies_and_sport` |
-| Culture, Arts and Traditions | `culture_arts_and_traditions` |
-| Media and Communication | `media_and_communication` |
-| Technology and Digital Life | `technology_and_digital_life` |
-| Nature, Environment and Climate | `nature_environment_and_climate` |
-| Society and Public Services | `society_and_public_services` |
-| Money and Personal Finance | `money_and_personal_finance` |
-| Science and Innovation | `science_and_innovation` |
-| Current Affairs and Global Issues | `current_affairs_and_global_issues` |
+The server generates a permanent ID for each new topic and sets `created_at` and `updated_at` to the same time on creation. It updates `updated_at` when the title or description changes. It trims the title, rejects an empty title, and stores a blank description as `NULL`.
+
+[Readings](03-library-page.md#readings-table) and [cards](../02-version2.0-data-design.md#first-pass-d1-schema) each store a required `topic_id` referencing `topics.id`. Views look up the current title by ID. The Worker reads the [generation guidance](../content-generation/01-automatic-ai-generation-flow.md#topic-input) when it builds a batch.
+
+### Initial topics
+
+The initial migration creates these three topics once. Each receives a generated ID and a `NULL` description. Later deployments preserve the IDs and any edits to titles and descriptions.
+
+| Initial title |
+| --- |
+| Work and Career |
+| Food, Cooking and Eating Out |
+| Everyday Life |
 
 ## Visual design
+
+The previews show the activity switch and counts. The placement of the create and edit actions and the modal layout remain open.
 
 See [Topic Page visual design](../design/03-topic-page-visual.md) for the switch, column layout, and scrolling behavior.

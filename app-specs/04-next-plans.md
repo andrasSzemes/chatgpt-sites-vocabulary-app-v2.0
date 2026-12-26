@@ -99,25 +99,15 @@ Normal background card generation
 
 This keeps the discovery feature connected to the same card lifecycle instead of building a parallel card system.
 
-## Optional guidance for reading generation
+## Topic deletion
 
-A later version of the Reading Manager could allow an inventory request to include optional keywords or a few guiding sentences. These inputs could steer the subject, angle, vocabulary, or situation of newly generated readings within the selected language, level, and fixed application topic.
-
-This guidance personalizes content without creating another topic. The generated reading and all Library counts remain assigned to the selected canonical topic key.
-
-This idea is intentionally deferred. The initial manager should control only the topic, difficulty level, and requested quantity so that the generation workflow remains predictable and easy to validate.
+The first version supports [creating and editing topics](pages/02-topic-page.md#creating-and-editing-topics). Deletion is a later decision. It requires a rule for linked readings, cards, pending generation jobs, and progress across languages.
 
 ## Optional translation for readings
 
 A reading could be generated with a complete translation prepared in advance. The learner could reveal or compare it with the original text when an unfamiliar word or passage cannot be understood reliably from context.
 
 The interaction is intentionally undecided. A later design should determine how the original and translated texts can be compared without interrupting the reading and highlighting flow.
-
-## Finding an unfinished reading
-
-The initial design keeps only one unfinished reading at a time. Because that reading belongs to a particular language, difficulty level, and topic, changing the selectors may make it difficult to remember the combination under which it was saved.
-
-A later version could provide a small overview or navigation option that shows the unfinished reading together with its language, difficulty level, and topic. This would let the learner return to it without remembering the selector combination under which it was saved.
 
 ## Questions to decide later
 

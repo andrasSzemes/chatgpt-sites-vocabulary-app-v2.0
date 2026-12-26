@@ -128,7 +128,15 @@ The server saves the same batch ID as `worker_task_id` on every record in the ba
 
 Work sends both IDs back with each result. The server uses the record ID to find the row and the batch ID to check that the result came from the task it is still waiting for.
 
-Prompts and Work instructions live in source code and are tracked in Git, unless a feature needs to change them without a deploy.
+The server keeps prompts and Work instructions in source code under version control.
+
+### Topic input
+
+The Worker reads the current title and description from the [topic catalog](../pages/02-topic-page.md#topic-catalog) when it builds each batch. Each item includes `topic_id`, `topic_title`, and the optional `topic_description`. If the description is empty, the title alone sets the subject. Topic text guides the content. The application controls the task, language, validation rules, and output format.
+
+Edits affect readings and cards still waiting for a batch. For example, the learner requests three readings and edits the description after the Worker has sent one. That reading uses the previous description. The other two use the edited description when the Worker sends them.
+
+Each retry or regeneration uses the current topic values. The server checks the stable `topic_id` alongside the record and batch IDs. Editing a topic leaves completed content intact.
 
 ## Checking results
 

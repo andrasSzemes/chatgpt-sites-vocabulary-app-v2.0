@@ -38,7 +38,7 @@ Closing **Prepare new readings** returns to the same full-screen reading list wi
 
 ## Automatic generation
 
-On submission, the server creates one `ai_pending` row in `readings` for every requested reading. Each row starts with the selected target language, topic, and CEFR level. The new rows appear in **Generating** when the inventory refreshes.
+On submission, the server validates the selected `topic_id` and creates one `ai_pending` row in `readings` per requested reading. Each row stores the topic ID, target language, and CEFR level. The new rows appear in **Generating** when the inventory refreshes.
 
 A Work batch holds up to ten readings, including at most one retry. After the server checks the result, it saves the title, text, and sentence translations in the same row and sets its status to `ai_completed`. See [Automatic AI Generation Flow](01-automatic-ai-generation-flow.md).
 
@@ -46,11 +46,11 @@ If a reading moves to `ai_failed`, the server keeps the row and its last error f
 
 The Start Page sets the language of the reading. The language to use for sentence translations remains open.
 
-## Personalized content within a fixed topic
+## Topic guidance
 
-The fixed topic catalog does not prevent personalized reading content. A future generation request may include an optional focus such as a subject, character, activity, keyword set, or short guidance. For example, a learner could request a Harry Potter reading within **Culture, Arts and Traditions**, or a massage-focused reading within **Health and Well-being**.
+The learner saves guidance for future readings in the [topic description](../pages/02-topic-page.md#creating-and-editing-topics). A request specifies the topic, levels, and quantities. The [Worker loads the topic](01-automatic-ai-generation-flow.md#topic-input) when it builds the batch. Work uses the title and description to choose the subject, situations, and vocabulary within the requested language and CEFR level.
 
-The optional focus changes the generated title and content without creating another topic category.
+The description applies across languages and levels. To request a different subject, the learner selects or creates a separate topic. The request form has no one-time guidance field.
 
 ## Generated reading requirements
 
@@ -87,14 +87,15 @@ Target length: 400–500 words
 Approximate structure: 5–7 paragraphs
 Approximate sentence count: 25–30
 Difficulty: B1
-Topic: Personal Identity and Everyday Life
+Topic: Indoor bouldering
+Description: Focus on how climbers discuss routes and give each other advice between attempts.
 ```
 
 A generated reading can be a short story, personal account, situational description, or informative text.
 
 ## Related documentation
 
-- [Topic Page](../pages/02-topic-page.md#topic-catalog) defines the shared topic catalog.
+- [Topic Page](../pages/02-topic-page.md#topic-catalog) defines the shared catalog and stable topic IDs.
 - [Reading Library](../pages/03-library-page.md) defines reading selection, the `readings` table, and reading statuses.
 - [Automatic AI Generation Flow](01-automatic-ai-generation-flow.md) defines the shared durable background-processing pattern.
 - [Reading Generation Visual Design](../design/08a-reading-generation-visual.md) defines the inventory layout and interaction states.

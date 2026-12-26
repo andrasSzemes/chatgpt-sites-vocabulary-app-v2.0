@@ -25,7 +25,7 @@ Focus offsets are required because the same expression can occur more than once 
 
 ## Deployment and ownership model
 
-Vocabulary App 2.0 is intentionally designed as a single-user application. The initial schema will not include `user_id` columns or prepare its state, card, reading, and background-task records for several independent users.
+Vocabulary App 2.0 is intentionally designed as a single-user application. The initial schema will not include `user_id` columns or prepare its card, reading, and background-task records for several independent users.
 
 This is a deliberate product and infrastructure decision rather than an accidental limitation. In a clean multi-user design, each learner should preferably connect and operate their own ChatGPT Work subscription so that AI processing, instructions, task history, and usage remain under that learner's control. However, a person who can configure their own Work integration can also deploy this repository as a separate Site using their own resources. A separate deployment gives them substantially more freedom to change the application, prompts, supported languages, topics, and learning flow than a shared instance would.
 
@@ -43,8 +43,6 @@ The intended distribution model is:
 2. provide a setup guide for creating a separate Site, D1 database, and Work integration;
 3. let each person deploy and modify their own copy;
 4. keep every deployment's data, Work quota, prompts, and operating decisions under its owner's control.
-
-The singleton `application_state` record, the single unfinished reading rule, and the absence of user ownership fields are intentional consequences of this decision. Multi-user support should be treated as a separate future redesign rather than as an implicit compatibility requirement for the initial schema.
 
 ## The card as the main entity
 
@@ -73,11 +71,11 @@ The initial table is intentionally wide. The priority is to capture every value 
 | `target_language` | Language being learned. |
 | `translation_language` | Language used for stored translations when configurable. |
 | `expression_difficulty` | AI-assigned CEFR level for the expression in context. |
-| `topic` | Fixed application topic key shared with readings and application state. |
+| `topic_id` | Stable ID of the topic inherited from the source reading or card. |
 | `created_at` | Server-defined creation time, also used to derive the one-minute generation grace period. |
 | `updated_at` | Last state-change time. |
 
-`topic` uses the same [topic catalog](pages/02-topic-page.md#topic-catalog) as `readings.topic`, `application_state.reading_topic`, and `application_state.cards_topic`. There is no `topics` lookup table. The server validates the stored key, while application code resolves its display label and any future localization.
+Create the [`topics` table](pages/02-topic-page.md#topics-table) before `cards` and `readings`. Both tables reference `topics.id` through `topic_id`. The topic title and description live on the topic row.
 
 If the UI and Worker use JavaScript string indexes, `focus_start` and `focus_end` must use JavaScript UTF-16 code-unit offsets consistently. The server validates:
 
@@ -204,7 +202,7 @@ CREATE TABLE cards (
       expression_difficulty IS NULL
       OR expression_difficulty IN ('A1', 'A2', 'B1', 'B2', 'C1', 'C2')
     ),
-  topic TEXT NOT NULL,
+  topic_id TEXT NOT NULL REFERENCES topics(id),
 
   created_at INTEGER NOT NULL,
   updated_at INTEGER NOT NULL,
@@ -244,11 +242,7 @@ All card timestamps use the same integer unit. The server sets `created_at`. The
 
 ## AI instructions in source code
 
-Card generation performs a fixed application task, and the initial design does not expect its AI instructions to change frequently. The instruction logic therefore remains in the source code and is versioned through Git together with the Worker implementation.
-
-Storing instructions in D1 could provide more runtime flexibility. It could preserve several prompt versions and allow an instruction to change without a new deployment. These capabilities are not currently required, while they would make the database schema more complex and add another database read to the communication path between the Worker and Work.
-
-For the first implementation, source code and Git history are sufficient as the instruction source of truth. Database-backed instruction management can be reconsidered later if prompts need runtime editing, administrative controls, or experimentation without deployment.
+Card generation instructions and result validation live in source code tracked by Git. The Worker reads the [title and description](pages/02-topic-page.md#creating-and-editing-topics) from D1 as content inputs for each example.
 
 ## AI-assigned expression difficulty
 
@@ -321,19 +315,19 @@ The shared [timeout and retry policy](content-generation/01-automatic-ai-generat
 
 ### Card creation and grace period
 
-Selecting an expression creates one incomplete `ai_pending` card with its exact expression, bounded source snapshot, source offsets, language, topic, and server-defined timestamps. The generated fields start as `NULL`.
+Selecting an expression creates one `ai_pending` card. The new row inherits `topic_id` and target language from the source reading or card. The server stores the exact expression, source snapshot, source offsets, and server-defined timestamps. The generated fields start as `NULL`.
 
 The [selection rules](content-generation/03-card-generation.md#removing-a-selection) apply to both readings and existing cards. Withdrawing a selection deletes the new pending row. Deleting a [completed card](pages/05-card-list-page.md#delete-permanently) is a separate action.
 
 ### Card-specific Work input
 
-Each claimed item sends:
+The Worker sends these fields for each card:
 
 - card `id`;
 - exact selected `expression`;
 - `source_context` and source offsets;
 - target and translation languages;
-- topic.
+- `topic_id`, `topic_title`, and optional `topic_description` from the [current topic](content-generation/01-automatic-ai-generation-flow.md#topic-input).
 
 ### Card-specific result validation
 
@@ -344,7 +338,7 @@ In addition to the common result checks, the server validates:
 - the generated context slice identified by `focus_start` and `focus_end` equals the returned focus expression;
 - `expression_normalized` satisfies the technical string rules;
 - `expression_difficulty` is one of `A1` through `C2`;
-- the requested language and topic still match the card.
+- the requested language and `topic_id` still match the card.
 
 A valid result fills in the context, focus offsets, translations, normalized expression, and AI-assigned difficulty. The server updates the attempt details and save time, then moves the same row to `ai_completed`.
 
@@ -354,7 +348,7 @@ These operations require no AI and should remain fast and predictable.
 
 ### List study cards with available occurrence counts
 
-Completed cards are displayed directly in oldest-first order. The count shown beside each card's difficulty is calculated from currently available, AI-processed cards that share the same `expression_normalized` in the active language, topic, and difficulty scope. It does not include cards already saved to Anki or discarded cards.
+The query returns all matching cards, oldest first. The count shown beside each card's difficulty is calculated from currently available, AI-processed cards that share the same `expression_normalized` in the active language, topic, and difficulty scope. It does not include cards already saved to Anki or discarded cards.
 
 ```sql
 WITH selected_levels AS (
@@ -363,7 +357,7 @@ WITH selected_levels AS (
   SELECT *
   FROM cards
   WHERE target_language = ?
-    AND topic = ?
+    AND topic_id = ?
     AND status = 'ai_completed'
     AND expression_normalized IS NOT NULL
     AND (
@@ -377,8 +371,7 @@ SELECT
     PARTITION BY expression_normalized
   ) AS available_occurrences
 FROM scoped_cards
-ORDER BY created_at ASC, id ASC
-LIMIT ?;
+ORDER BY created_at ASC, id ASC;
 ```
 
 Pass the selected levels as a JSON array in the first parameter. An empty array includes every level. The count includes the displayed card and updates after a card is accepted, discarded, or put back into generation. `created_at ASC` orders cards from oldest to newest, and `id ASC` breaks ties.
@@ -393,7 +386,7 @@ SELECT
   COUNT(*) AS available_card_count
 FROM cards
 WHERE target_language = ?
-  AND topic = ?
+  AND topic_id = ?
   AND status = 'ai_completed'
   AND expression_difficulty IS NOT NULL
 GROUP BY expression_difficulty;
@@ -412,15 +405,11 @@ WHERE id = ?
 
 If no row matches, the server rejects the removal. For a [reading highlight](pages/04-reading-page.md#saved-highlight-persistence), the transaction must also remove the matching highlight object. Both changes succeed or fail together.
 
-The [trash button in the card list](pages/05-card-list-page.md#delete-permanently) deletes only an `ai_completed` row and removes its ID from `cards_actual` in the same transaction.
-
-### Add a completed card to the view
-
-When the view has room, the server picks the oldest eligible `ai_completed` card, skipping cards already in `cards_actual`. It orders candidates by `created_at ASC, id ASC`. It adds the chosen ID to `cards_actual`, and the card stays `ai_completed`.
+The [trash button in the card list](pages/05-card-list-page.md#delete-permanently) deletes only an `ai_completed` row.
 
 ### Regenerate an unsuitable context
 
-**Regenerate** returns the same card to `ai_pending`. The server clears the generated fields and active Work task details, and resets `generation_attempts` to `0`. The card keeps its ID, original expression, source snapshot, language, topic, and `created_at`. The job can pick it up again with a fresh limit of three attempts.
+**Regenerate** returns the same card to `ai_pending`. The server clears the generated fields and active Work task details, and resets `generation_attempts` to `0`. The card keeps its ID, original expression, source snapshot, language, `topic_id`, and `created_at`. The job can pick it up again with a fresh limit of three attempts.
 
 ### Mark a card as saved to Anki
 

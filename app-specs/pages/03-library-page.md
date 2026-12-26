@@ -17,9 +17,9 @@
 
 ## Available-reading selection
 
-The Reading Library shows the available readings for the topic selected on the [Topic Page](02-topic-page.md). Each row shows a title and its CEFR level. Opening a title saves the selected topic, active filters, and scroll position in client state.
+The Reading Library shows the available readings for the topic selected on the [Topic Page](02-topic-page.md). Each row shows a title and its CEFR level. While a reading is open, the client keeps the topic, active filters, and scroll position in memory.
 
-Returning from a reading refreshes the list and restores the filters and scroll position. **X** returns to [Choose a topic](02-topic-page.md) with **Read an article** selected.
+When the learner closes a reading, the app refreshes the list for the same topic and restores the filters and scroll position. **X** on the library page returns to [Choose a topic](02-topic-page.md) with **Read an article** selected.
 
 **Prepare new readings** opens the [generation modal](../content-generation/02-reading-generation.md) over the current list. Closing it preserves the selected topic, filters, and scroll position.
 
@@ -46,20 +46,19 @@ When a topic has no readings with `ai_completed` status, the view provides a **P
 
 ## Initial database design
 
-The first implementation uses one `readings` table.
+Each reading references a [topic](02-topic-page.md#topics-table) through `readings.topic_id`. The server checks that the topic exists before it queues the reading. The generated title belongs to the individual reading.
 
-- The app validates `topic` against the [shared topic catalog](02-topic-page.md#topic-catalog) and checks `target_language` and `difficulty_level` against the supported languages and CEFR levels. D1 stores all three as `TEXT`.
-- SQLite has no dedicated `ENUM` column type. Where database-level validation is useful, `CHECK` clauses enforce the allowed values.
+The app validates `target_language` and `difficulty_level` against the supported languages and CEFR levels. D1 stores both as `TEXT` and enforces the six allowed levels with a `CHECK` constraint.
 
 ### Readings table
 
-Each row starts with the topic, target language, and difficulty level. The server fills in the title, text, and sentence translations when generation succeeds. The row also stores generation attempts, highlights, and reading status.
+Each row starts with the topic ID, target language, and CEFR level. The server fills in the title, text, and sentence translations when generation succeeds. The row also stores generation attempts, highlights, and reading status.
 
 ```sql
 CREATE TABLE readings (
   id TEXT PRIMARY KEY NOT NULL,
 
-  topic TEXT NOT NULL,
+  topic_id TEXT NOT NULL REFERENCES topics(id),
   target_language TEXT NOT NULL,
   difficulty_level TEXT NOT NULL
     CHECK (difficulty_level IN ('A1', 'A2', 'B1', 'B2', 'C1', 'C2')),
@@ -145,6 +144,6 @@ This document defines the learner-facing Library behavior, complete `readings` t
 - [Reading and Expression Discovery Flow](04-reading-page.md) for reading content, actions, saved-highlight JSON, and highlight offsets;
 - [Automatic AI Generation Flow](../content-generation/01-automatic-ai-generation-flow.md) for incomplete records, guarded queue claims, Work correlation, and timeout recovery;
 - [Card Data Model and Background Generation](../02-version2.0-data-design.md) for card-specific fields and generation configuration;
-- [Application State and View Restoration](../03-application-state.md) for the persisted global and view state.
+- [Start Page](01-start-page.md) for target language selection.
 
 The HTML and CSS source for both mockups is [`../design/img/html/reading-manager.html`](../design/img/html/reading-manager.html). The PNG files are generated previews and should not be edited directly.

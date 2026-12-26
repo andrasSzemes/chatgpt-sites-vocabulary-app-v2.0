@@ -16,9 +16,7 @@ The card list lets learners review generated cards, collect new expressions, and
 
 The topic selected on the [Topic Page](02-topic-page.md) appears directly below **Card list**, in the same style as the metadata below a reading title. Each card shows its own CEFR level. **X** returns to the Topic Page with **Card list** selected.
 
-## Restoring cards
-
-The app saves the selected topic key in [application state](../03-application-state.md) as `cards_topic`. The app applies the saved difficulty levels from `cards_filter` and restores eligible cards from `cards_actual` in their saved order. Only cards that match the selected language, topic, and filters appear in the study area.
+Each time the learner opens the list, it shows all `ai_completed` cards for the selected language and topic, oldest first.
 
 ## Selecting expressions
 
@@ -30,13 +28,7 @@ The pale yellow highlight marks the card’s own expression at `[focus_start, fo
 
 ## Completed cards and study order
 
-The six difficulty filters sit above the study area. When a card reaches `ai_completed`, it becomes eligible for display. The app updates the occurrence count for its normalized expression and keeps the current cards in place while [background generation](../content-generation/01-automatic-ai-generation-flow.md) continues.
-
-The study area follows a deterministic oldest-first order:
-
-1. keep valid cards already stored in `cards_actual` in their saved order so reopening the view preserves the current working position;
-2. when the study area is first populated or a place becomes available, select the oldest eligible card by `created_at ASC` and use `id ASC` as the tie-breaker;
-3. after a card is accepted, deleted, or returned for regeneration, fill the open place with the next oldest eligible card.
+Cards appear in order of creation. When two cards share a timestamp, the lower ID comes first. A regenerated card returns to its original position in that order if it still matches the filters.
 
 Each card header shows:
 
@@ -50,7 +42,7 @@ For example, cards collected from `les maisons`, `maison`, and `maisons` can all
 
 ## Difficulty filters
 
-The six level buttons appear in one row on the Card list page. Tap a level to select or clear it. Cards at any selected level are shown. By default, all buttons are off and cards at every level are shown. Selecting all six levels also shows every level.
+The six level buttons appear in one row on the Card list page. Tap a level to select or clear it. Cards at any selected level are shown. Each visit starts with all six buttons off and all levels visible. Selecting all six levels also shows every level.
 
 Each level with available cards shows a small circular badge on the button’s lower-right edge. The badge counts every `ai_completed` card at that level for the selected language and topic, including cards already on screen.
 
@@ -58,7 +50,7 @@ For example, if B1 has twelve available cards and three of them share the expres
 
 ## Studying available cards
 
-Opening the view loads the cards saved in `cards_actual`. The app fills any empty spots with the oldest eligible completed cards and adds their IDs to the list. Cards stay `ai_completed` while they are shown.
+A card keeps its `ai_completed` status while the learner reviews it.
 
 The learner sees:
 
@@ -79,7 +71,7 @@ Each card has three buttons in the expression row. From left to right, they are 
 
 ### Delete permanently
 
-The trash button permanently deletes the selected `ai_completed` card. The server checks its status before deletion and removes the card ID from `cards_actual`. Other cards for the same expression keep their own records.
+The trash button permanently deletes the selected `ai_completed` card. The server checks the card’s status before deletion. Other cards for the same expression keep their own records.
 
 ### Regenerate
 

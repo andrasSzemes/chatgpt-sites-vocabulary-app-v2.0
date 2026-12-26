@@ -10,6 +10,8 @@
 
 ## Choosing a language
 
-The flags move slowly around a circle. Every four seconds, the page highlights the next flag and displays the slogan in that language. Each language name stays horizontal below its flag.
+The app always opens on the Start Page with the French flag highlighted and the French slogan displayed. The flags move slowly around a circle. Every four seconds, the page highlights the next flag and displays the slogan in that language. Each language name stays horizontal below its flag.
 
-Tap any flag or its label to set the target language and open [**Choose a topic**](02-topic-page.md). The application supports French, English, German, Hungarian, Spanish, Italian, and Dutch.
+Tap any flag or its label to set the target language and open [**Choose a topic**](02-topic-page.md). The app keeps the selected language in client memory for both activities.
+
+The application supports French, English, German, Hungarian, Spanish, Italian, and Dutch.

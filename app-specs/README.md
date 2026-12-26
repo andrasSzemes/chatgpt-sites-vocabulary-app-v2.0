@@ -8,10 +8,10 @@ This directory contains the product decisions, user flows, shared application be
    Explains the first version's behavior, the problems discovered through use, and the decisions that define version 2.
 
 2. **[Start Page](pages/01-start-page.md)**
-   Describes how selecting a target language opens the topic overview.
+   Describes how the app uses the selected target language for both activities.
 
 3. **[Topic Page](pages/02-topic-page.md)**
-   Defines the activity switch, topic catalog, row actions, and counts for readings and cards.
+   Covers activity selection, topic creation and editing, the shared D1 catalog, and progress counts.
 
 4. **[Reading Library](pages/03-library-page.md)**
    Covers the reading list, difficulty filters, in-progress readings, and reading statuses.
@@ -22,10 +22,7 @@ This directory contains the product decisions, user flows, shared application be
 6. **[Card List Flow](pages/05-card-list-page.md)**
    Covers card order, difficulty filters, translations, and card actions.
 
-7. **[Application State and View Restoration](03-application-state.md)**
-   Defines the shared persistent state used to restore the Start Page, Reading, and Card list views.
-
-8. **[Automatic AI Generation Flow](content-generation/01-automatic-ai-generation-flow.md)**
+7. **[Automatic AI Generation Flow](content-generation/01-automatic-ai-generation-flow.md)**
    Defines the shared incomplete-record, background-processing, validation, timeout, and retry pattern used by AI-generated content.
 
    **[Reading Generation](content-generation/02-reading-generation.md)**
@@ -33,13 +30,13 @@ This directory contains the product decisions, user flows, shared application be
 
    **[Card Generation](content-generation/03-card-generation.md)** covers highlighting, the 60-second correction period, and when generation can start.
 
-9. **[Card Data Model and Background Generation](02-version2.0-data-design.md)**
+8. **[Card Data Model and Background Generation](02-version2.0-data-design.md)**
    Defines the D1 card schema, status lifecycle, normalization rules, and card-specific generation configuration.
 
-10. **[Next Plans](04-next-plans.md)**
+9. **[Next Plans](04-next-plans.md)**
    Preserves possible later additions that are not part of the current committed design.
 
-11. **[All Mockups](05-all-mockups.md)**
+10. **[All Mockups](05-all-mockups.md)**
    Collects the PNG mockups by feature.
 
 [Implementation Readiness Decisions](_implementation-readiness.md) is a working checklist for unresolved implementation questions and is not part of the numbered reading order.
@@ -62,13 +59,11 @@ Vocabulary App 2.0: Design Rationale
      Reading Flow     │
           └─────┬─────┘
                 │
-        ┌───────┴────────┐
-        ▼                ▼
-   Application     Automatic AI
-      State         Generation
-        │                ├── Reading Generation
-        │                └── Card Generation
-        └───────┬────────┘
+                ▼
+     Automatic AI Generation
+                ├── Reading Generation
+                ├── Card Generation
+                │
                 ▼
           V2 Data Design
 
@@ -84,7 +79,6 @@ app-specs/
 ├── README.md
 ├── 01-version2.0-design-rationale.md
 ├── 02-version2.0-data-design.md
-├── 03-application-state.md
 ├── 04-next-plans.md
 ├── 05-all-mockups.md
 ├── _implementation-readiness.md

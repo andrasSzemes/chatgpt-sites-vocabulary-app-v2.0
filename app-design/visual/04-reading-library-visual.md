@@ -12,7 +12,7 @@ Levels with two or more available readings show the count in a small blue circle
 
 The reading list fills the screen. The topic title and **X** use the same positions and sizes as the heading and close button on the [Topic Page](03-topic-page-visual.md). The instruction, difficulty filters, list heading, and **Prepare new readings** button stay in place while the titles scroll.
 
-**Prepare new readings** sits at the bottom right and opens the [generation modal](04-reading-generation-visual.md).
+**Prepare new readings** sits at the bottom right and opens the [generation modal](08a-reading-generation-visual.md).
 
 ### In-progress indicator
 

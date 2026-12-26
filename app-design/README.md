@@ -99,8 +99,8 @@ app-design/
 ├── visual/
 │   ├── 02-start-page-visual.md
 │   ├── 03-topic-page-visual.md
-│   ├── 03-reading-library-visual.md
-│   └── 04-reading-generation-visual.md
+│   ├── 04-reading-library-visual.md
+│   └── 08a-reading-generation-visual.md
 └── img/
     ├── generated PNG mockups
     └── html/

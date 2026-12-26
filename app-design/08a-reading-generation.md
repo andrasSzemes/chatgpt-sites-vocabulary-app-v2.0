@@ -97,6 +97,6 @@ A generated reading can be a short story, personal account, situational descript
 - [Topic Page](03-topic-page.md#topic-catalog) defines the shared topic catalog.
 - [Reading Library](04-reading-library.md) defines reading selection, the `readings` table, and reading statuses.
 - [Automatic AI Generation Flow](08-automatic-ai-generation-flow.md) defines the shared durable background-processing pattern.
-- [Reading Generation Visual Design](visual/04-reading-generation-visual.md) defines the inventory layout and interaction states.
+- [Reading Generation Visual Design](visual/08a-reading-generation-visual.md) defines the inventory layout and interaction states.
 
 The HTML and CSS source for both mockups is [`img/html/reading-manager.html`](img/html/reading-manager.html). The PNG files are generated previews and should not be edited directly.

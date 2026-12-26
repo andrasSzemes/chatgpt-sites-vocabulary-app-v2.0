@@ -6,7 +6,7 @@ This directory is the editable design source for the Reading and Card List flows
 
 - [`start-page.html`](start-page.html): localized slogan and seven language flags that open the topic overview;
 - [`reading.html`](reading.html): focused reading view with empty and selected-expression action states;
-- [`create-cards.html`](create-cards.html): difficulty filters and completed cards for the selected topic.
+- [`create-cards.html`](create-cards.html): B2 cards with the second card translated. The mixed-level previews show [all translations hidden](create-cards.html#unfiltered), [the first card translated](create-cards.html#unfiltered-translated), or [two removable and two final selections](create-cards.html#unfiltered-selections). The [filtered preview](create-cards.html#filtered) shows B1 and B2 cards with translations closed and no extra selections.
 - [`create-cards-filter-selector.html`](create-cards-filter-selector.html): earlier full-page Create Cards difficulty filter.
 - [`create-cards-topic-selector.html`](create-cards-topic-selector.html): earlier full-page topic selector.
 - [`reading-manager.html`](reading-manager.html): shared topic overview for readings and cards, reading lists, and generation requests.
@@ -33,6 +33,10 @@ The renderer uses a local Chrome or Chromium installation and writes these files
 - `reading-view-empty-html.png`;
 - `reading-view-html.png`;
 - `create-cards-view.png`;
+- `create-cards-unfiltered.png`;
+- `create-cards-unfiltered-translated.png`;
+- `create-cards-unfiltered-selections.png`;
+- `create-cards-filtered.png`;
 - `create-cards-filter-selector.png`;
 - `create-cards-topic-selector.png`;
 - `reading-manager.png`;

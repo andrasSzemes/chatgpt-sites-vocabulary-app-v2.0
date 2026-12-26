@@ -53,7 +53,13 @@
 ## [Card list](06-card-list-flow.md)
 
 <p align="center">
-  <img src="img/create-cards-view.png" alt="Card list with B2 selected and nine available cards" width="32%">
+  <img src="img/create-cards-unfiltered.png" alt="Card list with all levels visible and all translations hidden" width="32%">
+  <img src="img/create-cards-unfiltered-translated.png" alt="Card list with no active difficulty filters and translations visible only on the first card" width="32%">
+</p>
+
+<p align="center">
+  <img src="img/create-cards-unfiltered-selections.png" alt="Unfiltered card list with translations hidden, two gray selections and two blue selections" width="32%">
+  <img src="img/create-cards-filtered.png" alt="Card list with only B1 and B2 selected, translations hidden and no additional highlights" width="32%">
 </p>
 
 <details>

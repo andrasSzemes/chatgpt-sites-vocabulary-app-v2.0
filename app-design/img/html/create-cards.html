@@ -30,7 +30,7 @@
             <button class="cefr-filter-button" type="button" data-card-filter="B1" aria-label="B1, 12 available cards" aria-pressed="false">
               B1 <span class="level-count-badge" aria-hidden="true">12</span>
             </button>
-            <button class="cefr-filter-button" type="button" data-card-filter="B2" aria-label="B2, 9 available cards" aria-pressed="true">
+            <button class="cefr-filter-button" type="button" data-card-filter="B2" aria-label="B2, 9 available cards" aria-pressed="false">
               B2 <span class="level-count-badge" aria-hidden="true">9</span>
             </button>
             <button class="cefr-filter-button" type="button" data-card-filter="C1" aria-label="C1, 5 available cards" aria-pressed="false">
@@ -103,6 +103,11 @@
 
     <script src="topics.js"></script>
     <script>
+      const firstTranslated = location.hash === "#unfiltered-translated";
+      const showSelections = location.hash === "#unfiltered-selections";
+      const unfiltered = location.hash === "#unfiltered" || firstTranslated || showSelections;
+      const filtersOnly = location.hash === "#filtered";
+      const initialLevels = unfiltered ? [] : filtersOnly ? ["B1", "B2"] : ["B2"];
       const topicKey = new URLSearchParams(location.search).get("topic") || "food_cooking_and_eating_out";
       const topic = window.VOCABULARY_TOPICS.find((item) => item.key === topicKey);
       if (topic) document.getElementById("card-topic").textContent = topic.label;
@@ -180,17 +185,17 @@
 
       const examples = [
         {"level": "B2", "expression": "prendre du recul", "translation": "to take a step back", "example": "Avant de répondre à ce message, je préfère prendre du recul et en parler à quelqu’un de confiance.", "meaning": "Before replying to this message, I’d rather take a step back and talk it over with someone I trust.", "selection": { "text": "de confiance", "pending": true }},
+        {"level": "B1", "expression": "se souvenir de", "translation": "to remember", "example": "Elle essaie de se souvenir de tous les détails de cette journée.", "meaning": "She tries to remember every detail of that day.", "count": 2, "selection": { "text": "les détails", "pending": false }},
+        {"level": "A1", "expression": "maison", "translation": "house", "example": "Il a une maison près de la mer, où toute la famille se retrouve pendant les vacances.", "meaning": "He has a house near the sea, where the whole family gathers during the holidays.", "count": 3, "selection": { "text": "se retrouve", "pending": true }},
         {"level": "B2", "expression": "tenir compte de", "translation": "to take into account", "example": "Il faut tenir compte de son avis avant de prendre une décision.", "meaning": "We need to take her opinion into account before making a decision.", "expanded": true, "selection": { "text": "prendre une décision", "pending": false }},
+        {"level": "A2", "expression": "avoir besoin de", "translation": "to need", "example": "Nous allons avoir besoin de plus de temps pour terminer ce projet.", "meaning": "We are going to need more time to finish this project.", "count": 1},
         {"level": "B2", "expression": "faire face à", "translation": "to face", "example": "Depuis son déménagement, Léa doit faire face à des dépenses imprévues.", "meaning": "Since moving, Léa has had to deal with unexpected expenses."},
         {"level": "B2", "expression": "remettre en question", "translation": "to question", "example": "Son séjour à l’étranger l’a amené à remettre en question ses habitudes.", "meaning": "His time abroad led him to question his habits."},
         {"level": "B2", "expression": "se fier à", "translation": "to rely on", "example": "Pour choisir un colocataire, on ne peut pas toujours se fier à sa première impression.", "meaning": "When choosing a roommate, you can’t always rely on your first impression."},
         {"level": "B2", "expression": "prendre conscience de", "translation": "to become aware of", "example": "Il a fallu cette panne pour me faire prendre conscience de ma dépendance au téléphone.", "meaning": "It took this outage to make me realize how much I rely on my phone."},
         {"level": "B2", "expression": "mettre en œuvre", "translation": "to put into practice", "example": "Nous avons enfin trouvé le temps de mettre en œuvre les idées proposées par nos voisins.", "meaning": "We finally found time to put our neighbors’ ideas into practice."},
         {"level": "B2", "expression": "à force de", "translation": "by doing something repeatedly", "example": "J’ai fini par connaître tout le quartier à force de promener le chien chaque matin.", "meaning": "I ended up getting to know the whole neighborhood by walking the dog every morning."},
-        {"level": "B2", "expression": "tourner la page", "translation": "to move on", "example": "Après plusieurs mois de doute, elle se sent enfin prête à tourner la page.", "meaning": "After months of uncertainty, she finally feels ready to move on."},
-        {"level": "A1", "expression": "maison", "translation": "house", "example": "Il a une maison près de la mer, où toute la famille se retrouve pendant les vacances.", "meaning": "He has a house near the sea, where the whole family gathers during the holidays.", "count": 3},
-        {"level": "B1", "expression": "se souvenir de", "translation": "to remember", "example": "Elle essaie de se souvenir de tous les détails de cette journée.", "meaning": "She tries to remember every detail of that day.", "count": 2},
-        {"level": "A2", "expression": "avoir besoin de", "translation": "to need", "example": "Nous allons avoir besoin de plus de temps pour terminer ce projet.", "meaning": "We are going to need more time to finish this project.", "count": 1}
+        {"level": "B2", "expression": "tourner la page", "translation": "to move on", "example": "Après plusieurs mois de doute, elle se sent enfin prête à tourner la page.", "meaning": "After months of uncertainty, she finally feels ready to move on."}
       ];
 
       const template = document.getElementById("study-card-template");
@@ -215,7 +220,7 @@
         focus.textContent = expression;
         source.append(example.slice(0, start), focus, example.slice(start + expression.length));
 
-        if (selection) {
+        if (selection && (showSelections || (!unfiltered && !filtersOnly))) {
           const text = [...source.childNodes].find(node => node.nodeType === Node.TEXT_NODE && node.data.includes(selection.text));
           const offset = text.data.indexOf(selection.text);
           const range = new Range();
@@ -230,15 +235,19 @@
         context.id = "context-translation-" + index;
         word.textContent = translation;
         context.textContent = meaning;
-        word.hidden = !expanded;
-        context.hidden = !expanded;
+        const showTranslation = firstTranslated ? index === 0 : !unfiltered && !filtersOnly && expanded;
+        word.hidden = !showTranslation;
+        context.hidden = !showTranslation;
         const toggle = card.querySelector(".translation-icon-button");
         toggle.setAttribute("aria-controls", word.id + " " + context.id);
-        toggle.setAttribute("aria-expanded", String(expanded));
+        toggle.setAttribute("aria-expanded", String(showTranslation));
         cardList.append(card);
       });
 
       const cardFilters = [...document.querySelectorAll("[data-card-filter]")];
+      cardFilters.forEach((button) => {
+        button.setAttribute("aria-pressed", String(initialLevels.includes(button.dataset.cardFilter)));
+      });
       const studyCards = cardList.querySelectorAll("[data-card-level]");
 
       function applyFilters() {

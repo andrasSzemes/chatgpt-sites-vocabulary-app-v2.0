@@ -3,7 +3,7 @@
 ## [Start Page](02-start-page.md)
 
 <p align="center">
-  <img src="img/start-page-home-mockup.png" alt="Start Page with language flags and actions for reading and creating cards" width="32%">
+  <img src="img/start-page-home-mockup.gif" alt="Seven flags moving in a circle as the highlighted language and slogan change every four seconds" width="32%">
 </p>
 
 ## [Reading Library](03-reading-library.md)

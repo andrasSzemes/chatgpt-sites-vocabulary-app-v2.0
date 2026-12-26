@@ -8,7 +8,7 @@ This directory contains the product decisions, user flows, shared application be
    Explains the first version's behavior, the problems discovered through use, and the decisions that define version 2.
 
 2. **[Start Page](02-start-page.md)**
-   Introduces the application's entry point, global language selection, and the two primary learning activities.
+   Describes how selecting a target language opens the topic overview.
 
 3. **[Reading Library](03-reading-library.md)**
    Defines the fixed topic catalog, topic-level counts, and available-reading selection.

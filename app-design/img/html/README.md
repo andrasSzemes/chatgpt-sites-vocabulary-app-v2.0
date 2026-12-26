@@ -4,7 +4,7 @@ This directory is the editable design source for the Reading and Create Cards fl
 
 ## Views
 
-- [`start-page.html`](start-page.html): localized slogan, language selector, and two primary learning actions;
+- [`start-page.html`](start-page.html): localized slogan and seven language flags that open the topic overview;
 - [`reading.html`](reading.html): focused reading view with empty and selected-expression action states;
 - [`create-cards.html`](create-cards.html): difficulty filters and completed cards for the selected topic.
 - [`create-cards-filter-selector.html`](create-cards-filter-selector.html): earlier full-page Create Cards difficulty filter.
@@ -12,6 +12,12 @@ This directory is the editable design source for the Reading and Create Cards fl
 - [`reading-manager.html`](reading-manager.html): shared topic overview for readings and cards, reading lists, and generation requests.
 
 The pages can be opened directly in a browser. Reading selection and generation are handled by the Reading Library, while the opened Reading view displays its level and topic as fixed metadata.
+
+## Animated start page
+
+The Markdown previews share [one animated GIF](../start-page-home-mockup.gif) rendered from [the start page](start-page.html). The GIF uses 600 × 800 pixels and five frames per second. It keeps the four-second language interval and fits one revolution into six 28-second cycles for a seamless loop.
+
+The PNG renderer below produces the static preview. The GIF is a separate export.
 
 ## Generate the PNG snapshots
 
@@ -42,7 +48,7 @@ Do not edit these PNG files directly. Update the HTML or shared CSS and regenera
 
 - `css/tokens.css`: shared font declarations, colors, dimensions, and spacing values;
 - `css/components.css`: shared page, close control, and action-button rules;
-- `css/start-page.css`: Start Page composition, flags, and action rules;
+- `css/start-page.css`: slogan, circular language layout, selection prompt, and footer;
 - `css/views.css`: layout rules for the focused Reading view;
 - `css/create-cards.css`: layout and component rules for the Create Cards view;
 - `css/create-cards-filter.css`: full-page Create Cards difficulty-filter rules;

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Both activities open **Choose a topic**. After the learner selects a topic, the application restores the relevant reading or card state for the active language.
+Selecting a language on the Start Page opens **Choose a topic**. The learner chooses an activity and a topic. The application then restores the matching reading or card state for the selected language.
 
 This is a cross-cutting application concern because restoration affects the Start Page, the reading flow, the card workflow, and the data model. It is therefore documented separately rather than treated as a future idea in `10-next-plans.md`.
 
@@ -36,7 +36,7 @@ The global user state contains:
 
 - the selected target language.
 
-The saved target language determines the initially active language, its flag, and the localized slogan displayed on the Start Page.
+The saved target language sets the first flag and slogan shown on the Start Page. The four-second preview only updates the highlight and slogan. The application writes `selected_language` when the learner activates a language link.
 
 Changing the language updates the global preference. Reading and card state must be restored within that language rather than accidentally reopening work that belongs to another target language.
 

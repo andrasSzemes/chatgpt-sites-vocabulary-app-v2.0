@@ -165,6 +165,10 @@
 
     <script src="topics.js"></script>
     <script>
+      document.querySelector(".close-action").addEventListener("click", () => {
+        window.location.href = "start-page.html" + window.location.search;
+      });
+
       const topicCounts = {
         food_cooking_and_eating_out: {
           reading: { finished: 8, preparing: 3, available: 15 },

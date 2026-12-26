@@ -10,61 +10,40 @@
   </head>
   <body>
     <main class="mockup-page start-page" aria-label="Vocabulary App start page">
-      <h1 class="start-slogan">Un mot par jour fait toute la différence.</h1>
+      <h1 class="start-slogan">One word a day makes a difference.</h1>
 
-      <nav class="language-selector" aria-label="Target language">
-        <button class="language-option is-active" type="button" aria-label="French" aria-pressed="true">
+      <nav class="language-selector" aria-labelledby="language-prompt">
+        <a class="language-option" href="reading-manager.html?language=fr" lang="fr" data-slogan="Un mot par jour fait toute la différence.">
           <svg viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="fr-clip"><circle cx="32" cy="32" r="30"/></clipPath></defs><g clip-path="url(#fr-clip)"><rect width="22" height="64" fill="#2452a4"/><rect x="22" width="20" height="64" fill="#fff"/><rect x="42" width="22" height="64" fill="#e34b55"/></g></svg>
-        </button>
-        <button class="language-option" type="button" aria-label="English" aria-pressed="false">
+          <span class="language-name">Français</span>
+        </a>
+        <a class="language-option" href="reading-manager.html?language=en" lang="en" data-slogan="One word a day makes a difference.">
           <svg viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="gb-clip"><circle cx="32" cy="32" r="30"/></clipPath></defs><g clip-path="url(#gb-clip)"><rect width="64" height="64" fill="#244785"/><path d="M-6 2 6-7l64 60-12 9zm76 0-12-9L-6 53l12 9z" fill="#fff"/><path d="M-6 4 1-2l69 62-7 6zm76 0-7-6L-6 60l7 6z" fill="#c83d4b"/><path d="M25 0h14v64H25zM0 25h64v14H0z" fill="#fff"/><path d="M28 0h8v64h-8zM0 28h64v8H0z" fill="#c83d4b"/></g></svg>
-        </button>
-        <button class="language-option" type="button" aria-label="German" aria-pressed="false">
+          <span class="language-name">English</span>
+        </a>
+        <a class="language-option" href="reading-manager.html?language=de" lang="de" data-slogan="Ein Wort am Tag macht den Unterschied.">
           <svg viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="de-clip"><circle cx="32" cy="32" r="30"/></clipPath></defs><g clip-path="url(#de-clip)"><rect width="64" height="22" fill="#25262a"/><rect y="22" width="64" height="20" fill="#cf3e4c"/><rect y="42" width="64" height="22" fill="#f2c64f"/></g></svg>
-        </button>
-        <button class="language-option" type="button" aria-label="Hungarian" aria-pressed="false">
+          <span class="language-name">Deutsch</span>
+        </a>
+        <a class="language-option" href="reading-manager.html?language=hu" lang="hu" data-slogan="Napi egy szó is sokat számít.">
           <svg viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="hu-clip"><circle cx="32" cy="32" r="30"/></clipPath></defs><g clip-path="url(#hu-clip)"><rect width="64" height="22" fill="#d65360"/><rect y="22" width="64" height="20" fill="#fff"/><rect y="42" width="64" height="22" fill="#4d8c68"/></g></svg>
-        </button>
-        <button class="language-option" type="button" aria-label="Spanish" aria-pressed="false">
+          <span class="language-name">Magyar</span>
+        </a>
+        <a class="language-option" href="reading-manager.html?language=es" lang="es" data-slogan="Una palabra al día marca la diferencia.">
           <svg viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="es-clip"><circle cx="32" cy="32" r="30"/></clipPath></defs><g clip-path="url(#es-clip)"><rect width="64" height="16" fill="#d74a56"/><rect y="16" width="64" height="32" fill="#f2c85b"/><rect y="48" width="64" height="16" fill="#d74a56"/><rect x="17" y="25" width="7" height="14" rx="2" fill="#b45b52"/><circle cx="20.5" cy="23" r="2" fill="#c59c48"/></g></svg>
-        </button>
-        <button class="language-option" type="button" aria-label="Italian" aria-pressed="false">
+          <span class="language-name">Español</span>
+        </a>
+        <a class="language-option" href="reading-manager.html?language=it" lang="it" data-slogan="Una parola al giorno fa la differenza.">
           <svg viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="it-clip"><circle cx="32" cy="32" r="30"/></clipPath></defs><g clip-path="url(#it-clip)"><rect width="22" height="64" fill="#3b9a75"/><rect x="22" width="20" height="64" fill="#fff"/><rect x="42" width="22" height="64" fill="#d95860"/></g></svg>
-        </button>
-        <button class="language-option" type="button" aria-label="Dutch" aria-pressed="false">
+          <span class="language-name">Italiano</span>
+        </a>
+        <a class="language-option" href="reading-manager.html?language=nl" lang="nl" data-slogan="Eén woord per dag maakt het verschil.">
           <svg viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="nl-clip"><circle cx="32" cy="32" r="30"/></clipPath></defs><g clip-path="url(#nl-clip)"><rect width="64" height="22" fill="#d7505d"/><rect y="22" width="64" height="20" fill="#fff"/><rect y="42" width="64" height="22" fill="#4776ad"/></g></svg>
-        </button>
+          <span class="language-name">Nederlands</span>
+        </a>
       </nav>
 
-      <section class="start-actions" aria-label="Learning activities">
-        <a class="start-action" href="reading.html">
-          <span class="start-action-symbol" aria-hidden="true">
-            <svg viewBox="0 0 120 120">
-              <path class="icon-surface" d="M15 27c17-8 32-6 45 5v66c-13-10-28-12-45-4Z"></path>
-              <path class="icon-surface" d="M105 27c-17-8-32-6-45 5v66c13-10 28-12 45-4Z"></path>
-              <path class="icon-highlight" d="M27 58h25v11H27zM68 58h25v11H68z"></path>
-              <path class="icon-detail" d="M28 45h23M28 80h18M69 45h23M69 80h18"></path>
-              <path d="M60 32v66"></path>
-            </svg>
-          </span>
-          <span class="start-action-label">Read an article</span>
-          <span class="start-action-description">Discover expressions in context</span>
-        </a>
-
-        <a class="start-action" href="reading-manager.html#cards">
-          <span class="start-action-symbol" aria-hidden="true">
-            <svg viewBox="0 0 120 120">
-              <rect class="icon-back-card" x="29" y="35" width="72" height="57" rx="11" transform="rotate(6 65 64)"></rect>
-              <rect class="icon-surface" x="17" y="24" width="76" height="60" rx="11"></rect>
-              <path class="icon-detail" d="M31 43h34M31 56h45M31 69h28"></path>
-              <circle class="icon-plus-badge" cx="91" cy="30" r="16"></circle>
-              <path class="icon-plus-mark" d="M91 22v16M83 30h16"></path>
-            </svg>
-          </span>
-          <span class="start-action-label">Create cards</span>
-          <span class="start-action-description">Prepare cards for external use</span>
-        </a>
-      </section>
+      <p class="start-prompt" id="language-prompt">Choose a language to get started.</p>
 
       <footer class="start-footer">
         <p>A project by Andras Szemes</p>
@@ -73,16 +52,31 @@
     </main>
 
     <script>
-      document.querySelectorAll(".language-option").forEach((option) => {
-        option.addEventListener("click", () => {
-          document.querySelectorAll(".language-option").forEach((item) => {
-            item.classList.remove("is-active");
-            item.setAttribute("aria-pressed", "false");
-          });
-          option.classList.add("is-active");
-          option.setAttribute("aria-pressed", "true");
-        });
+      const flags = document.querySelectorAll(".language-option");
+      const slogan = document.querySelector(".start-slogan");
+      flags.forEach((flag, index) => {
+        flag.style.setProperty("--angle", (index / flags.length) + "turn");
       });
+
+      const language = new URLSearchParams(location.search).get("language");
+      const initialFlag = Array.from(flags).find(flag => flag.lang === language)
+        || document.querySelector('.language-option[lang="en"]');
+      let preview = initialFlag;
+
+      function showPreview(flag) {
+        preview.classList.remove("is-active");
+        preview = flag;
+        preview.classList.add("is-active");
+        slogan.textContent = preview.dataset.slogan;
+        slogan.lang = preview.lang;
+      }
+
+      showPreview(initialFlag);
+      window.setInterval(() => {
+        showPreview(preview.nextElementSibling || flags[0]);
+      }, 4000);
+
     </script>
+
   </body>
 </html>

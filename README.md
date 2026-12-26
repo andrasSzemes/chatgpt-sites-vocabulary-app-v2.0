@@ -26,8 +26,8 @@ The design is documented across these layers:
 
 <p align="center">
   <img
-    src="app-design/img/start-page-home-mockup.png"
-    alt="Vocabulary App start page"
+    src="app-design/img/start-page-home-mockup.gif"
+    alt="Seven flags moving in a circle as the highlighted language and slogan change every four seconds"
     width="32%"
   >
   <img

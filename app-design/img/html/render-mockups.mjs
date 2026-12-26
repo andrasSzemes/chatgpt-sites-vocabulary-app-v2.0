@@ -45,6 +45,7 @@ try {
       browser,
       [
         "--headless=new",
+        ...(sourceName === "start-page.html" ? ["--force-prefers-reduced-motion"] : []),
         "--disable-gpu",
         "--no-first-run",
         "--no-default-browser-check",

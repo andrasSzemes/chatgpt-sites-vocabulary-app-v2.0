@@ -48,8 +48,7 @@
 
 <p align="center">
   <img src="img/reading-manager-cards.png" alt="Card topics with finished, preparing and available counts" width="32%">
-  <img src="img/create-cards-view.png" alt="Create Cards view with six CEFR filter circles above the topic selector" width="32%">
-  <img src="img/create-cards-topic-selector.png" alt="Create Cards topic selector" width="32%">
+  <img src="img/create-cards-view.png" alt="Create Cards with B2 selected and nine available expressions" width="32%">
 </p>
 
 <details>
@@ -57,6 +56,7 @@
 
 <p align="center">
   <img src="img/create-cards-filter-selector.png" alt="Earlier full-page Create Cards difficulty filter" width="32%">
+  <img src="img/create-cards-topic-selector.png" alt="Earlier Create Cards topic selector" width="32%">
   <img src="img/queue-chip-ui-mockup.png" alt="Earlier mockup of the expression queue chips" width="32%">
 </p>
 

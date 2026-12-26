@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Vocabulary App 2.0 should preserve the meaningful working state of each learning activity in the database. **Create cards** restores its most recent working state, while **Read an article** first opens the Reading Library so the learner can choose a topic rather than being sent directly into the latest reading.
+Both activities open **Choose a topic**. After the learner selects a topic, the application restores the relevant reading or card state for the active language.
 
 This is a cross-cutting application concern because restoration affects the Start Page, the reading flow, the card workflow, and the data model. It is therefore documented separately rather than treated as a future idea in `10-next-plans.md`.
 
@@ -25,7 +25,7 @@ The feature-specific documents describe the user experience. This document remai
 - The application always starts on the Start Page.
 - The target language selected on the Start Page is global and applies to both learning activities.
 - Each learning activity preserves its own most recent settings and current work independently.
-- Opening **Create cards** restores its last meaningful state for the selected language.
+- **Create cards** opens the topic overview with card counts. Selecting a topic restores the eligible cards for that topic.
 - Opening **Read an article** always opens the Reading Library before an individual reading is shown.
 - The database stores durable learning state, not incidental visual details such as whether a dropdown was open.
 - Restoring a view should return the learner to the same reading or set of active cards, rather than trying to restore an exact pixel or scroll position.
@@ -58,7 +58,7 @@ If the referenced reading has been finished or discarded, it is no longer active
 
 The card workflow preserves:
 
-- the last selected topic;
+- the last topic selected on **Choose a topic** with **Create cards** active;
 - the last selected difficulty levels;
 - the ordered identifiers of the cards currently present in the study view.
 
@@ -77,7 +77,7 @@ Each state value receives its own typed column. The design deliberately avoids a
 | `reading_topic` | The fixed application topic key last selected in the reading view. |
 | `reading_id` | The unfinished reading that should be reopened. |
 | `cards_filter` | A JSON array of the last selected CEFR levels. An empty array shows all levels. |
-| `cards_topic` | The fixed application topic key last selected in the card view. |
+| `cards_topic` | The topic key selected on **Choose a topic** for **Create cards**. |
 | `cards_actual` | A JSON array containing the ordered IDs of the cards currently present in the study view. |
 
 For the current single-user application, the table contains one singleton row. A first-pass D1 schema can therefore be:

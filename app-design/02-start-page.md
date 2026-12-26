@@ -23,4 +23,4 @@ The start page provides two primary actions in this order.
 
 The **Read an article** action opens the [Reading Library](03-reading-library.md). There, the learner selects a topic and an available reading, then reads the text and collects expressions for future cards.
 
-The **Create cards** action opens the vocabulary-card and Expression queue interface documented in [Create Cards Flow](06-create-cards-flow.md).
+**Create cards** opens **Choose a topic** with the card counts visible. Selecting a topic opens its [completed cards](06-create-cards-flow.md).

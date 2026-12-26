@@ -13,12 +13,12 @@ Vocabulary App 2.0 is a language-practice application and a hands-on exploration
 
 The first version generated some contexts and translations on demand. Because ChatGPT Work processing could take from tens of seconds to several minutes, these operations interrupted the study flow and a stuck task could block the queue.
 
-Version 2 moves AI generation into a periodic background process. Expressions are stored immediately in D1, shown in a visible queue, and converted into complete cards in batches. Each completed card stores one focus expression, its exact position in a dedicated context, the expression translation, and the full-context translation. The learner can continue studying existing cards while future cards are being prepared.
+Version 2 moves AI generation into a periodic background process. Expressions are stored immediately in D1 and converted into complete cards in batches. Each completed card stores one focus expression, its exact position in a dedicated context, the expression translation, and the full-context translation. The learner can continue studying existing cards while future cards are being prepared.
 
 The design is documented across these layers:
 
 - [Vocabulary App 2.0 design rationale](app-design/01-version-2-design-rationale.md) explains the first-version experience and the decisions behind version 2;
-- [Create Cards flow](app-design/06-create-cards-flow.md) defines the learner-facing queue and card workflow;
+- [Create Cards flow](app-design/06-create-cards-flow.md) covers topic selection, generation counts, and card actions;
 - [Automatic AI generation flow](app-design/08-automatic-ai-generation-flow.md) defines the shared durable background-processing pattern;
 - [Card data model and background generation](app-design/09-version-2-data-design.md) defines the card schema, lifecycle, queries, and domain-specific generation rules.
 

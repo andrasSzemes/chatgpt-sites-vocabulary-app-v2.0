@@ -17,7 +17,7 @@
 
 ## Status and scope
 
-This document describes a proposed user flow for discovering new vocabulary through a longer generated text. It focuses on the learning experience and its integration with the existing card and expression-queue interface.
+This document describes a proposed user flow for discovering new vocabulary through a longer generated text. It focuses on the learning experience and its integration with background card generation.
 
 Technical implementation, AI processing, persistence, and database design are intentionally left for a later design step.
 
@@ -42,19 +42,9 @@ This adds a second, complementary activity to the application:
 1. studying completed vocabulary cards;
 2. completing a reading and collecting expressions for future cards.
 
-## Entry points
+## Opening a reading
 
-### Through the Reading Library
-
-From the Start Page, the learner selects the **Read an article** main action. This opens the [Reading Library](03-reading-library.md), where the learner chooses a topic and then selects an available reading.
-
-### Through Create Cards
-
-From the Start Page, the learner selects **Create cards**. In the Create Cards view, a **Read an article** button appears immediately after **Preparing** in the same row. The Reading Library remains the primary entry point, while this button provides a convenient shortcut when **Preparing** is empty or no study cards are currently available.
-
-When **Read an article** is selected from the Create Cards view, the application opens the same available-reading selector used after choosing a topic in the [Reading Library](03-reading-library.md). The selector opens directly for the topic currently selected in Create Cards, so the learner does not need to choose that topic again.
-
-The action can remain available while study cards are available, but it becomes especially useful when the learner has no more expressions or cards to review.
+On **Choose a topic**, select **Read an article**, choose a topic, and open a title from the [Reading Library](03-reading-library.md).
 
 ## Selecting expressions
 
@@ -115,29 +105,9 @@ The Reading view has one action in the right-hand action position. Its purpose c
 
 As soon as the reading contains at least one selection, **Finish reading** replaces **Discard article** in the same position. Activating it changes the reading's status to `finished` and returns to the view from which the Reading flow was opened. Expression collection and card generation do not wait for this action: every highlight follows its own grace period and generation lifecycle independently.
 
-## Integration with the existing queue
+## Card generation
 
-Saved selections appear as gray **Preparing** chips using the exact highlighted text. A card can be picked up for generation once its grace period ends. When it reaches `ai_completed`, the chip disappears and the card can enter the study area. See [Create Cards Flow](06-create-cards-flow.md#preparing-group).
-
-```text
-Read an article
-      │
-      ▼
-Highlight words and expressions
-      │
-      ▼
-Gray highlight + ai_pending card in Preparing
-      │
-      ├── tap during the first minute → remove highlight and delete card
-      │
-      ▼
-Blue highlight: card can be picked up for generation
-      │
-      ▼
-Oldest eligible completed cards
-```
-
-This keeps the learner-facing model simple: readings help discover expressions, while the existing queue remains responsible for turning those expressions into study cards.
+Each saved highlight creates one `ai_pending` card. After the one-minute correction period, the background job can pick it up for generation. The [topic overview](06-create-cards-flow.md#choosing-a-topic) counts pending and processing cards under **Preparing**. Completed cards appear in **Create cards** for the selected topic.
 
 ## Saved highlight persistence
 

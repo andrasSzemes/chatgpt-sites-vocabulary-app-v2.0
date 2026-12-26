@@ -1,57 +1,21 @@
 # Create Cards Flow
 
 <p align="center">
-  <img
-    src="img/create-cards-view.png"
-    alt="Create Cards view with six CEFR filter circles above the topic selector"
-    width="32%"
-  >
-  <img
-    src="img/create-cards-topic-selector.png"
-    alt="Create Cards topic selector"
-    width="32%"
-  >
+  <img src="img/reading-manager-cards.png" alt="Choose a topic with Create cards selected and card counts for each topic" width="32%">
+  <img src="img/create-cards-view.png" alt="Create Cards with B2 selected and nine available expressions" width="32%">
 </p>
 
-## Purpose
+Create Cards lets learners review generated cards, collect new expressions, and save accepted cards to Anki. The [design rationale](01-version-2-design-rationale.md) explains why generation runs in the background. The [card data model](09-version-2-data-design.md) defines the stored fields and status changes.
 
-This document defines the learner-facing Create Cards workflow in Vocabulary App 2.0. It covers how expressions enter the queue, how pending and completed cards are presented, and which actions remain available without waiting for AI.
+## Choosing a topic
 
-The reasons for this workflow are documented in [Vocabulary App 2.0: Design Rationale](01-version-2-design-rationale.md). The shared processor behavior is documented in [Automatic AI Generation Flow](08-automatic-ai-generation-flow.md), while the supporting card schema and configuration are documented in [Vocabulary App 2.0: Card Data Model and Background Generation](09-version-2-data-design.md).
+On **Choose a topic**, select **Create cards** to see card counts for each topic in the selected language. **Preparing** counts cards in `ai_pending` or `ai_processing`, including expressions saved during the one-minute grace period. The count drops when a card reaches `ai_completed` or `ai_failed`.
 
-## Overview
+Select a topic row to open its completed cards. The topic name appears as plain text directly below **Create cards**, using the same style as the metadata below the reading title. Each card shows its own CEFR level. The **X** returns to **Choose a topic** with **Create cards** selected. From there, select another topic or switch to **Read an article**.
 
-Create Cards is a database-driven workflow. Selecting an expression stores it immediately. Card generation continues in the background without blocking the current study activity.
+## Restoring cards
 
-```text
-Selected expression
-        │
-        ▼
-Preparing
-        │ background generation
-        ▼
-Available card
-        │ oldest eligible card first
-        ▼
-Shown in Create Cards
-        │
-        ▼
-Saved to Anki
-```
-
-## Restored Create Cards state
-
-Opening Create Cards reads the persisted Create Cards values from the application's single `application_state` record, as defined in [Application State and View Restoration](07-application-state.md). It restores:
-
-- the selected topic from `cards_topic`;
-- the selected difficulty levels from `cards_filter`;
-- the cards present in the learner's study area from `cards_actual`, preserving their stored order.
-
-`cards_topic` uses the same fixed application topic key as the Reading Library and card records. The selector displays the catalog defined in [Reading Library](03-reading-library.md); it does not create or edit topics.
-
-The application uses the IDs in `cards_actual` to load the complete card records required by the study area. This restores the learner's meaningful working position rather than only restoring the visible filters.
-
-These values belong to the Create Cards workflow and remain separate from `reading_topic`, `reading_level`, and `reading_id`.
+The app saves the selected topic key in [application state](07-application-state.md) as `cards_topic`. Create Cards applies the saved difficulty levels from `cards_filter` and restores eligible cards from `cards_actual` in their saved order. Only cards that match the selected language, topic, and filters appear in the study area.
 
 ## Sources of new expressions
 
@@ -64,81 +28,25 @@ Both sources join the same queue. Neither starts an immediate individual AI requ
 
 ## Entry from the Reading flow
 
-Saving a highlight creates an `ai_pending` card. **Preparing** shows the exact highlighted text after the server saves it. The card can be picked up for generation after the highlight's one-minute grace period. **Finish reading** marks the reading as finished.
+Saving a highlight creates an `ai_pending` card. Generation can start after the one-minute correction period. Each highlight follows its own timer, even if the learner closes the reading.
 
 The Reading flow is specified separately in [Reading and Expression Discovery Flow](05-reading-flow.md).
 
 ## Entry from an existing card
 
-When the learner selects an unfamiliar expression inside a card, the application creates another `ai_pending` card. The current card remains usable while generation runs in the background.
+The pencil button above the card list controls text selection across all visible cards. It uses the same 48 × 48 px circle as the translation button. Selection starts off. Tap the pencil to turn it on. The hint asks the learner to highlight a word or phrase in an example sentence. Tap it again to turn selection off.
 
-Selection has one purpose in this flow: collecting a new expression. It does not request an immediate translation and does not add another focus expression to the current card.
-
-## Initially empty queue
-
-When the selected topic has no cards in **Preparing** and no completed cards to show, the Create Cards view offers a reading:
-
-> **No expressions are available for this topic yet.**
->
-> Would you like to read an article and choose expressions to study?
-
-The empty state contains one action:
-
-> **Read an article**
-
-**Read an article** opens the Reading Library's list for the current card topic and target language. The learner can use the level filters in that list. See [Reading and Expression Discovery Flow](05-reading-flow.md#through-create-cards).
-
-## Visible expression queue
-
-The visible expression queue contains only unfinished AI work. Completed cards are shown directly in the study area instead of requiring a separate expression-selection step.
-
-The view does not add a separate **Expression queue** heading. **Preparing** labels the unfinished work directly, while **Read an article** appears immediately after it in the same row. The action is not aligned to the far right, leaving the upper-right area visually reserved for the **X** close control.
-
-The learner can continue using current study cards while the queue changes in the background.
-
-### Control styling
-
-The difficulty filter uses the same circular buttons as the Reading Library. The topic selector sits in a separate row below the circles. It uses a near-white surface, a thin slate-gray border, and rounded corners. **Read an article** uses the same style, with a smaller label and a blue icon.
-
-### Compact wireframe
-
-```text
-Preparing
-[ les maisons ]  [ se souvenait de ]
-[ avait besoin de ]
-
-[ translation ] maison  [ A1 ] [ ×3 ]
-[ generated context and card actions ]
-
-[ translation ] se souvenir de  [ B1 ] [ ×2 ]
-[ generated context and card actions ]
-```
-
-## Preparing group
-
-**Preparing** shows cards in `ai_pending` or `ai_processing`. If a card moves to `ai_failed`, its chip disappears. The first version keeps the failed card and its last error for review. We will look at actual failures before deciding what to show.
-
-- The chips use a gray or neutral color.
-- Each label uses the exact highlighted `expression`.
-- A chip wraps closely around its label with consistent horizontal padding.
-- No per-chip count is shown.
-- Expressions are not grouped because an AI-produced canonical form does not exist yet.
-- The group heading and gray treatment communicate the pending state; no per-chip ellipsis or spinner is required.
-- The visible Preparing list uses at most three wrapped chip rows.
-- If more expressions exist, the final visible row ends with `… +N`, where `N` is the current number of additional Preparing expressions hidden from the compact view.
-- The limit is based on the three rendered rows, not on a fixed number of chips. The number of visible expressions can therefore change with label length and available screen width.
-
-The chip appears as soon as the database write completes. The learner does not wait for AI normalization.
+Selecting a word or phrase in the source text creates a separate `ai_pending` card. The [source snapshot](09-version-2-data-design.md#source-context-snapshot) preserves the surrounding text and the selected range. The current card stays available while generation runs.
 
 ## Completed cards and study order
 
-Completed cards appear directly below the Preparing group. There is no separate **Ready to study** chip group and the learner does not need to choose a canonical expression before seeing a card.
+The six difficulty filters sit above the study area. When a card reaches `ai_completed`, it becomes eligible for display. The app updates the occurrence count for its normalized expression and keeps the current cards in place while [background generation](08-automatic-ai-generation-flow.md) continues.
 
 The study area follows a deterministic oldest-first order:
 
 1. keep valid cards already stored in `cards_actual` in their saved order so reopening the view preserves the current working position;
 2. when the study area is first populated or a place becomes available, select the oldest eligible card by `created_at ASC` and use `id ASC` as the tie-breaker;
-3. after a card is accepted, discarded, or returned for regeneration, fill the open place with the next oldest eligible card.
+3. after a card is accepted, deleted, or returned for regeneration, fill the open place with the next oldest eligible card.
 
 Each card header shows:
 
@@ -146,28 +54,9 @@ Each card header shows:
 - `expression_difficulty` immediately to its right;
 - a neutral gray count badge immediately after the difficulty.
 
-The badge counts currently available, AI-processed cards with the same `expression_normalized` in the selected language, topic, and difficulty scope. The current card is included. Saving, discarding, or regenerating one of those cards causes the live count to decrease.
+The badge counts currently available, AI-processed cards with the same `expression_normalized` in the selected language, topic, and difficulty scope. The current card is included. Saving, deleting, or regenerating one of those cards causes the live count to decrease.
 
 For example, cards collected from `les maisons`, `maison`, and `maisons` can all contribute to the count shown beside a `maison` card after AI normalization.
-
-## Transition from Preparing to study
-
-When a card reaches `ai_completed`:
-
-1. the gray chip for the original selected form disappears;
-2. the complete card becomes eligible for the study area;
-3. its position is determined by the oldest-first rule;
-4. the occurrence badge for the corresponding normalized expression is recalculated from current database state.
-
-```text
-[ les maisons ]
-          │ generation completed
-          ▼
-maison  [ A1 ] [ ×3 ]
-[ generated context and card actions ]
-```
-
-Any animation should be subtle and must not interrupt the learner or move the page unexpectedly.
 
 ## Difficulty filters
 
@@ -176,10 +65,6 @@ The six level buttons appear in one row on the Create Cards page. Tap a level to
 Each level button has a small circular badge on its lower-right edge. The number shows how many distinct expressions are available at that level for the selected language and topic. The server counts distinct `expression_normalized` values among `ai_completed` cards, including those already on screen.
 
 For example, a **12** badge on B1 means twelve distinct expressions are available at B1. The **×3** badge on a card means three available cards share that expression in the current view.
-
-The topic trigger opens the same full-page topic-selector structure used by the Reading flow. Its layout, spacing, scrolling behavior, and close interaction remain unchanged, while its active state uses the same muted `#3F6FAE` blue as the rest of Create Cards.
-
-The topic selector displays its label on one line. A long label ends with an ellipsis and the full topic name stays available to assistive technology.
 
 ## Studying available cards
 
@@ -192,61 +77,49 @@ The learner sees:
 - the stored expression translation;
 - the stored context translation.
 
-Revealing either translation is a database-backed UI action and does not start another AI request.
+Each card has one translation button to the left of the expression. Tap it to show both stored translations. Tap it again to hide both. Each card keeps its own translation state.
 
-When revealed, each translation remains visually attached to the content it explains:
+The active translation button and the active pencil use the same blue background and white icon as a selected level filter. The mockup shows both translations on the second card with text selection turned off.
 
-- the expression translation appears directly below the expression heading and uses the same text size as the context;
-- the context translation appears inside the context panel below the source context, separated by a thin horizontal line and using the same text size;
-- expression and context translations can be revealed independently.
+The expression translation appears below the expression. The example sentence spans the full width of the card’s content area. A thin line separates the sentence from its translation below. Both translations use the same text size as the example sentence.
 
 ## Available card actions
 
-### Remove an early-stage entry
+Each card has three buttons in the expression row. From left to right, they are **Delete**, **Regenerate**, and **Save to Anki**. **Regenerate** and **Save to Anki** share a gray background and dark icons. A thin blue ring highlights **Save to Anki**.
 
-The learner can remove an unwanted card while it is in an explicitly deletable pre-acceptance state. The server, not only the UI, must enforce which states allow removal.
+### Delete permanently
 
-### Regenerate an unsuitable context
+The trash button permanently deletes the selected `ai_completed` card. The server checks its status before deletion and removes the card ID from `cards_actual`. Other cards for the same expression keep their own records.
 
-If the generated context is unsuitable, **Regenerate** puts the same card back in **Preparing**. It keeps the original expression and gets up to three new attempts.
+### Regenerate
+
+Use the circular arrow when the generated example or translation needs work. The app generates fresh content from the original expression and its saved source context. The same card returns to `ai_pending` with up to three new attempts. **Choose a topic** includes it in **Preparing** while generation is pending or in progress.
 
 ### Save to Anki
 
-Saving a card to Anki records that the learner accepted it and completed the application's main lifecycle.
+**Save to Anki** accepts the card for study in Anki and changes its status to `anki`.
 
-### Collect another expression
+## Empty state
 
-Selecting text inside the current card stores a new pending expression immediately. The current study card remains available.
-
-### Discard a card
-
-The learner can discard a card without physically deleting its history. Discarded cards leave the active workflow but remain available for later analytics or debugging.
-
-## Empty states
-
-If nothing is being generated, the Preparing group can be hidden or show a short message such as **Nothing is being prepared**.
-
-If no completed cards are available, the study area can show **No cards are ready yet**. The Preparing group remains visible when work is still in progress.
-
-If neither Preparing expressions nor completed cards exist for the selected scope, the main empty state offers **Read an article** as the way to collect new material.
+If no completed cards match the topic and active filters, the study area shows **No cards are ready yet**.
 
 ## Accessibility
 
-The **Preparing** heading identifies unfinished work without relying only on the gray chip color. Completed content is represented as full cards rather than as another color-coded chip state.
+The pencil button has the accessible name **Select text** and exposes its selection mode through `aria-pressed`. The hint updates when the mode changes.
 
 Counts need accessible labels such as **3 available cards for maison** rather than being announced as unexplained numbers.
 
-Touch targets must remain large enough for tablet use even when a visual chip wraps closely around its text.
+Card controls must be large enough for touch input on a tablet.
 
 ## Resulting experience
 
 The Create Cards UI is a view over durable workflow state rather than a representation of one running AI request:
 
 - current cards remain usable during generation;
-- collected expressions appear immediately;
+- the topic overview shows how many cards are being prepared;
 - completed expressions become full study cards without an intermediate selection step;
 - the oldest eligible card is presented first;
 - repeated available cards become visible through the normalized-expression count on each card;
 - stored translations appear immediately;
-- regeneration returns a card to the visible queue;
+- regeneration runs in the background;
 - one stuck generation item does not freeze unrelated study activity.

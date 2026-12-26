@@ -317,13 +317,13 @@ Card generation follows the shared [Automatic AI Generation Flow](08-automatic-a
 | Item correlation | Card `id` |
 | Batch correlation | `worker_task_id`, which may use the MCP `eventId` |
 
-The shared [timeout and retry policy](08-automatic-ai-generation-flow.md#timeout-and-retries) applies to cards. The first version keeps `ai_failed` cards and their last errors for review. See [Preparing group](06-create-cards-flow.md#preparing-group) for how this affects the view.
+The shared [timeout and retry policy](08-automatic-ai-generation-flow.md#timeout-and-retries) applies to cards. The first version keeps `ai_failed` cards and their last errors for review. See [Choosing a topic](06-create-cards-flow.md#choosing-a-topic) for how this affects the view.
 
 ### Card creation and grace period
 
 Selecting an expression creates one incomplete `ai_pending` card with its exact expression, bounded source snapshot, source offsets, language, topic, and server-defined timestamps. The generated fields start as `NULL`.
 
-Removing a reading highlight during the one-minute grace period deletes its `ai_pending` card. Otherwise, the same card row stays in use throughout generation and later states. See [Reading and Expression Discovery Flow](05-reading-flow.md#deleting-expressions-within-the-grace-period).
+Removing a reading highlight during the one-minute grace period deletes its `ai_pending` card. The learner can also delete a completed card before accepting it. See [Reading and Expression Discovery Flow](05-reading-flow.md#deleting-expressions-within-the-grace-period).
 
 ### Card-specific Work input
 
@@ -410,7 +410,7 @@ WHERE id = ?
   AND status IN ('ai_pending', 'ai_completed');
 ```
 
-If history must be preserved, the application uses the discard transition instead of physical deletion.
+In [Create Cards](06-create-cards-flow.md#delete-permanently), the trash button deletes the selected `ai_completed` row and removes its ID from `cards_actual` in the same transaction.
 
 ### Add a completed card to the view
 
@@ -430,7 +430,7 @@ The server checks the selected offsets against the displayed source, extracts th
 
 ### Discard a card
 
-Changing status to `discarded` removes the card from active workflows while retaining history for analytics and debugging.
+The `discarded` state preserves card history for review. The trash button uses [physical deletion](06-create-cards-flow.md#delete-permanently).
 
 ## Summary
 

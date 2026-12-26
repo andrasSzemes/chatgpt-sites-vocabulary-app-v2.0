@@ -122,9 +122,7 @@ New cards can originate from:
 1. expressions selected in a generated reading;
 2. expressions selected while studying existing cards.
 
-Neither source starts immediate individual AI generation. The application first stores the expression in D1 and shows it in a visible queue. A background process later generates complete cards in batches.
-
-This changes waiting into collection and planning. The learner can continue studying while seeing which expressions are pending and which cards are ready.
+The application stores each expression in D1. A background job generates cards in batches while the learner continues working. On **Choose a topic**, the **Preparing** column shows how many cards in each topic are waiting for generation or being generated.
 
 The detailed behavior is described in [Create Cards Flow](06-create-cards-flow.md).
 
@@ -168,7 +166,7 @@ These are intentional compromises. They trade flexibility for continuity, predic
 - Expression collection remains immediate.
 - Translation reveal becomes immediate.
 - Generation is naturally batched.
-- Queue progress becomes visible and understandable.
+- The learner can check generation progress by topic.
 - Repeated expressions become useful learning history.
 - Stuck tasks can be recovered using durable timestamps and retry state.
 - AI instructions remain version-controlled together with the application code.
@@ -184,7 +182,7 @@ Version 2 changes the model rather than only tuning the queue:
 2. arbitrary on-demand translation is removed from the primary flow;
 3. selected expressions are stored immediately in D1;
 4. a periodic process generates cards in batches;
-5. the UI exposes durable queue state and allows study to continue;
+5. the topic overview shows generation progress while the learner continues studying;
 6. generated cards are pulled into the active study area when ready;
 7. durable timestamps and state transitions prevent one stuck task from blocking the system;
 8. non-AI operations remain ordinary, fast database operations.

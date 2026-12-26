@@ -13,6 +13,11 @@
     <main class="mockup-page create-cards-page" aria-labelledby="create-cards-title">
       <header class="create-cards-header">
         <h1 id="create-cards-title">Create cards</h1>
+        <p class="reading-metadata" id="card-topic"></p>
+        <p class="card-instructions">
+          Save a card to study it in Anki. If the example or translation feels off, regenerate the card
+          using the same expression and original context. Delete unwanted cards permanently.
+        </p>
 
         <nav class="create-cards-controls" aria-label="Card filters">
           <div class="cards-difficulty-filter" role="group" aria-label="Filter cards by difficulty level">
@@ -25,7 +30,7 @@
             <button class="cefr-filter-button" type="button" data-card-filter="B1" aria-label="B1, 12 available expressions" aria-pressed="false">
               B1 <span class="level-count-badge" aria-hidden="true">12</span>
             </button>
-            <button class="cefr-filter-button" type="button" data-card-filter="B2" aria-label="B2, 9 available expressions" aria-pressed="false">
+            <button class="cefr-filter-button" type="button" data-card-filter="B2" aria-label="B2, 9 available expressions" aria-pressed="true">
               B2 <span class="level-count-badge" aria-hidden="true">9</span>
             </button>
             <button class="cefr-filter-button" type="button" data-card-filter="C1" aria-label="C1, 5 available expressions" aria-pressed="false">
@@ -35,244 +40,165 @@
               C2 <span class="level-count-badge" aria-hidden="true">1</span>
             </button>
           </div>
-          <button class="selector-trigger cards-selector cards-selector--topic" type="button" aria-label="Topic: Personal Identity and Everyday Life">
-            <span class="selector-label">Personal Identity and Everyday Life</span>
-          </button>
         </nav>
       </header>
 
-      <button class="close-action" type="button" aria-label="Return to the Start Page">
+      <a class="close-action" href="reading-manager.html#cards" aria-label="Return to Choose a topic">
         <span class="close-icon" aria-hidden="true"></span>
-      </button>
+      </a>
 
       <div class="create-cards-workspace">
-        <section class="queue-panel" aria-labelledby="preparing-title">
-          <div class="queue-group queue-group--pending" aria-labelledby="preparing-title">
-            <div class="group-heading">
-              <h2 id="preparing-title">Preparing</h2>
-
-              <a class="read-action" href="reading.html">
-                <svg aria-hidden="true" viewBox="0 0 24 24">
-                  <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11a3 3 0 0 1 3 3v15a3 3 0 0 0-3-3H6.5A2.5 2.5 0 0 0 4 20.5Z"></path>
-                  <path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H14v18a3 3 0 0 1 3-3h.5a2.5 2.5 0 0 1 2.5 2.5Z"></path>
-                </svg>
-                <span>Read an article</span>
-              </a>
-            </div>
-
-            <div class="chip-list">
-              <button class="expression-chip expression-chip--pending" type="button">vite</button>
-              <button class="expression-chip expression-chip--pending" type="button">s'est finalement rendu compte</button>
-              <button class="expression-chip expression-chip--pending" type="button">malgré tout</button>
-              <button class="expression-chip expression-chip--pending" type="button">prenait une décision importante</button>
-              <button class="expression-chip expression-chip--pending" type="button">à peine</button>
-              <button class="expression-chip expression-chip--pending" type="button">faisait très attention à</button>
-              <button class="expression-chip expression-chip--pending" type="button">était en train de</button>
-              <button class="expression-chip expression-chip--pending" type="button">de temps en temps</button>
-              <span class="queue-overflow" aria-label="7 more expressions are being prepared">… <strong>+7</strong></span>
-            </div>
-          </div>
-
-        </section>
-
         <section class="study-area" aria-label="Cards in the study area">
-          <p class="selection-hint">Highlight another word or expression to add it to Preparing.</p>
-
-          <div class="study-card-list">
-            <article class="study-card" data-card-level="A1" aria-labelledby="study-card-title-1">
-              <div class="study-card-main">
-                <header class="expression-row">
-                  <button class="translation-icon-button" type="button" data-translation-target="expression-translation-1" aria-label="Show expression translation" aria-pressed="false" title="Expression translation">
-                    <svg aria-hidden="true" viewBox="0 0 24 24">
-                      <path d="M5 8l6 6"></path>
-                      <path d="M4 14l6-6 2-3"></path>
-                      <path d="M2 5h12"></path>
-                      <path d="M7 2h1"></path>
-                      <path d="M22 22l-5-10-5 10"></path>
-                      <path d="M14 18h6"></path>
-                    </svg>
-                  </button>
-                  <div class="expression-content">
-                    <div class="expression-heading">
-                      <h2 id="study-card-title-1">maison</h2>
-                      <span class="difficulty-badge">A1</span>
-                      <span class="occurrence-count" aria-label="3 available cards for maison">×3</span>
-                    </div>
-                    <p class="translation-value" id="expression-translation-1" hidden>house</p>
-                  </div>
-                </header>
-
-                <div class="context-row">
-                  <button class="translation-icon-button" type="button" data-translation-target="context-translation-1" aria-label="Show context translation" aria-pressed="false" title="Context translation">
-                    <svg aria-hidden="true" viewBox="0 0 24 24">
-                      <path d="M5 8l6 6"></path>
-                      <path d="M4 14l6-6 2-3"></path>
-                      <path d="M2 5h12"></path>
-                      <path d="M7 2h1"></path>
-                      <path d="M22 22l-5-10-5 10"></path>
-                      <path d="M14 18h6"></path>
-                    </svg>
-                  </button>
-                  <div class="study-context">
-                    <p class="context-source" lang="fr">
-                      Il a une <mark>maison</mark> près de la mer, où toute la famille se retrouve pendant les vacances.
-                    </p>
-                    <p class="translation-value translation-value--context" id="context-translation-1" hidden>He has a house near the sea, where the whole family gathers during the holidays.</p>
-                  </div>
-                </div>
-              </div>
-
-              <aside class="card-action-rail" aria-label="Actions for maison">
-                <button class="card-action card-action--danger" type="button" aria-label="Discard card" title="Discard card">
-                  <svg aria-hidden="true" viewBox="0 0 24 24">
-                    <path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M19 6l-1 14H6L5 6"></path><path d="M10 11v5"></path><path d="M14 11v5"></path>
-                  </svg>
-                </button>
-                <button class="card-action card-action--neutral" type="button" aria-label="Regenerate context" title="Regenerate context">
-                  <svg aria-hidden="true" viewBox="0 0 24 24">
-                    <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path>
-                  </svg>
-                </button>
-                <button class="card-action card-action--primary" type="button" aria-label="Save to Anki" title="Save to Anki">
-                  <svg aria-hidden="true" viewBox="0 0 24 24">
-                    <path d="M5 3h12l2 2v16H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"></path><path d="M7 3v6h8V3"></path><path d="M7 21v-8h10v8"></path>
-                  </svg>
-                </button>
-              </aside>
-            </article>
-
-            <article class="study-card" data-card-level="B1" aria-labelledby="study-card-title-2">
-              <div class="study-card-main">
-                <header class="expression-row">
-                  <button class="translation-icon-button is-active" type="button" data-translation-target="expression-translation-2" aria-label="Hide expression translation" aria-pressed="true" title="Expression translation">
-                    <svg aria-hidden="true" viewBox="0 0 24 24">
-                      <path d="M5 8l6 6"></path><path d="M4 14l6-6 2-3"></path><path d="M2 5h12"></path><path d="M7 2h1"></path><path d="M22 22l-5-10-5 10"></path><path d="M14 18h6"></path>
-                    </svg>
-                  </button>
-                  <div class="expression-content">
-                    <div class="expression-heading">
-                      <h2 id="study-card-title-2">se souvenir de</h2>
-                      <span class="difficulty-badge">B1</span>
-                      <span class="occurrence-count" aria-label="2 available cards for se souvenir de">×2</span>
-                    </div>
-                    <p class="translation-value" id="expression-translation-2">to remember</p>
-                  </div>
-                </header>
-
-                <div class="context-row">
-                  <button class="translation-icon-button is-active" type="button" data-translation-target="context-translation-2" aria-label="Hide context translation" aria-pressed="true" title="Context translation">
-                    <svg aria-hidden="true" viewBox="0 0 24 24">
-                      <path d="M5 8l6 6"></path><path d="M4 14l6-6 2-3"></path><path d="M2 5h12"></path><path d="M7 2h1"></path><path d="M22 22l-5-10-5 10"></path><path d="M14 18h6"></path>
-                    </svg>
-                  </button>
-                  <div class="study-context">
-                    <p class="context-source" lang="fr">
-                      Elle essaie de <mark>se souvenir de</mark> tous les détails de cette journée.
-                    </p>
-                    <p class="translation-value translation-value--context" id="context-translation-2">She tries to remember every detail of that day.</p>
-                  </div>
-                </div>
-              </div>
-
-              <aside class="card-action-rail" aria-label="Actions for se souvenir de">
-                <button class="card-action card-action--danger" type="button" aria-label="Discard card" title="Discard card">
-                  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M19 6l-1 14H6L5 6"></path><path d="M10 11v5"></path><path d="M14 11v5"></path></svg>
-                </button>
-                <button class="card-action card-action--neutral" type="button" aria-label="Regenerate context" title="Regenerate context">
-                  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>
-                </button>
-                <button class="card-action card-action--primary" type="button" aria-label="Save to Anki" title="Save to Anki">
-                  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h12l2 2v16H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"></path><path d="M7 3v6h8V3"></path><path d="M7 21v-8h10v8"></path></svg>
-                </button>
-              </aside>
-            </article>
-
-            <article class="study-card" data-card-level="A2" aria-labelledby="study-card-title-3">
-              <div class="study-card-main">
-                <header class="expression-row">
-                  <button class="translation-icon-button" type="button" data-translation-target="expression-translation-3" aria-label="Show expression translation" aria-pressed="false" title="Expression translation">
-                    <svg aria-hidden="true" viewBox="0 0 24 24">
-                      <path d="M5 8l6 6"></path><path d="M4 14l6-6 2-3"></path><path d="M2 5h12"></path><path d="M7 2h1"></path><path d="M22 22l-5-10-5 10"></path><path d="M14 18h6"></path>
-                    </svg>
-                  </button>
-                  <div class="expression-content">
-                    <div class="expression-heading">
-                      <h2 id="study-card-title-3">avoir besoin de</h2>
-                      <span class="difficulty-badge">A2</span>
-                      <span class="occurrence-count" aria-label="1 available card for avoir besoin de">×1</span>
-                    </div>
-                    <p class="translation-value" id="expression-translation-3" hidden>to need</p>
-                  </div>
-                </header>
-
-                <div class="context-row">
-                  <button class="translation-icon-button" type="button" data-translation-target="context-translation-3" aria-label="Show context translation" aria-pressed="false" title="Context translation">
-                    <svg aria-hidden="true" viewBox="0 0 24 24">
-                      <path d="M5 8l6 6"></path><path d="M4 14l6-6 2-3"></path><path d="M2 5h12"></path><path d="M7 2h1"></path><path d="M22 22l-5-10-5 10"></path><path d="M14 18h6"></path>
-                    </svg>
-                  </button>
-                  <div class="study-context">
-                    <p class="context-source" lang="fr">
-                      Nous allons <mark>avoir besoin de</mark> plus de temps pour terminer ce projet.
-                    </p>
-                    <p class="translation-value translation-value--context" id="context-translation-3" hidden>We are going to need more time to finish this project.</p>
-                  </div>
-                </div>
-              </div>
-
-              <aside class="card-action-rail" aria-label="Actions for avoir besoin de">
-                <button class="card-action card-action--danger" type="button" aria-label="Discard card" title="Discard card">
-                  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M19 6l-1 14H6L5 6"></path><path d="M10 11v5"></path><path d="M14 11v5"></path></svg>
-                </button>
-                <button class="card-action card-action--neutral" type="button" aria-label="Regenerate context" title="Regenerate context">
-                  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>
-                </button>
-                <button class="card-action card-action--primary" type="button" aria-label="Save to Anki" title="Save to Anki">
-                  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h12l2 2v16H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"></path><path d="M7 3v6h8V3"></path><path d="M7 21v-8h10v8"></path></svg>
-                </button>
-              </aside>
-            </article>
+          <div class="selection-tools">
+            <button type="button" class="selection-toggle" aria-label="Select text" aria-pressed="false" aria-describedby="selection-hint" aria-controls="study-cards">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M15 5l4 4M3 21l5-1 13-13a2.83 2.83 0 0 0-4-4L4 16z"></path>
+              </svg>
+            </button>
+            <p class="selection-hint" id="selection-hint" aria-live="polite">Turn on selection to create a new card from a word or phrase.</p>
           </div>
+
+          <div class="study-card-list" id="study-cards"></div>
         </section>
       </div>
     </main>
 
+    <template id="study-card-template">
+      <article class="study-card">
+        <div class="study-card-main">
+          <header class="expression-row">
+            <button class="translation-icon-button" type="button" aria-expanded="false" aria-label="Translate expression and example sentence" title="Translate expression and example sentence">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M5 8l6 6"></path><path d="M4 14l6-6 2-3"></path><path d="M2 5h12"></path><path d="M7 2h1"></path><path d="M22 22l-5-10-5 10"></path><path d="M14 18h6"></path>
+              </svg>
+            </button>
+            <div class="expression-content">
+              <div class="expression-heading">
+                <h2></h2>
+                <span class="difficulty-badge"></span>
+                <span class="occurrence-count"></span>
+              </div>
+              <p class="translation-value" hidden></p>
+            </div>
+            <div class="card-actions" role="group" aria-label="Card actions">
+              <button class="card-action card-action--danger" type="button" aria-label="Delete card permanently" title="Delete card permanently">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M19 6l-1 14H6L5 6"></path><path d="M10 11v5"></path><path d="M14 11v5"></path></svg>
+              </button>
+              <button class="card-action card-action--neutral" type="button" aria-label="Regenerate card from the original expression and context" title="Regenerate card from the original expression and context">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>
+              </button>
+              <button class="card-action card-action--save" type="button" aria-label="Save to Anki" title="Save to Anki">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h12l2 2v16H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"></path><path d="M7 3v6h8V3"></path><path d="M7 21v-8h10v8"></path></svg>
+              </button>
+            </div>
+          </header>
+
+          <div class="study-context">
+            <p class="context-source" lang="fr"></p>
+            <p class="translation-value translation-value--context" hidden></p>
+          </div>
+        </div>
+      </article>
+    </template>
+
     <script src="topics.js"></script>
     <script>
-      const topicKey = new URLSearchParams(location.search).get("topic");
-      const selectedTopic = window.VOCABULARY_TOPICS.find((topic) => topic.key === topicKey);
-      if (selectedTopic) {
-        const topicButton = document.querySelector(".cards-selector--topic");
-        topicButton.querySelector(".selector-label").textContent = selectedTopic.label;
-        topicButton.setAttribute("aria-label", "Topic: " + selectedTopic.label);
-      }
+      const topicKey = new URLSearchParams(location.search).get("topic") || "food_cooking_and_eating_out";
+      const topic = window.VOCABULARY_TOPICS.find((item) => item.key === topicKey);
+      if (topic) document.getElementById("card-topic").textContent = topic.label;
 
-      const cardFilters = document.querySelectorAll("[data-card-filter]");
-      const studyCards = document.querySelectorAll("[data-card-level]");
-      const selectedCardLevels = new Set();
+      const selectionToggle = document.querySelector(".selection-toggle");
+      const selectionHint = document.getElementById("selection-hint");
+      const selectionOffHint = selectionHint.textContent;
+      const cardList = document.getElementById("study-cards");
+
+      selectionToggle.addEventListener("click", () => {
+        const enabled = selectionToggle.getAttribute("aria-pressed") !== "true";
+        selectionToggle.setAttribute("aria-pressed", String(enabled));
+        cardList.classList.toggle("is-selecting", enabled);
+        selectionHint.textContent = enabled
+          ? "Highlight a word or phrase in any example to create a new card."
+          : selectionOffHint;
+        if (!enabled) window.getSelection()?.removeAllRanges();
+      });
+
+      const examples = [
+        {"level": "B2", "expression": "prendre du recul", "translation": "to take a step back", "example": "Avant de répondre à ce message, je préfère prendre du recul et en parler à quelqu’un de confiance.", "meaning": "Before replying to this message, I’d rather take a step back and talk it over with someone I trust."},
+        {"level": "B2", "expression": "tenir compte de", "translation": "to take into account", "example": "Il faut tenir compte de son avis avant de prendre une décision.", "meaning": "We need to take her opinion into account before making a decision.", "expanded": true},
+        {"level": "B2", "expression": "faire face à", "translation": "to face", "example": "Depuis son déménagement, Léa doit faire face à des dépenses imprévues.", "meaning": "Since moving, Léa has had to deal with unexpected expenses."},
+        {"level": "B2", "expression": "remettre en question", "translation": "to question", "example": "Son séjour à l’étranger l’a amené à remettre en question ses habitudes.", "meaning": "His time abroad led him to question his habits."},
+        {"level": "B2", "expression": "se fier à", "translation": "to rely on", "example": "Pour choisir un colocataire, on ne peut pas toujours se fier à sa première impression.", "meaning": "When choosing a roommate, you can’t always rely on your first impression."},
+        {"level": "B2", "expression": "prendre conscience de", "translation": "to become aware of", "example": "Il a fallu cette panne pour me faire prendre conscience de ma dépendance au téléphone.", "meaning": "It took this outage to make me realize how much I rely on my phone."},
+        {"level": "B2", "expression": "mettre en œuvre", "translation": "to put into practice", "example": "Nous avons enfin trouvé le temps de mettre en œuvre les idées proposées par nos voisins.", "meaning": "We finally found time to put our neighbors’ ideas into practice."},
+        {"level": "B2", "expression": "à force de", "translation": "by doing something repeatedly", "example": "J’ai fini par connaître tout le quartier à force de promener le chien chaque matin.", "meaning": "I ended up getting to know the whole neighborhood by walking the dog every morning."},
+        {"level": "B2", "expression": "tourner la page", "translation": "to move on", "example": "Après plusieurs mois de doute, elle se sent enfin prête à tourner la page.", "meaning": "After months of uncertainty, she finally feels ready to move on."},
+        {"level": "A1", "expression": "maison", "translation": "house", "example": "Il a une maison près de la mer, où toute la famille se retrouve pendant les vacances.", "meaning": "He has a house near the sea, where the whole family gathers during the holidays.", "count": 3},
+        {"level": "B1", "expression": "se souvenir de", "translation": "to remember", "example": "Elle essaie de se souvenir de tous les détails de cette journée.", "meaning": "She tries to remember every detail of that day.", "count": 2},
+        {"level": "A2", "expression": "avoir besoin de", "translation": "to need", "example": "Nous allons avoir besoin de plus de temps pour terminer ce projet.", "meaning": "We are going to need more time to finish this project.", "count": 1}
+      ];
+
+      const template = document.getElementById("study-card-template");
+      examples.forEach(({ level, expression, translation, example, meaning, count = 1, expanded = false }, index) => {
+        const card = template.content.firstElementChild.cloneNode(true);
+        const heading = card.querySelector("h2");
+        heading.id = "study-card-title-" + index;
+        heading.textContent = expression;
+        card.setAttribute("aria-labelledby", heading.id);
+        card.dataset.cardLevel = level;
+        card.querySelector(".difficulty-badge").textContent = level;
+        const badge = card.querySelector(".occurrence-count");
+        badge.textContent = "×" + count;
+        badge.setAttribute("aria-label", count + (count === 1 ? " available card for " : " available cards for ") + expression);
+        card.querySelector(".card-actions").setAttribute("aria-label", "Actions for " + expression);
+
+        const source = card.querySelector(".context-source");
+        const start = example.indexOf(expression);
+        const focus = document.createElement("mark");
+        focus.textContent = expression;
+        source.append(example.slice(0, start), focus, example.slice(start + expression.length));
+
+        const word = card.querySelector(".expression-content .translation-value");
+        const context = card.querySelector(".translation-value--context");
+        word.id = "expression-translation-" + index;
+        context.id = "context-translation-" + index;
+        word.textContent = translation;
+        context.textContent = meaning;
+        word.hidden = !expanded;
+        context.hidden = !expanded;
+        const toggle = card.querySelector(".translation-icon-button");
+        toggle.setAttribute("aria-controls", word.id + " " + context.id);
+        toggle.setAttribute("aria-expanded", String(expanded));
+        cardList.append(card);
+      });
+
+      const cardFilters = [...document.querySelectorAll("[data-card-filter]")];
+      const studyCards = cardList.querySelectorAll("[data-card-level]");
+
+      function applyFilters() {
+        const levels = new Set(cardFilters
+          .filter(button => button.getAttribute("aria-pressed") === "true")
+          .map(button => button.dataset.cardFilter));
+        studyCards.forEach((card) => {
+          card.hidden = levels.size > 0 && !levels.has(card.dataset.cardLevel);
+        });
+      }
 
       cardFilters.forEach((button) => {
         button.addEventListener("click", () => {
-          const level = button.dataset.cardFilter;
-          if (selectedCardLevels.has(level)) {
-            selectedCardLevels.delete(level);
-          } else {
-            selectedCardLevels.add(level);
-          }
-          button.setAttribute("aria-pressed", String(selectedCardLevels.has(level)));
-          studyCards.forEach((card) => {
-            card.hidden = selectedCardLevels.size > 0 && !selectedCardLevels.has(card.dataset.cardLevel);
-          });
+          button.setAttribute("aria-pressed", String(button.getAttribute("aria-pressed") !== "true"));
+          applyFilters();
         });
       });
+      applyFilters();
 
       document.querySelectorAll(".translation-icon-button").forEach((button) => {
+        const translations = button.getAttribute("aria-controls").split(" ").map((id) => document.getElementById(id));
         button.addEventListener("click", () => {
-          const value = document.querySelector(`#${button.dataset.translationTarget}`);
-          const willShow = value.hidden;
-          value.hidden = !willShow;
-          button.classList.toggle("is-active", willShow);
-          button.setAttribute("aria-pressed", String(willShow));
+          const show = button.getAttribute("aria-expanded") !== "true";
+          translations.forEach((translation) => {
+            translation.hidden = !show;
+          });
+          button.setAttribute("aria-expanded", String(show));
         });
       });
     </script>

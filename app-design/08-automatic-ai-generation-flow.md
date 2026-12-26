@@ -176,4 +176,4 @@ The UI can count `ai_pending` and `ai_processing` together under **Preparing** o
 | Grace period | One minute | Not set |
 | Batch limit | Up to ten cards | Up to ten readings |
 
-See [Card Data Model and Background Generation](09-version-2-data-design.md) and [Reading Generation](04-reading-generation.md) for the details specific to each feature.
+See [Card Data Model and Background Generation](09-version-2-data-design.md) and [Reading Generation](08a-reading-generation.md) for the details specific to each feature.

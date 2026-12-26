@@ -14,7 +14,7 @@
   <img src="img/reading-manager-reading-list-empty.png" alt="Empty reading list with a Prepare new readings action" width="32%">
 </p>
 
-## [Reading Generation](04-reading-generation.md)
+## [Reading Generation](08a-reading-generation.md)
 
 <p align="center">
   <img src="img/reading-manager-modal-empty.png" alt="Reading inventory before selecting any new readings" width="32%">

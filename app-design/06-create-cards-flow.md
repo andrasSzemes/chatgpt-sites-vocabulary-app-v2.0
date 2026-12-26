@@ -21,7 +21,7 @@ The app saves the selected topic key in [application state](07-application-state
 
 The pencil button above the card list controls text selection across all visible cards. It uses the same 48 × 48 px circle as the translation button. Selection starts off. Tap the pencil to turn it on. The hint asks the learner to highlight a word or phrase in an example sentence. Tap it again to turn selection off.
 
-Selecting a phrase in the example sentence creates a [separate card](06a-card-generation.md) with its own [source context](09-version-2-data-design.md#source-context-snapshot). The current card remains available during generation.
+Selecting a phrase in the example sentence creates a [separate card](08b-card-generation.md) with its own [source context](09-version-2-data-design.md#source-context-snapshot). The current card remains available during generation.
 
 The pale yellow highlight marks the card’s own expression at `[focus_start, focus_end)`. When the learner reopens the card, only this highlight appears. Earlier selections from the example continue through generation independently.
 

@@ -323,7 +323,7 @@ The shared [timeout and retry policy](08-automatic-ai-generation-flow.md#timeout
 
 Selecting an expression creates one incomplete `ai_pending` card with its exact expression, bounded source snapshot, source offsets, language, topic, and server-defined timestamps. The generated fields start as `NULL`.
 
-The [selection rules](06a-card-generation.md#removing-a-selection) apply to both readings and existing cards. Withdrawing a selection deletes the new pending row. Deleting a [completed card](06-create-cards-flow.md#delete-permanently) is a separate action.
+The [selection rules](08b-card-generation.md#removing-a-selection) apply to both readings and existing cards. Withdrawing a selection deletes the new pending row. Deleting a [completed card](06-create-cards-flow.md#delete-permanently) is a separate action.
 
 ### Card-specific Work input
 
@@ -402,7 +402,7 @@ GROUP BY expression_difficulty;
 
 ### Remove a selection or delete a completed card
 
-To [withdraw a selection](06a-card-generation.md#removing-a-selection), bind the new card’s ID and the server time minus 60 seconds in the same unit as `created_at`. The strict comparison closes the removal window exactly when generation becomes eligible.
+To [withdraw a selection](08b-card-generation.md#removing-a-selection), bind the new card’s ID and the server time minus 60 seconds in the same unit as `created_at`. The strict comparison closes the removal window exactly when generation becomes eligible.
 
 ```sql
 DELETE FROM cards

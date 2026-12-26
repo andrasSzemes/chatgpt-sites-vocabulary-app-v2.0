@@ -25,7 +25,7 @@ On **Choose a topic**, select **Read an article**, choose a topic, and open a ti
 
 ## Selecting expressions
 
-The learner can select several words or phrases in a reading using touch or pencil input. [Card Generation](06a-card-generation.md) explains when each highlight appears, how to remove it, and when the system can process it.
+The learner can select several words or phrases in a reading using touch or pencil input. [Card Generation](08b-card-generation.md) explains when each highlight appears, how to remove it, and when the system can process it.
 
 When the learner reopens an unfinished reading, the app restores the saved highlights and shows their current state.
 
@@ -34,7 +34,7 @@ When the learner reopens an unfinished reading, the app restores the saved highl
 The bottom action depends on the number of saved selections. Both actions return the learner to the previous view.
 
 - **Discard article** appears when the reading has no selections. It changes the reading’s status to `discarded`.
-- **Finish reading** appears when the reading has at least one selection. It changes the status to `finished`. Each selection already follows its own [generation schedule](06a-card-generation.md#when-generation-can-start).
+- **Finish reading** appears when the reading has at least one selection. It changes the status to `finished`. Each selection already follows its own [generation schedule](08b-card-generation.md#when-generation-can-start).
 
 ## Saved highlight persistence
 
@@ -68,11 +68,11 @@ Each object stores the following values.
 
 **Adding a highlight.** The server creates the card and appends the highlight to the current array in one transaction. It returns `highlight_id`, `card_id`, and the card’s `created_at`.
 
-**Removing a highlight.** The client sends `reading_id`, `highlight_id`, and `card_id`. The server verifies that the highlight belongs to the reading and points to that card. If [removal is still allowed](06a-card-generation.md#removing-a-selection), it removes the matching object and deletes the card in one transaction.
+**Removing a highlight.** The client sends `reading_id`, `highlight_id`, and `card_id`. The server verifies that the highlight belongs to the reading and points to that card. If [removal is still allowed](08b-card-generation.md#removing-a-selection), it removes the matching object and deletes the card in one transaction.
 
 Each change updates only the affected item in the latest stored array. Independent requests can run in parallel because the client never replaces the full array.
 
-**Restoring highlights.** When the learner reopens the reading, the server returns each highlight with the matching card’s status and `created_at`. The UI uses these values to restore the [highlight colors](06a-card-generation.md#highlight-colors).
+**Restoring highlights.** When the learner reopens the reading, the server returns each highlight with the matching card’s status and `created_at`. The UI uses these values to restore the [highlight colors](08b-card-generation.md#highlight-colors).
 
 ## Style notes
 
@@ -92,4 +92,4 @@ Once a reading is opened, its CEFR level and topic are immutable properties of t
 
 ### Shared palette
 
-Reading and Create Cards share the same [highlight colors](06a-card-generation.md#highlight-colors). Both views use muted blue (`#3F6FAE`) for active controls, near-white surfaces, thin slate-gray borders, and subtle shadows.
+Reading and Create Cards share the same [highlight colors](08b-card-generation.md#highlight-colors). Both views use muted blue (`#3F6FAE`) for active controls, near-white surfaces, thin slate-gray borders, and subtle shadows.

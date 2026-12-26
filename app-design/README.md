@@ -13,8 +13,7 @@ This directory contains the product decisions, user flows, shared application be
 3. **[Reading Library](03-reading-library.md)**
    Defines the fixed topic catalog, topic-level counts, and available-reading selection.
 
-4. **[Reading Generation](04-reading-generation.md)**
-   Defines per-level generation requests and the content requirements for generated readings.
+<!-- Keep the list numbers aligned with the file prefixes after 03. -->
 
 5. **[Reading and Expression Discovery Flow](05-reading-flow.md)**
    Covers reading actions and how the app saves and restores highlights.
@@ -22,13 +21,16 @@ This directory contains the product decisions, user flows, shared application be
 6. **[Create Cards Flow](06-create-cards-flow.md)**
    Covers topic selection, generation counts, card order, difficulty filters, and card actions.
 
-   **[06a · Card Generation](06a-card-generation.md)** covers highlighting, the 60-second correction period, and when generation can start.
-
 7. **[Application State and View Restoration](07-application-state.md)**
    Defines the shared persistent state used to restore the Start Page, Reading, and Create Cards views.
 
 8. **[Automatic AI Generation Flow](08-automatic-ai-generation-flow.md)**
    Defines the shared incomplete-record, background-processing, validation, timeout, and retry pattern used by AI-generated content.
+
+   **[08a · Reading Generation](08a-reading-generation.md)**
+   Defines per-level generation requests and the content requirements for generated readings.
+
+   **[08b · Card Generation](08b-card-generation.md)** covers highlighting, the 60-second correction period, and when generation can start.
 
 9. **[Card Data Model and Background Generation](09-version-2-data-design.md)**
    Defines the D1 card schema, status lifecycle, normalization rules, and card-specific generation configuration.
@@ -51,21 +53,20 @@ Vocabulary App 2.0: Design Rationale
           ┌─────┴─────┐
           ▼           ▼
  Reading Library  Create Cards Flow
-       ┌──┴──┐        │
-       ▼     ▼        │
-  Reading  Reading    │
-Generation  Flow      │
-       └─────┬────────┘
-             ▼
-       Card Generation
-             │
-       ┌─────┴─────┐
-       ▼           ▼
-Application   Automatic AI
-   State       Generation
-       └─────┬─────┘
-             ▼
-       V2 Data Design
+          │           │
+          ▼           │
+     Reading Flow     │
+          └─────┬─────┘
+                │
+        ┌───────┴────────┐
+        ▼                ▼
+   Application     Automatic AI
+      State         Generation
+        │                ├── 08a Reading Generation
+        │                └── 08b Card Generation
+        └───────┬────────┘
+                ▼
+          V2 Data Design
 
 Next Plans → possible future changes across all layers
 
@@ -80,12 +81,12 @@ app-design/
 ├── 01-version-2-design-rationale.md
 ├── 02-start-page.md
 ├── 03-reading-library.md
-├── 04-reading-generation.md
 ├── 05-reading-flow.md
 ├── 06-create-cards-flow.md
-├── 06a-card-generation.md
 ├── 07-application-state.md
 ├── 08-automatic-ai-generation-flow.md
+├── 08a-reading-generation.md
+├── 08b-card-generation.md
 ├── 09-version-2-data-design.md
 ├── 10-next-plans.md
 ├── 11-all-mockups.md

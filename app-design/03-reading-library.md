@@ -22,7 +22,7 @@
 
 ## Purpose
 
-The Reading Library organizes generated readings by topic and lets the learner choose what to read next. New reading requests are handled separately in [Reading Generation](04-reading-generation.md).
+The Reading Library organizes generated readings by topic and lets the learner choose what to read next. New reading requests are handled separately in [Reading Generation](08a-reading-generation.md).
 
 The library inherits the globally selected target language from the Start Page, so no additional language selector is shown here.
 
@@ -93,7 +93,7 @@ Selecting a topic in **Read an article** opens a full-screen list of available r
 
 Returning from a reading refreshes the list and restores the filters and scroll position. The **X** returns to **Choose a topic** and refreshes the topic counts.
 
-**Prepare new readings** opens the [generation modal](04-reading-generation.md) over the current list. Closing it preserves the selected topic, filters, and scroll position.
+**Prepare new readings** opens the [generation modal](08a-reading-generation.md) over the current list. Closing it preserves the selected topic, filters, and scroll position.
 
 ### Difficulty filters
 
@@ -114,7 +114,7 @@ The CEFR filters determine which readings are included. Within the filtered resu
 
 ### No available readings
 
-When a topic has no readings with `ai_completed` status, the view provides a **Prepare new readings** action for the same topic. The request flow is defined in [Reading Generation](04-reading-generation.md).
+When a topic has no readings with `ai_completed` status, the view provides a **Prepare new readings** action for the same topic. The request flow is defined in [Reading Generation](08a-reading-generation.md).
 
 ## Initial database design
 
@@ -212,7 +212,7 @@ D1 allows a maximum of **2,000,000 bytes (2 MB)** for a string, a `BLOB`, or an 
 
 This document defines the learner-facing Library behavior, complete `readings` table, and reading statuses. Related details remain in:
 
-- [Reading Generation](04-reading-generation.md) for generation requests and generated-content requirements;
+- [Reading Generation](08a-reading-generation.md) for generation requests and generated-content requirements;
 - [Reading and Expression Discovery Flow](05-reading-flow.md) for reading content, actions, saved-highlight JSON, and highlight offsets;
 - [Automatic AI Generation Flow](08-automatic-ai-generation-flow.md) for incomplete records, guarded queue claims, Work correlation, and timeout recovery;
 - [Card Data Model and Background Generation](09-version-2-data-design.md) for card-specific fields and generation configuration;

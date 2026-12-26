@@ -18,7 +18,7 @@ Version 2 moves AI generation into a periodic background process. Expressions ar
 The design is documented across these layers:
 
 - [Vocabulary App 2.0 design rationale](app-specs/01-version2.0-design-rationale.md) explains the first-version experience and the decisions behind version 2;
-- [Topic Page](app-specs/pages/02-topic-page.md) covers activity selection and topic counts for readings and cards;
+- [Topic Page](app-specs/pages/02-topic-page.md) covers activity selection, [topic creation and editing](app-specs/pages/02-topic-page.md#creating-and-editing-topics), and topic counts for readings and cards;
 - [Card List flow](app-specs/pages/05-card-list-page.md) covers card order, difficulty filters, and card actions;
 - [Card generation](app-specs/content-generation/03-card-generation.md) covers expression selection, removal, and the 60-second wait before generation;
 - [Automatic AI generation flow](app-specs/content-generation/01-automatic-ai-generation-flow.md) defines the shared durable background-processing pattern;

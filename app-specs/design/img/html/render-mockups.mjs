@@ -21,6 +21,8 @@ const pages = [
   ["create-cards-topic-selector.html", "create-cards-topic-selector.png"],
   ["reading-manager.html", "reading-manager.png"],
   ["reading-manager.html", "reading-manager-cards.png", "#cards"],
+  ["reading-manager.html", "reading-manager-new-topic.png", "#new-topic"],
+  ["reading-manager.html", "reading-manager-edit-topic.png", "#edit-topic"],
   ["reading-manager.html", "reading-manager-reading-list.png", "#readings"],
   ["reading-manager.html", "reading-manager-reading-list-empty.png", "#readings-empty"],
   ["reading-manager.html", "reading-manager-modal-empty.png", "#modal-empty"],

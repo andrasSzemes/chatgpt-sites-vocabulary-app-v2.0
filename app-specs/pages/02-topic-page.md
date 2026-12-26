@@ -1,8 +1,13 @@
 # Topic Page
 
 <p align="center">
-  <img src="../design/img/reading-manager.png" alt="Choose a topic with Read an article selected and reading counts by topic" width="36%">
-  <img src="../design/img/reading-manager-cards.png" alt="Choose a topic with Card list selected and card counts by topic" width="36%">
+  <img src="../design/img/reading-manager.png" alt="Choose a topic with Read an article selected and reading counts by topic" width="32%">
+  <img src="../design/img/reading-manager-cards.png" alt="Choose a topic with Card list selected and card counts by topic" width="32%">
+</p>
+
+<p align="center">
+  <img src="../design/img/reading-manager-new-topic.png" alt="Add new topic with a single-line title and an optional multiline description" width="32%">
+  <img src="../design/img/reading-manager-edit-topic.png" alt="Edit topic with the saved title and description for Food, Cooking and Eating Out" width="32%">
 </p>
 
 **Choose a topic** opens after the learner selects a language on the [Start Page](01-start-page.md). It shows the readings and cards for that language by topic. **X** returns to the Start Page.
@@ -18,14 +23,14 @@ Closing either view returns to **Choose a topic** with the same activity selecte
 
 ## Creating and editing topics
 
-In either activity, the learner can create or edit a topic on **Choose a topic**. Both actions open the same modal. The form starts empty for a new topic and shows the saved values for an existing one.
+In either activity, select **Add new topic** on **Choose a topic** to open an empty form. Select the pencil beside a topic to open **Edit topic** with the saved title and description.
 
 | Field | Purpose |
 | --- | --- |
-| **Title** | Required name shown in the topic list and both activities. |
-| **Description** | Optional guidance for the subject, situations, and vocabulary in new readings and card examples. |
+| **Title** | Required single-line name shown in the topic list and both activities. |
+| **Description** | Optional multiline guidance for the subject, situations, and vocabulary in new readings and card examples. |
 
-Saving refreshes both activities. New topics appear with all counts at zero. Renaming a topic changes its display title across languages and preserves its readings, cards, and progress. Closing the modal without saving leaves the catalog unchanged.
+Enter a title to enable **Add topic**. Select **Save changes** to update the title or description. Saving refreshes both activities. New topics appear with all counts at zero. Renaming a topic changes its display title across languages and preserves its readings, cards, and progress. Closing the modal without saving leaves the catalog unchanged.
 
 For example, the learner can track three books in a series separately by creating one topic per book. Each topic has its own generation guidance and counts.
 
@@ -85,6 +90,4 @@ The initial migration creates these three topics once. Each receives a generated
 
 ## Visual design
 
-The previews show the activity switch and counts. The placement of the create and edit actions and the modal layout remain open.
-
-See [Topic Page visual design](../design/03-topic-page-visual.md) for the switch, column layout, and scrolling behavior.
+The previews show both activities and the forms for creating and editing a topic, while [Topic Page visual design](../design/03-topic-page-visual.md) describes the activity switch, column layout, and scrolling behavior.

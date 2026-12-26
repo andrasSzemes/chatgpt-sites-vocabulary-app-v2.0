@@ -13,6 +13,13 @@
   <img src="design/img/reading-manager-cards.png" alt="Choose a topic with Card list selected" width="32%">
 </p>
 
+<p align="center">
+  <img src="design/img/reading-manager-new-topic.png" alt="Add new topic with a single-line title and an optional multiline description" width="32%">
+  <img src="design/img/reading-manager-edit-topic.png" alt="Edit topic with the saved title and description for Food, Cooking and Eating Out" width="32%">
+</p>
+
+[Add new topic](design/img/html/reading-manager.html#new-topic) · [Edit topic](design/img/html/reading-manager.html#edit-topic)
+
 ## [Reading Library](pages/03-library-page.md)
 
 <p align="center">

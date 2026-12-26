@@ -110,7 +110,8 @@
       const initialLevels = unfiltered ? [] : filtersOnly ? ["B1", "B2"] : ["B2"];
       const topicKey = new URLSearchParams(location.search).get("topic") || "food_cooking_and_eating_out";
       const topic = window.VOCABULARY_TOPICS.find((item) => item.key === topicKey);
-      if (topic) document.getElementById("card-topic").textContent = topic.label;
+      const addedTopic = getMockupTopics().find((item) => item.key === topicKey);
+      if (addedTopic || topic) document.getElementById("card-topic").textContent = (addedTopic || topic).label;
 
       const selectionToggle = document.querySelector(".selection-toggle");
       const selectionHint = document.getElementById("selection-hint");
@@ -199,6 +200,12 @@
       ];
 
       const template = document.getElementById("study-card-template");
+      if (addedTopic && !topic) {
+        examples.length = 0;
+        document.querySelector(".create-cards-controls").style.display = "none";
+        document.querySelector(".selection-tools").style.display = "none";
+        cardList.textContent = "No cards are ready yet";
+      }
       examples.forEach(({ level, expression, translation, example, meaning, selection, count = 1, expanded = false }, index) => {
         const card = template.content.firstElementChild.cloneNode(true);
         const heading = card.querySelector("h2");

@@ -53,7 +53,7 @@
 
 .manager-content {
   display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
 }
 
 .topic-mode-switch {
@@ -146,7 +146,7 @@
 }
 
 .topic-list-heading,
-.topic-manager-row {
+.topic-open {
   display: grid;
   grid-template-columns: minmax(0, 1fr) repeat(3, 98px);
   column-gap: 16px;
@@ -154,7 +154,7 @@
 
 .topic-list-heading {
   margin-right: var(--topic-scroll-gap);
-  padding: 0 5px 12px 31px;
+  padding: 0 5px 12px 81px;
   color: #8590a1;
   font-size: 15px;
   font-weight: 700;
@@ -176,16 +176,68 @@
 }
 
 .topic-manager-row {
+  position: relative;
+  display: flex;
   min-height: 104px;
   align-items: center;
-  padding: 18px 4px 18px 30px;
+  gap: 16px;
+  padding: 18px 4px 18px 20px;
   border: 1px solid var(--manager-border);
   border-radius: 26px;
   background: #fbfcfe;
   cursor: pointer;
 }
 
+.topic-edit {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #d3deeb;
+  border-radius: 50%;
+  color: var(--manager-blue);
+  background: #f0f5fb;
+  cursor: pointer;
+}
+
+.topic-edit svg {
+  width: 22px;
+  height: 22px;
+}
+
+.topic-edit:is(:hover, :focus-visible) {
+  border-color: var(--manager-blue);
+  background: #e5eef9;
+}
+
+.topic-edit:active {
+  background: var(--manager-blue);
+  color: white;
+}
+
+.topic-open {
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+/* Cover the whole row while keeping the edit control a separate button. */
+.topic-open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 26px;
+}
+
 .topic-name {
+  overflow-wrap: anywhere;
   color: #111217;
   font-size: 26px;
   font-weight: 600;
@@ -462,6 +514,57 @@
   scrollbar-gutter: stable;
 }
 
+.topic-dialog {
+  position: fixed;
+  margin: auto;
+  inset: 0;
+  color: var(--text-primary);
+}
+
+.topic-dialog::backdrop {
+  background: rgba(31, 40, 54, 0.2);
+  backdrop-filter: blur(2px);
+}
+
+.topic-dialog label {
+  display: block;
+  margin: 30px 0 10px;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.topic-dialog label span {
+  color: var(--manager-muted);
+  font-size: 18px;
+  font-weight: 400;
+}
+
+.topic-dialog input,
+.topic-dialog textarea {
+  display: block;
+  width: 100%;
+  padding: 16px 20px;
+  border: 1px solid var(--manager-border);
+  border-radius: 18px;
+  background: #fbfcfe;
+  color: inherit;
+  font: 400 21px/1.45 var(--font-family);
+}
+
+.topic-dialog textarea {
+  resize: vertical;
+  min-height: 180px;
+}
+
+.topic-dialog :is(input, textarea)::placeholder {
+  color: var(--manager-muted);
+}
+
+.topic-dialog :is(input, textarea):focus {
+  outline: 3px solid rgba(63, 111, 174, 0.14);
+  border-color: var(--manager-blue);
+}
+
 .reading-list-footer {
   display: flex;
   flex: 0 0 auto;
@@ -569,7 +672,16 @@
   margin-left: 0;
 }
 
-.topic-manager-row:focus-visible,
+.topic-open:focus-visible {
+  outline: none;
+}
+
+.topic-open:focus-visible::after {
+  outline: 4px solid rgba(63, 111, 174, 0.28);
+  outline-offset: -4px;
+}
+
+.topic-edit:focus-visible,
 .modal-close:focus-visible,
 .level-add-controls button:focus-visible,
 .available-reading-item:focus-visible,

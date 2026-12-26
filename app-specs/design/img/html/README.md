@@ -9,9 +9,11 @@ This directory is the editable design source for the Reading and Card List flows
 - [`create-cards.html`](create-cards.html): B2 cards with the second card translated. The mixed-level previews show [all translations hidden](create-cards.html#unfiltered), [the first card translated](create-cards.html#unfiltered-translated), or [two removable and two final selections](create-cards.html#unfiltered-selections). The [filtered preview](create-cards.html#filtered) shows B1 and B2 cards with translations closed and no extra selections.
 - [`create-cards-filter-selector.html`](create-cards-filter-selector.html): earlier full-page Create Cards difficulty filter.
 - [`create-cards-topic-selector.html`](create-cards-topic-selector.html): earlier full-page topic selector.
-- [`reading-manager.html`](reading-manager.html): shared topic overview for readings and cards, reading lists, and generation requests.
+- [`reading-manager.html`](reading-manager.html): shared topic overview for readings and cards, [creating a topic](reading-manager.html#new-topic) and [editing a topic](reading-manager.html#edit-topic), reading lists, and generation requests.
 
 The pages can be opened directly in a browser. Reading selection and generation are handled by the Reading Library, while the opened Reading view displays its level and topic as fixed metadata.
+
+The topic mockup keeps new topics and edits in the current browser tab. Closing the tab clears those changes.
 
 ## Animated start page
 
@@ -41,6 +43,8 @@ The renderer uses a local Chrome or Chromium installation and writes these files
 - `create-cards-topic-selector.png`;
 - `reading-manager.png`;
 - `reading-manager-cards.png`;
+- `reading-manager-new-topic.png`;
+- `reading-manager-edit-topic.png`;
 - `reading-manager-reading-list.png`;
 - `reading-manager-reading-list-empty.png`;
 - `reading-manager-modal-empty.png`;
@@ -56,7 +60,7 @@ Do not edit these PNG files directly. Update the HTML or shared CSS and regenera
 - `css/views.css`: layout rules for the focused Reading view;
 - `css/create-cards.css`: layout and component rules for the Card list view;
 - `css/create-cards-filter.css`: full-page Card list difficulty-filter rules;
-- `css/reading-manager.css`: topic inventory, available-reading selection, and level-management modal;
-- `topics.js`: shared fixed topic keys and display labels used by the mockup views;
+- `css/reading-manager.css`: topic inventory, pencil buttons, topic form, available-reading selection, and level-management modal;
+- `topics.js`: sample topics and session storage for new and edited topics;
 - `fonts/`: local DM Sans files used for deterministic rendering;
 - `render-mockups.mjs`: dependency-free snapshot renderer.

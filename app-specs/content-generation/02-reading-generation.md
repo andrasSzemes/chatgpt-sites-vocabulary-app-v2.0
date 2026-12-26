@@ -44,7 +44,7 @@ A Work batch holds up to ten readings, including at most one retry. After the se
 
 If a reading moves to `ai_failed`, the server keeps the row and its last error for review. The reading drops out of **Generating**. The first version shows neither a failure message nor a retry action. We will review actual failures before deciding what to show.
 
-The Start Page sets the language of the reading. The language to use for sentence translations remains open.
+The Start Page sets the language of the reading. The Worker uses a hardcoded value of `hu` to request Hungarian translations for every sentence.
 
 ## Topic guidance
 
@@ -87,6 +87,7 @@ Target length: 400–500 words
 Approximate structure: 5–7 paragraphs
 Approximate sentence count: 25–30
 Difficulty: B1
+Sentence translation language: Hungarian (hu)
 Topic: Indoor bouldering
 Description: Focus on how climbers discuss routes and give each other advice between attempts.
 ```

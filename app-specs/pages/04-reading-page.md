@@ -5,25 +5,48 @@
 <p align="center">
   <img
     src="../design/img/reading-view-empty-html.png"
-    alt="Reading view without selections and with Discard article available"
-    width="36%"
+    alt="Translate mode with no highlights and Discard article available"
+    width="32%"
   >
   <img
     src="../design/img/reading-view-html.png"
-    alt="Reading view with selections and with Finish reading available"
-    width="36%"
+    alt="Highlight mode with gray and blue expressions and Finish reading available"
+    width="32%"
+  >
+  <img
+    src="../design/img/reading-view-translated-html.png"
+    alt="A French sentence highlighted in lavender with its saved Hungarian translation in the bottom bubble"
+    width="32%"
   >
 </p>
 
 ## Purpose
 
-The learner chooses which expressions to turn into cards by highlighting them in a generated text. Each reading uses the target language selected on the Start Page and has a fixed topic and difficulty level.
+The learner can check a sentence’s meaning in Hungarian or highlight expressions to create cards. Each reading uses the target language selected on the Start Page and has a fixed topic and difficulty level.
 
 ## Opening a reading
 
 On [**Choose a topic**](02-topic-page.md), select **Read an article**, choose a topic, and open a title from the [Reading Library](03-library-page.md).
 
+The mode switch defaults to **Translate**. The instruction below it changes with the active mode.
+
+## Translating a sentence
+
+> Tap a sentence to see it in Hungarian. Tap the bubble or a side margin to hide it.
+
+A pale lavender background marks the entire sentence, including any saved expressions. The translation bubble replaces the bottom action. Tapping another sentence moves the lavender highlight and updates the bubble.
+
+The app uses the tapped character’s position to find the [saved sentence translation](03-library-page.md#sentence-aligned-translations) in `readings.translations`. The app loads the translations with the reading, so the learner can check a sentence immediately.
+
+Tapping a gray or blue highlight shows the translation of the whole sentence. Reading a translation leaves the learner’s selections, card queue, and reading status unchanged.
+
+Tap the bubble, the same sentence, or either side margin to close the translation and restore the bottom action. The lavender highlight clears. Scrolling the reading keeps the translation open.
+
 ## Selecting expressions
+
+> Highlight a word or phrase to create a card. Tap a gray highlight within 60 seconds to remove it.
+
+Switching to **Highlight** closes the translation and clears the sentence highlight. The 60-second correction period continues in both modes.
 
 The learner can select several words or phrases in a reading using touch or pencil input. [Card Generation](../content-generation/03-card-generation.md) explains when each highlight appears, how to remove it, and when the system can process it.
 
@@ -31,7 +54,7 @@ When the learner reopens an unfinished reading, the app restores the saved highl
 
 ## Reading actions
 
-**X** returns to the [Reading Library](03-library-page.md) with the same topic, filters, and scroll position. The reading stays available with its saved highlights.
+The **X** in the header returns to the [Reading Library](03-library-page.md) with the same topic, filters, and scroll position. The reading stays available with its saved highlights.
 
 The bottom action depends on the number of saved selections. Both actions return the learner to the previous view.
 
@@ -84,7 +107,7 @@ The HTML and CSS mockups are the source of truth for exact dimensions, colors, t
 
 Reading paragraphs remain left-aligned rather than fully justified. Full justification can create uneven gaps between words on tablet and mobile widths, making foreign-language word boundaries and text selection harder to follow. The reading column should target approximately `60–75` characters per line to preserve a comfortable reading rhythm.
 
-Only the reading text scrolls. The title, reading metadata, instruction, close action, and bottom actions remain visible. A short reading may leave white space above the actions; it should not be stretched merely to fill the screen.
+The title, metadata, close button, mode switch, and instruction stay in place as the text scrolls. The bubble expands to show the full translated sentence in the bottom action area. Only the reading text scrolls.
 
 The shorter text shown in the visual mockup demonstrates the structure of the view rather than the intended production length.
 
@@ -94,4 +117,4 @@ The header displays the CEFR level and current topic title as static metadata, f
 
 ### Shared palette
 
-Reading and Card list share the same [highlight colors](../content-generation/03-card-generation.md#highlight-colors). Both views use muted blue (`#3F6FAE`) for active controls, near-white surfaces, thin slate-gray borders, and subtle shadows.
+Reading and Card list share the same [highlight colors](../content-generation/03-card-generation.md#highlight-colors). The lavender sentence background keeps gray and blue expression highlights visible. Both views use muted blue (`#3F6FAE`) for active controls, near-white surfaces, thin slate-gray borders, and subtle shadows.

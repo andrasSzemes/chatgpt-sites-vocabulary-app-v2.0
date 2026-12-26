@@ -4,7 +4,7 @@
   <img src="../design/img/create-cards-view.png" alt="Card list with pale yellow focus expressions, a removable gray selection on the first card and a blue selection ready for generation on the second" width="36%">
 </p>
 
-Selecting a word or phrase in a [reading](../pages/04-reading-page.md#selecting-expressions) or a [card example](../pages/05-card-list-page.md#selecting-expressions) creates a new card. Each selection has its own 60-second correction period. Both views use the same generation queue.
+Selecting a word or phrase in a [reading](../pages/04-reading-page.md#selecting-expressions) or a [card example](../pages/05-card-list-page.md#selecting-expressions) creates a new card. In a reading, switch to **Highlight** mode to select expressions. Each selection has its own 60-second correction period. Both views use the same generation queue.
 
 ## Selecting an expression
 

@@ -103,11 +103,9 @@ This keeps the discovery feature connected to the same card lifecycle instead of
 
 The first version supports [creating and editing topics](pages/02-topic-page.md#creating-and-editing-topics). Deletion is a later decision. It requires a rule for linked readings, cards, pending generation jobs, and progress across languages.
 
-## Optional translation for readings
+## Choosing a sentence translation language
 
-A reading could be generated with a complete translation prepared in advance. The learner could reveal or compare it with the original text when an unfamiliar word or passage cannot be understood reliably from context.
-
-The interaction is intentionally undecided. A later design should determine how the original and translated texts can be compared without interrupting the reading and highlighting flow.
+A future version could let learners choose the language for [sentence translations](content-generation/02-reading-generation.md#automatic-generation) independently of the language they are learning. Decide how to handle readings that already have translations in another language.
 
 ## Questions to decide later
 
@@ -116,7 +114,6 @@ The interaction is intentionally undecided. A later design should determine how 
 - Are texts stored per user or can some be shared?
 - What exactly marks a text as processed?
 - Should the selected sentence itself become the card context, or should the card generator always create a new context?
-- How should an optional full translation be displayed and compared with the original reading?
 - Is a second dedicated Work processor reliable enough to justify the extra setup?
 - What timeout should be used before either processor is considered stuck?
 

@@ -59,7 +59,7 @@ The learner sees:
 - the stored expression translation;
 - the stored context translation.
 
-Each card has one translation button to the left of the expression. Tap it to show both stored translations. Tap it again to hide both. Each card keeps its own translation state.
+Each card has one translation button to the left of the expression. Tap it to show both stored translations. Tap it again to hide both. Each card keeps its own translation state. The pencil works independently of the translation button. The learner can highlight text in the original example sentence while both translations are visible.
 
 The active translation button and the active pencil use the same blue background and white icon as a selected level filter. The top row shows all levels with translations hidden on the left and the first card translated on the right. The bottom row shows [two gray and two blue selections](../content-generation/03-card-generation.md#highlight-colors) on the left and only the **B1** and **B2** filters active on the right.
 

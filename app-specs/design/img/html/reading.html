@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="css/views.css">
   </head>
   <body>
-    <main class="mockup-page" aria-label="Reading mockup">
+    <main class="mockup-page reading-page" aria-label="Reading mockup">
       <header class="reading-header">
         <div class="reading-title-row">
           <h1>Un samedi au marché</h1>
@@ -26,71 +26,236 @@
             <span>Food, Cooking and Eating Out</span>
           </p>
 
-          <div class="reading-instruction">
-            <p>Highlight words and expressions for studying. Selections can be removed by tapping them during the first minute. After that, they are scheduled for card generation.</p>
+          <div class="reading-modes" role="radiogroup" aria-label="Reading mode" aria-describedby="reading-hint">
+            <label>
+              <input type="radio" name="mode" value="translate" checked>
+              <span>
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M2 5h12M7 2h1M5 8l6 6M4 14l6-6 2-3M22 22l-5-10-5 10M14 18h6"></path>
+                </svg>
+                Translate
+              </span>
+            </label>
+            <label>
+              <input type="radio" name="mode" value="highlight">
+              <span>
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M15 5l4 4M3 21l5-1 13-13a2.83 2.83 0 0 0-4-4L4 16z"></path>
+                </svg>
+                Highlight
+              </span>
+            </label>
           </div>
+          <p class="reading-instruction" id="reading-hint" aria-live="polite"></p>
         </div>
       </header>
 
       <section class="reading-scroll-region" aria-label="Scrollable reading content">
         <article class="reading-content" lang="fr">
           <p>
-            Samedi matin, Léa <mark data-selection>se rend au</mark> marché de son quartier. Elle aime
-            <mark data-selection>prendre son temps</mark> pour regarder les étals et discuter avec les commerçants.
-          </p>
-
-          <p>Aujourd’hui, elle cherche des produits frais pour préparer un déjeuner avec ses amis.</p>
-
-          <p>
-            Devant le stand de légumes, <mark class="is-pending" data-selection>elle hésite</mark> entre plusieurs recettes. Le vendeur lui conseille
-            des tomates mûres et des herbes parfumées.
+            <span data-hu="Szombat reggel Léa elmegy a környékbeli piacra.">Samedi matin, Léa <mark data-selection>se rend au</mark> marché de son quartier.</span>
+            <span data-hu="Szeret ráérősen nézelődni a standok között és beszélgetni az árusokkal.">Elle aime <mark data-selection>prendre son temps</mark> pour regarder les étals et discuter avec les commerçants.</span>
           </p>
 
           <p>
-            Un peu plus loin, elle aperçoit une petite boulangerie qui vient d’ouvrir. L’odeur du pain chaud lui
-            donne envie de changer son menu.
+            <span data-hu="Ma friss alapanyagokat keres a barátaival közös ebédhez.">Aujourd’hui, elle cherche des produits frais pour préparer un déjeuner avec ses amis.</span>
           </p>
 
           <p>
-            En discutant avec une productrice, Léa apprend que plusieurs fermes des environs livrent directement
-            leurs récoltes au marché. Elle <mark data-selection>se rend compte que</mark> ses choix peuvent soutenir
-            l’économie locale tout en réduisant les longs trajets imposés aux aliments.
+            <span data-hu="A zöldségespult előtt állva nem tudja eldönteni, melyik receptet válassza.">Devant le stand de légumes, <mark class="is-pending" data-selection>elle hésite</mark> entre plusieurs recettes.</span>
+            <span data-hu="Az árus érett paradicsomot és illatos zöldfűszereket ajánl neki.">Le vendeur lui conseille des tomates mûres et des herbes parfumées.</span>
           </p>
 
           <p>
-            Cette conversation l’amène à réfléchir à ses habitudes. Même si les produits de saison demandent
-            parfois davantage d’imagination, ils lui permettent de varier ses repas et de découvrir des saveurs
-            qu’elle aurait probablement ignorées dans un supermarché.
+            <span data-hu="Kicsit odébb észrevesz egy kis pékséget, amely nemrég nyílt.">Un peu plus loin, elle aperçoit une petite boulangerie qui vient d’ouvrir.</span>
+            <span data-hu="A meleg kenyér illatától kedve támad változtatni a menün.">L’odeur du pain chaud lui donne envie de changer son menu.</span>
           </p>
 
-          <p>Elle décide finalement de préparer un repas simple, mais généreux.</p>
+          <p>
+            <span data-hu="Egy termelővel beszélgetve Léa megtudja, hogy a környék több gazdasága közvetlenül a piacra szállítja a terményeit.">En discutant avec une productrice, Léa apprend que plusieurs fermes des environs livrent directement leurs récoltes au marché.</span>
+            <span data-hu="Rájön, hogy a választásaival támogathatja a helyi gazdaságot, és így az élelmiszereknek is rövidebb utat kell megtenniük.">Elle <mark data-selection>se rend compte que</mark> ses choix peuvent soutenir l’économie locale tout en réduisant les longs trajets imposés aux aliments.</span>
+          </p>
 
           <p>
-            Avant de rentrer, elle s’arrête à la terrasse d’un café et note les expressions qu’elle souhaite
-            apprendre.
+            <span data-hu="A beszélgetés hatására átgondolja a szokásait.">Cette conversation l’amène à réfléchir à ses habitudes.</span>
+            <span data-hu="Bár az idényjellegű alapanyagokhoz időnként több fantázia kell, változatosabbá teheti velük az étkezéseit, és olyan ízeket fedezhet fel, amelyek mellett egy szupermarketben valószínűleg elment volna.">Même si les produits de saison demandent parfois davantage d’imagination, ils lui permettent de varier ses repas et de découvrir des saveurs qu’elle aurait probablement ignorées dans un supermarché.</span>
+          </p>
+
+          <p>
+            <span data-hu="Végül úgy dönt, hogy egyszerű, de bőséges ebédet készít.">Elle décide finalement de préparer un repas simple, mais généreux.</span>
+          </p>
+
+          <p>
+            <span data-hu="Mielőtt hazamenne, leül egy kávézó teraszán, és feljegyzi azokat a kifejezéseket, amelyeket szeretne megtanulni.">Avant de rentrer, elle s’arrête à la terrasse d’un café et note les expressions qu’elle souhaite apprendre.</span>
           </p>
         </article>
       </section>
 
       <footer class="action-row reading-action-row" aria-label="Reading actions">
         <button class="action-button reading-state-action" type="button" data-reading-action></button>
+        <button class="sentence-bubble" type="button" aria-label="Close translation" aria-describedby="translated-sentence" hidden>
+          <span id="translated-sentence" lang="hu" aria-live="polite"></span>
+        </button>
       </footer>
     </main>
 
     <script>
-      const emptyState = window.location.hash === "#empty";
+      const article = document.querySelector(".reading-content");
+      const sentences = [...article.querySelectorAll("[data-hu]")];
+      const modes = document.querySelector(".reading-modes");
+      const hint = document.getElementById("reading-hint");
       const action = document.querySelector("[data-reading-action]");
+      const bubble = document.querySelector(".sentence-bubble");
+      const translation = document.getElementById("translated-sentence");
+      const preview = location.hash;
+      let activeSentence = null;
 
-      if (emptyState) {
-        document.querySelectorAll("[data-selection]").forEach((selection) => {
-          selection.replaceWith(document.createTextNode(selection.textContent));
-        });
-        action.textContent = "Discard article";
-        action.classList.add("action-button--danger");
-      } else {
-        action.textContent = "Finish reading";
-        action.classList.add("action-button--primary");
+      function isTranslating() {
+        return modes.querySelector(":checked").value === "translate";
       }
+
+      function updateAction() {
+        const hasCards = !!article.querySelector("mark");
+        action.textContent = hasCards ? "Finish reading" : "Discard article";
+        action.classList.toggle("action-button--danger", !hasCards);
+        action.classList.toggle("action-button--primary", hasCards);
+      }
+
+      function showTranslation(sentence) {
+        activeSentence?.setAttribute("aria-expanded", "false");
+        activeSentence = sentence;
+        sentence?.setAttribute("aria-expanded", "true");
+        action.hidden = !!sentence;
+        bubble.hidden = !sentence;
+        translation.textContent = sentence?.dataset.hu ?? "";
+        // Keep the source in view if a longer translation needs more space.
+        if (sentence) sentence.scrollIntoView({ block: "nearest" });
+      }
+
+      function changeMode() {
+        showTranslation(null);
+        window.getSelection().removeAllRanges();
+        const translate = isTranslating();
+        article.classList.toggle("is-translating", translate);
+        hint.textContent = translate
+          ? "Tap a sentence to see it in Hungarian. Tap the bubble or a side margin to hide it."
+          : "Highlight a word or phrase to create a card. Tap a gray highlight within 60 seconds to remove it.";
+        for (const sentence of sentences) {
+          if (translate) {
+            sentence.setAttribute("role", "button");
+            sentence.tabIndex = 0;
+            sentence.setAttribute("aria-expanded", "false");
+            sentence.setAttribute("aria-controls", translation.id);
+          } else {
+            for (const name of ["role", "tabindex", "aria-expanded", "aria-controls"]) {
+              sentence.removeAttribute(name);
+            }
+          }
+        }
+        article.querySelectorAll("mark.is-pending").forEach(setRemovalControl);
+      }
+
+      function setRemovalControl(mark) {
+        if (mark.classList.contains("is-pending") && !isTranslating()) {
+          mark.setAttribute("role", "button");
+          mark.tabIndex = 0;
+          mark.setAttribute("aria-label", "Remove highlight: " + mark.textContent);
+        } else {
+          mark.removeAttribute("role");
+          mark.removeAttribute("tabindex");
+          mark.removeAttribute("aria-label");
+        }
+      }
+
+      // In this HTML preview, local time stands in for the server's 60-second window.
+      function allowCorrection(marks) {
+        const deadline = Date.now() + 60_000;
+        const timer = setTimeout(() => {
+          for (const mark of marks) {
+            mark.classList.remove("is-pending");
+            setRemovalControl(mark);
+            mark.onclick = null;
+          }
+        }, 60_000);
+        for (const mark of marks) {
+          mark.classList.add("is-pending");
+          setRemovalControl(mark);
+          mark.onclick = () => {
+            if (isTranslating() || Date.now() >= deadline) return;
+            clearTimeout(timer);
+            for (const part of marks) part.replaceWith(document.createTextNode(part.textContent));
+            updateAction();
+          };
+        }
+      }
+
+      function highlightSelection() {
+        if (isTranslating()) return;
+        const selection = window.getSelection();
+        if (!selection.rangeCount || !selection.toString().trim()) return;
+        const range = selection.getRangeAt(0);
+        if (!article.contains(range.commonAncestorContainer)) return;
+        if ([...article.querySelectorAll("mark")].some(mark => range.intersectsNode(mark))) return;
+
+        // A phrase can span multiple inline sentence elements.
+        const walker = document.createTreeWalker(article, NodeFilter.SHOW_TEXT);
+        const parts = [];
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          if (!range.intersectsNode(node) || !node.parentElement.closest("[data-hu]")) continue;
+          const part = document.createRange();
+          part.selectNodeContents(node);
+          if (range.startContainer === node) part.setStart(node, range.startOffset);
+          if (range.endContainer === node) part.setEnd(node, range.endOffset);
+          if (!part.collapsed) parts.push(part);
+        }
+        if (!parts.length) return;
+        selection.removeAllRanges();
+        const marks = parts.map(part => {
+          const mark = document.createElement("mark");
+          part.surroundContents(mark);
+          return mark;
+        });
+        allowCorrection(marks);
+        updateAction();
+      }
+
+      modes.addEventListener("change", changeMode);
+      article.addEventListener("pointerup", highlightSelection);
+      article.addEventListener("keyup", highlightSelection);
+      article.addEventListener("click", (event) => {
+        if (!isTranslating()) return;
+        const sentence = event.target.closest("[data-hu]");
+        if (sentence) showTranslation(sentence === activeSentence ? null : sentence);
+      });
+      article.addEventListener("keydown", (event) => {
+        if (event.target.matches('[role="button"]') && (event.key === "Enter" || event.key === " ")) {
+          event.preventDefault();
+          event.target.click();
+        }
+      });
+
+      bubble.addEventListener("click", () => {
+        activeSentence?.focus({ preventScroll: true });
+        showTranslation(null);
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && activeSentence) bubble.click();
+      });
+      // Use click, so a touch scroll that starts in a side margin leaves the bubble open.
+      document.querySelector(".reading-page").addEventListener("click", (event) => {
+        if (!activeSentence || !event.detail || event.target.closest("button, label")) return;
+        const bounds = article.getBoundingClientRect();
+        if (event.clientX < bounds.left || event.clientX > bounds.right) showTranslation(null);
+      });
+
+      if (preview === "#empty") {
+        article.querySelectorAll("mark").forEach(mark => mark.replaceWith(mark.textContent));
+      }
+      if (preview === "#selected") modes.querySelector('[value="highlight"]').checked = true;
+      changeMode();
+      updateAction();
+      article.querySelectorAll("mark.is-pending").forEach(mark => allowCorrection([mark]));
+      if (preview === "#translated") showTranslation(sentences[1]);
     </script>
   </body>
 </html>

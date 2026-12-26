@@ -103,21 +103,21 @@ The highlight object structure, offset convention, relationship to queued cards,
 
 #### Sentence-aligned translations
 
-The AI generates the translation with the complete reading as context and returns one entry for each source sentence in source order:
+The AI translates each sentence into [Hungarian](../content-generation/02-reading-generation.md#automatic-generation) using the full reading as context. It returns one entry per sentence in source order:
 
 ```json
 [
   {
     "start": 0,
-    "end": 82,
-    "translation": "The complete translation of the source sentence."
+    "end": 52,
+    "translation": "Szombat reggel Léa elmegy a környékbeli piacra."
   }
 ]
 ```
 
 `start` is the position of the sentence's first character in `readings.text`, and `end` is the exclusive end position. These fields use the same offset convention as highlights. They identify the static sentence segment, so no additional translation ID is required.
 
-Before saving the result, the server checks that the offsets are in order, do not overlap, and stay within the reading text. Each sentence must have a non-empty translation. The Reading view uses the selected text position to look up the saved sentence translation.
+Before saving the result, the server checks that the offsets are in order, do not overlap, and stay within the reading text. Each sentence must have a non-empty translation. The Reading view uses the tapped character’s offset to display the [matching sentence translation](04-reading-page.md#translating-a-sentence).
 
 ### Reading statuses
 

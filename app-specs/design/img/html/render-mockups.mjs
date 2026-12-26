@@ -12,6 +12,7 @@ const pages = [
   ["start-page.html", "start-page-home-mockup.png"],
   ["reading.html", "reading-view-empty-html.png", "#empty"],
   ["reading.html", "reading-view-html.png", "#selected"],
+  ["reading.html", "reading-view-translated-html.png", "#translated"],
   ["create-cards.html", "create-cards-view.png"],
   ["create-cards.html", "create-cards-unfiltered.png", "#unfiltered"],
   ["create-cards.html", "create-cards-unfiltered-translated.png", "#unfiltered-translated"],

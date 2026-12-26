@@ -39,7 +39,10 @@
 <p align="center">
   <img src="design/img/reading-view-empty-html.png" alt="Reading view without selections, showing Discard article" width="32%">
   <img src="design/img/reading-view-html.png" alt="Reading view with selections, showing Finish reading" width="32%">
+  <img src="design/img/reading-view-translated-html.png" alt="Translate mode with a French sentence and its Hungarian translation" width="32%">
 </p>
+
+[Translate](design/img/html/reading.html#empty) · [Highlight](design/img/html/reading.html#selected) · [Sentence translation](design/img/html/reading.html#translated)
 
 <details>
 <summary>Earlier reading mockups</summary>

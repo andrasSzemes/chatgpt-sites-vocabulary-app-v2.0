@@ -5,13 +5,17 @@ This directory is the editable design source for the Reading and Card List flows
 ## Views
 
 - [`start-page.html`](start-page.html): localized slogan and seven language flags that open the topic overview;
-- [`reading.html`](reading.html): focused reading view with empty and selected-expression action states;
+- [`reading.html`](reading.html): [Translate mode](reading.html#empty), [Highlight mode](reading.html#selected), and a [sentence with its Hungarian translation](reading.html#translated);
 - [`create-cards.html`](create-cards.html): B2 cards with the second card translated. The mixed-level previews show [all translations hidden](create-cards.html#unfiltered), [the first card translated](create-cards.html#unfiltered-translated), or [two removable and two final selections](create-cards.html#unfiltered-selections). The [filtered preview](create-cards.html#filtered) shows B1 and B2 cards with translations closed and no extra selections.
 - [`create-cards-filter-selector.html`](create-cards-filter-selector.html): earlier full-page Create Cards difficulty filter.
 - [`create-cards-topic-selector.html`](create-cards-topic-selector.html): earlier full-page topic selector.
 - [`reading-manager.html`](reading-manager.html): shared topic overview for readings and cards, [creating a topic](reading-manager.html#new-topic) and [editing a topic](reading-manager.html#edit-topic), reading lists, and generation requests.
 
 The pages can be opened directly in a browser. Reading selection and generation are handled by the Reading Library, while the opened Reading view displays its level and topic as fixed metadata.
+
+In **Translate** mode, tap any sentence to see its Hungarian translation. Tap the bubble, the same sentence, or either side margin to return to the reading actions.
+
+In **Highlight** mode, select a phrase to try the 60-second correction period. The mockup uses local selections and sample translations. Reloading the page resets the example.
 
 The topic mockup keeps new topics and edits in the current browser tab. Closing the tab clears those changes.
 
@@ -34,6 +38,7 @@ The renderer uses a local Chrome or Chromium installation and writes these files
 - `start-page-home-mockup.png`;
 - `reading-view-empty-html.png`;
 - `reading-view-html.png`;
+- `reading-view-translated-html.png`;
 - `create-cards-view.png`;
 - `create-cards-unfiltered.png`;
 - `create-cards-unfiltered-translated.png`;
@@ -57,7 +62,7 @@ Do not edit these PNG files directly. Update the HTML or shared CSS and regenera
 - `css/tokens.css`: shared font declarations, colors, dimensions, and spacing values;
 - `css/components.css`: shared page, close control, and action-button rules;
 - `css/start-page.css`: slogan, circular language layout, selection prompt, and footer;
-- `css/views.css`: layout rules for the focused Reading view;
+- `css/views.css`: reading layout, mode switch, sentence highlight, and translation bubble;
 - `css/create-cards.css`: layout and component rules for the Card list view;
 - `css/create-cards-filter.css`: full-page Card list difficulty-filter rules;
 - `css/reading-manager.css`: topic inventory, pencil buttons, topic form, available-reading selection, and level-management modal;

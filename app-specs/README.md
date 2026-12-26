@@ -17,7 +17,7 @@ This directory contains the product decisions, user flows, shared application be
    Covers the reading list, difficulty filters, in-progress readings, and reading statuses.
 
 5. **[Reading and Expression Discovery Flow](pages/04-reading-page.md)**
-   Covers reading actions and how the app saves and restores highlights.
+   Covers sentence translations, expression highlights, and reading actions.
 
 6. **[Card List Flow](pages/05-card-list-page.md)**
    Covers card order, difficulty filters, translations, and card actions.

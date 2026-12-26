@@ -1,24 +1,24 @@
 # Topic Page
 
 <p align="center">
-  <img src="img/reading-manager.png" alt="Choose a topic with Read an article selected and reading counts by topic" width="36%">
-  <img src="img/reading-manager-cards.png" alt="Choose a topic with Card list selected and card counts by topic" width="36%">
+  <img src="../design/img/reading-manager.png" alt="Choose a topic with Read an article selected and reading counts by topic" width="36%">
+  <img src="../design/img/reading-manager-cards.png" alt="Choose a topic with Card list selected and card counts by topic" width="36%">
 </p>
 
-**Choose a topic** opens after the learner selects a language on the [Start Page](02-start-page.md). It shows the readings and cards for that language by topic. **X** returns to the Start Page.
+**Choose a topic** opens after the learner selects a language on the [Start Page](01-start-page.md). It shows the readings and cards for that language by topic. **X** returns to the Start Page.
 
 ## Choosing an activity
 
 Switching activities updates the counts for every topic. Click a topic row to open the selected activity.
 
-- **Read an article** opens the [Reading Library](04-reading-library.md) for the topic. If the list is empty, the learner can request new readings there.
-- [**Card list**](06-card-list-flow.md) opens the topic’s available cards with the saved difficulty filters.
+- **Read an article** opens the [Reading Library](03-library-page.md) for the topic. If the list is empty, the learner can request new readings there.
+- [**Card list**](05-card-list-page.md) opens the topic’s available cards with the saved difficulty filters.
 
 Closing either view returns to **Choose a topic** with the same activity selected.
 
 ## Topic counts
 
-Each row counts [readings](04-reading-library.md#reading-statuses) or [cards](09-version-2-data-design.md#card-lifecycle) across all CEFR levels for the selected language and topic.
+Each row counts [readings](03-library-page.md#reading-statuses) or [cards](../02-version2.0-data-design.md#card-lifecycle) across all CEFR levels for the selected language and topic.
 
 | Column | Read an article | Card list |
 | --- | --- | --- |
@@ -26,9 +26,9 @@ Each row counts [readings](04-reading-library.md#reading-statuses) or [cards](09
 | **Preparing** | Readings waiting for generation or being generated | Cards waiting for generation or being generated |
 | **Available** | Readings the learner can open or resume (`ai_completed`) | Cards ready for review (`ai_completed`) |
 
-**Preparing** includes `ai_pending` and `ai_processing` records. A new selection counts immediately, including during the [60-second correction period](08b-card-generation.md#when-generation-can-start). Regenerating a card returns it to **Preparing**. Records leave this count when generation succeeds or fails with `ai_failed`.
+**Preparing** includes `ai_pending` and `ai_processing` records. A new selection counts immediately, including during the [60-second correction period](../content-generation/03-card-generation.md#when-generation-can-start). Regenerating a card returns it to **Preparing**. Records leave this count when generation succeeds or fails with `ai_failed`.
 
-Under **Card list**, three available B1 cards for *maison* add three to both **Available** and the [B1 filter count](06-card-list-flow.md#difficulty-filters).
+Under **Card list**, three available B1 cards for *maison* add three to both **Available** and the [B1 filter count](05-card-list-page.md#difficulty-filters).
 
 ### Loading and ordering topics
 
@@ -44,7 +44,7 @@ All supported languages share the same 18 language-exam topics. This helps the l
 
 The catalog lives in application code. Learners can choose from these topics. Adding, renaming, or removing one requires a code change. D1 needs no `topics` table or seed records.
 
-Readings, cards, generation requests, and [application state](07-application-state.md) share the stored keys. The frontend can translate the labels without changing those keys.
+Readings, cards, generation requests, and [application state](../03-application-state.md) share the stored keys. The frontend can translate the labels without changing those keys.
 
 | Display label | Stored key |
 | --- | --- |
@@ -69,4 +69,4 @@ Readings, cards, generation requests, and [application state](07-application-sta
 
 ## Visual design
 
-See [Topic Page visual design](visual/03-topic-page-visual.md) for the switch, column layout, and scrolling behavior.
+See [Topic Page visual design](../design/03-topic-page-visual.md) for the switch, column layout, and scrolling behavior.

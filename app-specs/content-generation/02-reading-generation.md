@@ -4,12 +4,12 @@
 
 <p align="center">
   <img
-    src="img/reading-manager-modal-empty.png"
+    src="../design/img/reading-manager-modal-empty.png"
     alt="Reading inventory without new generation requests"
     width="42%"
   >
   <img
-    src="img/reading-manager-modal.png"
+    src="../design/img/reading-manager-modal.png"
     alt="Reading inventory with new generation requests"
     width="42%"
   >
@@ -17,7 +17,7 @@
 
 ## Purpose
 
-Reading Generation lets the learner request additional readings for one topic and one or more CEFR levels. It opens from the **Prepare new readings** action in the [Reading Library](04-reading-library.md) and inherits the selected target language and topic.
+Reading Generation lets the learner request additional readings for one topic and one or more CEFR levels. It opens from the **Prepare new readings** action in the [Reading Library](../pages/03-library-page.md) and inherits the selected target language and topic.
 
 ## Per-topic generation inventory
 
@@ -40,7 +40,7 @@ Closing **Prepare new readings** returns to the same full-screen reading list wi
 
 On submission, the server creates one `ai_pending` row in `readings` for every requested reading. Each row starts with the selected target language, topic, and CEFR level. The new rows appear in **Generating** when the inventory refreshes.
 
-A Work batch holds up to ten readings, including at most one retry. After the server checks the result, it saves the title, text, and sentence translations in the same row and sets its status to `ai_completed`. See [Automatic AI Generation Flow](08-automatic-ai-generation-flow.md).
+A Work batch holds up to ten readings, including at most one retry. After the server checks the result, it saves the title, text, and sentence translations in the same row and sets its status to `ai_completed`. See [Automatic AI Generation Flow](01-automatic-ai-generation-flow.md).
 
 If a reading moves to `ai_failed`, the server keeps the row and its last error for review. The reading drops out of **Generating**. The first version shows neither a failure message nor a retry action. We will review actual failures before deciding what to show.
 
@@ -94,9 +94,9 @@ A generated reading can be a short story, personal account, situational descript
 
 ## Related documentation
 
-- [Topic Page](03-topic-page.md#topic-catalog) defines the shared topic catalog.
-- [Reading Library](04-reading-library.md) defines reading selection, the `readings` table, and reading statuses.
-- [Automatic AI Generation Flow](08-automatic-ai-generation-flow.md) defines the shared durable background-processing pattern.
-- [Reading Generation Visual Design](visual/08a-reading-generation-visual.md) defines the inventory layout and interaction states.
+- [Topic Page](../pages/02-topic-page.md#topic-catalog) defines the shared topic catalog.
+- [Reading Library](../pages/03-library-page.md) defines reading selection, the `readings` table, and reading statuses.
+- [Automatic AI Generation Flow](01-automatic-ai-generation-flow.md) defines the shared durable background-processing pattern.
+- [Reading Generation Visual Design](../design/08a-reading-generation-visual.md) defines the inventory layout and interaction states.
 
-The HTML and CSS source for both mockups is [`img/html/reading-manager.html`](img/html/reading-manager.html). The PNG files are generated previews and should not be edited directly.
+The HTML and CSS source for both mockups is [`../design/img/html/reading-manager.html`](../design/img/html/reading-manager.html). The PNG files are generated previews and should not be edited directly.

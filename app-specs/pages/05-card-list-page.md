@@ -1,36 +1,36 @@
 # Card List Flow
 
 <p align="center">
-  <img src="img/create-cards-unfiltered.png" alt="Card list with all levels visible and all translations hidden" width="32%">
-  <img src="img/create-cards-unfiltered-translated.png" alt="Card list with no active difficulty filters and translations visible only on the first card" width="32%">
+  <img src="../design/img/create-cards-unfiltered.png" alt="Card list with all levels visible and all translations hidden" width="32%">
+  <img src="../design/img/create-cards-unfiltered-translated.png" alt="Card list with no active difficulty filters and translations visible only on the first card" width="32%">
 </p>
 
 <p align="center">
-  <img src="img/create-cards-unfiltered-selections.png" alt="Unfiltered card list with translations hidden, two gray selections and two blue selections" width="32%">
-  <img src="img/create-cards-filtered.png" alt="Card list with only B1 and B2 selected, translations hidden and no additional highlights" width="32%">
+  <img src="../design/img/create-cards-unfiltered-selections.png" alt="Unfiltered card list with translations hidden, two gray selections and two blue selections" width="32%">
+  <img src="../design/img/create-cards-filtered.png" alt="Card list with only B1 and B2 selected, translations hidden and no additional highlights" width="32%">
 </p>
 
-The card list lets learners review generated cards, collect new expressions, and save accepted cards to Anki. The [design rationale](01-version-2-design-rationale.md) explains why generation runs in the background. The [card data model](09-version-2-data-design.md) defines the stored fields and status changes.
+The card list lets learners review generated cards, collect new expressions, and save accepted cards to Anki. The [design rationale](../01-version2.0-design-rationale.md) explains why generation runs in the background. The [card data model](../02-version2.0-data-design.md) defines the stored fields and status changes.
 
 ## Opening a card list
 
-The topic selected on the [Topic Page](03-topic-page.md) appears directly below **Card list**, in the same style as the metadata below a reading title. Each card shows its own CEFR level. **X** returns to the Topic Page with **Card list** selected.
+The topic selected on the [Topic Page](02-topic-page.md) appears directly below **Card list**, in the same style as the metadata below a reading title. Each card shows its own CEFR level. **X** returns to the Topic Page with **Card list** selected.
 
 ## Restoring cards
 
-The app saves the selected topic key in [application state](07-application-state.md) as `cards_topic`. The app applies the saved difficulty levels from `cards_filter` and restores eligible cards from `cards_actual` in their saved order. Only cards that match the selected language, topic, and filters appear in the study area.
+The app saves the selected topic key in [application state](../03-application-state.md) as `cards_topic`. The app applies the saved difficulty levels from `cards_filter` and restores eligible cards from `cards_actual` in their saved order. Only cards that match the selected language, topic, and filters appear in the study area.
 
 ## Selecting expressions
 
 The pencil button above the card list controls text selection across all visible cards. It uses the same 48 × 48 px circle as the translation button. Selection starts off. Tap the pencil to turn it on. The hint asks the learner to highlight a word or phrase in an example sentence. Tap it again to turn selection off.
 
-Selecting a phrase in the example sentence creates a [separate card](08b-card-generation.md) with its own [source context](09-version-2-data-design.md#source-context-snapshot). The current card remains available during generation.
+Selecting a phrase in the example sentence creates a [separate card](../content-generation/03-card-generation.md) with its own [source context](../02-version2.0-data-design.md#source-context-snapshot). The current card remains available during generation.
 
 The pale yellow highlight marks the card’s own expression at `[focus_start, focus_end)`. When the learner reopens the card, only this highlight appears. Earlier selections from the example continue through generation independently.
 
 ## Completed cards and study order
 
-The six difficulty filters sit above the study area. When a card reaches `ai_completed`, it becomes eligible for display. The app updates the occurrence count for its normalized expression and keeps the current cards in place while [background generation](08-automatic-ai-generation-flow.md) continues.
+The six difficulty filters sit above the study area. When a card reaches `ai_completed`, it becomes eligible for display. The app updates the occurrence count for its normalized expression and keeps the current cards in place while [background generation](../content-generation/01-automatic-ai-generation-flow.md) continues.
 
 The study area follows a deterministic oldest-first order:
 
@@ -69,7 +69,7 @@ The learner sees:
 
 Each card has one translation button to the left of the expression. Tap it to show both stored translations. Tap it again to hide both. Each card keeps its own translation state.
 
-The active translation button and the active pencil use the same blue background and white icon as a selected level filter. The top row shows all levels with translations hidden on the left and the first card translated on the right. The bottom row shows [two gray and two blue selections](08b-card-generation.md#highlight-colors) on the left and only the **B1** and **B2** filters active on the right.
+The active translation button and the active pencil use the same blue background and white icon as a selected level filter. The top row shows all levels with translations hidden on the left and the first card translated on the right. The bottom row shows [two gray and two blue selections](../content-generation/03-card-generation.md#highlight-colors) on the left and only the **B1** and **B2** filters active on the right.
 
 The expression translation appears below the expression. The example sentence spans the full width of the card’s content area. A thin line separates the sentence from its translation below. Both translations use the same text size as the example sentence.
 

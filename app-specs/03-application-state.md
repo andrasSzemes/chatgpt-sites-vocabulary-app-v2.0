@@ -4,20 +4,20 @@
 
 Selecting a language on the Start Page opens **Choose a topic**. The learner chooses an activity and a topic. The application then restores the matching reading or card state for the selected language.
 
-This is a cross-cutting application concern because restoration affects the Start Page, the reading flow, the card workflow, and the data model. It is therefore documented separately rather than treated as a future idea in `10-next-plans.md`.
+This is a cross-cutting application concern because restoration affects the Start Page, the reading flow, the card workflow, and the data model. It is therefore documented separately rather than treated as a future idea in `04-next-plans.md`.
 
 ## Documentation ownership
 
 | Document | Responsibility |
 | --- | --- |
-| `07-application-state.md` | Defines the single persisted application-state record, its columns, and how each view restores them. |
-| `02-start-page.md` | Describes the global, persistent target-language selection. |
-| [Topic Page](03-topic-page.md) | Defines the shared activity switch, topic catalog, and topic counts. |
-| [Reading Library](04-reading-library.md) | Defines how the learner opens a reading from the selected topic. |
-| `05-reading-flow.md` | Describes restoring the last reading level, topic, and active reading. |
-| `06-card-list-flow.md` | Describes restoring the last card topic, level filter, and active card set in the learner-facing Card list workflow. |
-| `08-automatic-ai-generation-flow.md` | Defines the shared durable background-generation pattern. |
-| `09-version-2-data-design.md` | Defines the card schema, AI-assigned difficulty, live counting queries, and card-specific generation configuration. |
+| `03-application-state.md` | Defines the single persisted application-state record, its columns, and how each view restores them. |
+| `pages/01-start-page.md` | Describes the global, persistent target-language selection. |
+| [Topic Page](pages/02-topic-page.md) | Defines the shared activity switch, topic catalog, and topic counts. |
+| [Reading Library](pages/03-library-page.md) | Defines how the learner opens a reading from the selected topic. |
+| `pages/04-reading-page.md` | Describes restoring the last reading level, topic, and active reading. |
+| `pages/05-card-list-page.md` | Describes restoring the last card topic, level filter, and active card set in the learner-facing Card list workflow. |
+| `content-generation/01-automatic-ai-generation-flow.md` | Defines the shared durable background-generation pattern. |
+| `02-version2.0-data-design.md` | Defines the card schema, AI-assigned difficulty, live counting queries, and card-specific generation configuration. |
 
 The feature-specific documents describe the user experience. This document remains the source of truth for the shared persistence and restoration rules.
 
@@ -65,7 +65,7 @@ The card workflow preserves:
 
 The difficulty filter saves the selected CEFR levels in `cards_filter`. It starts as an empty list, which shows cards at every level. The server validates that each entry is a distinct value from `A1` through `C2`.
 
-When a card reopens, the example shows only its [focus expression](06-card-list-flow.md#selecting-expressions). Additional highlights from that example last for the current visit. Each new card created from a selection keeps its own generation state.
+When a card reopens, the example shows only its [focus expression](pages/05-card-list-page.md#selecting-expressions). Additional highlights from that example last for the current visit. Each new card created from a selection keeps its own generation state.
 
 ## Unified application-state table
 
@@ -115,7 +115,7 @@ The two lists have their own columns. `cards_filter` stores levels such as `["A1
 ["card-104", "card-112", "card-119"]
 ```
 
-`reading_topic` and `cards_topic` store keys from the [shared topic catalog](03-topic-page.md#topic-catalog). The server validates both keys against the same application enum.
+`reading_topic` and `cards_topic` store keys from the [shared topic catalog](pages/02-topic-page.md#topic-catalog). The server validates both keys against the same application enum.
 
 The array order preserves the order of the cards in the restored study view. Application code must validate that the stored value is an array of strings and handle IDs that no longer refer to an available card. Because the IDs are inside a TEXT value, D1 cannot enforce a normal foreign key for each array element.
 

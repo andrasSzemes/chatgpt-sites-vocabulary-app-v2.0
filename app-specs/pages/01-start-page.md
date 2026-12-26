@@ -2,7 +2,7 @@
 
 <p align="center">
   <img
-    src="img/start-page-home-mockup.gif"
+    src="../design/img/start-page-home-mockup.gif"
     alt="Seven flags moving in a circle as the highlighted language and slogan change every four seconds"
     width="500"
   >
@@ -12,4 +12,4 @@
 
 The flags move slowly around a circle. Every four seconds, the page highlights the next flag and displays the slogan in that language. Each language name stays horizontal below its flag.
 
-Tap any flag or its label to set the target language and open [**Choose a topic**](03-topic-page.md). The application supports French, English, German, Hungarian, Spanish, Italian, and Dutch.
+Tap any flag or its label to set the target language and open [**Choose a topic**](02-topic-page.md). The application supports French, English, German, Hungarian, Spanish, Italian, and Dutch.

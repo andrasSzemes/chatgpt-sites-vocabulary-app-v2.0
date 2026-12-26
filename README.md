@@ -17,28 +17,28 @@ Version 2 moves AI generation into a periodic background process. Expressions ar
 
 The design is documented across these layers:
 
-- [Vocabulary App 2.0 design rationale](app-design/01-version-2-design-rationale.md) explains the first-version experience and the decisions behind version 2;
-- [Topic Page](app-design/03-topic-page.md) covers activity selection and topic counts for readings and cards;
-- [Card List flow](app-design/06-card-list-flow.md) covers card order, difficulty filters, and card actions;
-- [Card generation](app-design/08b-card-generation.md) covers expression selection, removal, and the 60-second wait before generation;
-- [Automatic AI generation flow](app-design/08-automatic-ai-generation-flow.md) defines the shared durable background-processing pattern;
-- [Card data model and background generation](app-design/09-version-2-data-design.md) defines the card schema, lifecycle, queries, and domain-specific generation rules.
+- [Vocabulary App 2.0 design rationale](app-specs/01-version2.0-design-rationale.md) explains the first-version experience and the decisions behind version 2;
+- [Topic Page](app-specs/pages/02-topic-page.md) covers activity selection and topic counts for readings and cards;
+- [Card List flow](app-specs/pages/05-card-list-page.md) covers card order, difficulty filters, and card actions;
+- [Card generation](app-specs/content-generation/03-card-generation.md) covers expression selection, removal, and the 60-second wait before generation;
+- [Automatic AI generation flow](app-specs/content-generation/01-automatic-ai-generation-flow.md) defines the shared durable background-processing pattern;
+- [Card data model and background generation](app-specs/02-version2.0-data-design.md) defines the card schema, lifecycle, queries, and domain-specific generation rules.
 
 ### Mockups
 
 <p align="center">
   <img
-    src="app-design/img/start-page-home-mockup.gif"
+    src="app-specs/design/img/start-page-home-mockup.gif"
     alt="Seven flags moving in a circle as the highlighted language and slogan change every four seconds"
     width="32%"
   >
   <img
-    src="app-design/img/reading-manager.png"
+    src="app-specs/design/img/reading-manager.png"
     alt="Choose a topic with Read an article selected"
     width="32%"
   >
   <img
-    src="app-design/img/reading-manager-reading-list.png"
+    src="app-specs/design/img/reading-manager-reading-list.png"
     alt="Available readings for one topic"
     width="32%"
   >
@@ -46,12 +46,12 @@ The design is documented across these layers:
 
 <p align="center">
   <img
-    src="app-design/img/reading-view-html.png"
+    src="app-specs/design/img/reading-view-html.png"
     alt="Article reading and expression discovery view"
     width="32%"
   >
   <img
-    src="app-design/img/create-cards-view.png"
+    src="app-specs/design/img/create-cards-view.png"
     alt="Card list study view"
     width="32%"
   >
@@ -90,12 +90,12 @@ ChatGPT Work ── MCP tool ──┘
 - [Sites hosting manifest and its variants](gathered-knowledge/sites-hosting-json.md)
 - [Minimal Cloudflare Worker for ChatGPT Sites](gathered-knowledge/minimal-cloudflare-worker.md)
 - [Cloudflare D1: concepts, SQL, indexes, and migrations](gathered-knowledge/cloudflare-d1.md)
-- [Vocabulary App 2.0 design rationale](app-design/01-version-2-design-rationale.md)
-- [Topic Page](app-design/03-topic-page.md)
-- [Card List flow](app-design/06-card-list-flow.md)
-- [Card generation](app-design/08b-card-generation.md)
-- [Automatic AI generation flow](app-design/08-automatic-ai-generation-flow.md)
-- [Card data model and background generation](app-design/09-version-2-data-design.md)
+- [Vocabulary App 2.0 design rationale](app-specs/01-version2.0-design-rationale.md)
+- [Topic Page](app-specs/pages/02-topic-page.md)
+- [Card List flow](app-specs/pages/05-card-list-page.md)
+- [Card generation](app-specs/content-generation/03-card-generation.md)
+- [Automatic AI generation flow](app-specs/content-generation/01-automatic-ai-generation-flow.md)
+- [Card data model and background generation](app-specs/02-version2.0-data-design.md)
 - [MCP structure: protocol, servers, and tools](gathered-knowledge/mcp/mcp-structure.md)
 - [MCP Events structure: subscriptions and delivery](gathered-knowledge/mcp/mcp-events-structure.md)
 - [General ChatGPT Work integration architecture](gathered-knowledge/chatgpt-worker-integration.md)

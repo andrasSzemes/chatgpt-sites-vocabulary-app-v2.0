@@ -1,6 +1,6 @@
 # Reading Generation Visual Design
 
-This document defines the visual presentation of [Reading Generation](../08a-reading-generation.md).
+This document defines the visual presentation of [Reading Generation](../content-generation/02-reading-generation.md).
 
 ## Per-topic generation inventory
 

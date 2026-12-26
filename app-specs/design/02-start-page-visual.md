@@ -2,13 +2,13 @@
 
 <p align="center">
   <img
-    src="../img/start-page-home-mockup.gif"
+    src="img/start-page-home-mockup.gif"
     alt="Seven flags moving in a circle as the highlighted language and slogan change every four seconds"
     width="500"
   >
 </p>
 
-This document defines the visual presentation of the [Start Page](../02-start-page.md). The HTML and CSS mockup is the source of truth for exact implementation values.
+This document defines the visual presentation of the [Start Page](../pages/01-start-page.md). The HTML and CSS mockup is the source of truth for exact implementation values.
 
 ## Typography
 
@@ -78,7 +78,7 @@ Every four seconds, the blue ring moves to the next flag in clockwise order. The
 
 The flags move very slowly clockwise at a constant speed. Each flag stays upright and its label stays horizontal underneath it. The slogan keeps its position above the circle. The prompt and footer stay in place.
 
-The [HTML mockup](../img/html/start-page.html) takes three minutes per revolution. The flags pause on hover or keyboard focus and resume from the same position. With reduced motion enabled, the flag positions stay fixed. The [static PNG](../img/start-page-home-mockup.png) shows the starting positions.
+The [HTML mockup](img/html/start-page.html) takes three minutes per revolution. The flags pause on hover or keyboard focus and resume from the same position. With reduced motion enabled, the flag positions stay fixed. The [static PNG](img/start-page-home-mockup.png) shows the starting positions.
 
 The GIF loops after 168 seconds. One revolution spans six complete language cycles, so the flags and slogan return to their starting positions together. Each language stays highlighted for four seconds.
 

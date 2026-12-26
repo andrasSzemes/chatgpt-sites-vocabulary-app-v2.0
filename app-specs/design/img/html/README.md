@@ -24,10 +24,10 @@ The PNG renderer below produces the static preview. The GIF is a separate export
 From the repository root, run:
 
 ```sh
-node app-design/img/html/render-mockups.mjs
+node app-specs/design/img/html/render-mockups.mjs
 ```
 
-The renderer uses a local Chrome or Chromium installation and writes these files to `app-design/img/`:
+The renderer uses a local Chrome or Chromium installation and writes these files to `app-specs/design/img/`:
 
 - `start-page-home-mockup.png`;
 - `reading-view-empty-html.png`;

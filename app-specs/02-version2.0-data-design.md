@@ -4,7 +4,7 @@
 
 This document defines the card data model and card-specific generation configuration that support Vocabulary App 2.0.
 
-The product decisions behind this model are documented in [Vocabulary App 2.0: Design Rationale](01-version-2-design-rationale.md). The learner-facing behavior is documented in [Card List Flow](06-card-list-flow.md).
+The product decisions behind this model are documented in [Vocabulary App 2.0: Design Rationale](01-version2.0-design-rationale.md). The learner-facing behavior is documented in [Card List Flow](pages/05-card-list-page.md).
 
 The technical objective is to keep study database-driven while AI generation runs asynchronously and recovers safely from delayed or failed Work tasks.
 
@@ -77,7 +77,7 @@ The initial table is intentionally wide. The priority is to capture every value 
 | `created_at` | Server-defined creation time, also used to derive the one-minute generation grace period. |
 | `updated_at` | Last state-change time. |
 
-`topic` uses the same [topic catalog](03-topic-page.md#topic-catalog) as `readings.topic`, `application_state.reading_topic`, and `application_state.cards_topic`. There is no `topics` lookup table. The server validates the stored key, while application code resolves its display label and any future localization.
+`topic` uses the same [topic catalog](pages/02-topic-page.md#topic-catalog) as `readings.topic`, `application_state.reading_topic`, and `application_state.cards_topic`. There is no `topics` lookup table. The server validates the stored key, while application code resolves its display label and any future localization.
 
 If the UI and Worker use JavaScript string indexes, `focus_start` and `focus_end` must use JavaScript UTF-16 code-unit offsets consistently. The server validates:
 
@@ -307,7 +307,7 @@ The server saves `expression_normalized` before setting `ai_completed`. It can b
 
 ## Card generation configuration
 
-Card generation follows the shared [Automatic AI Generation Flow](08-automatic-ai-generation-flow.md). This section defines only the card-specific inputs, outputs, validation, and selected lifecycle options.
+Card generation follows the shared [Automatic AI Generation Flow](content-generation/01-automatic-ai-generation-flow.md). This section defines only the card-specific inputs, outputs, validation, and selected lifecycle options.
 
 | Decision | Card configuration |
 | --- | --- |
@@ -317,13 +317,13 @@ Card generation follows the shared [Automatic AI Generation Flow](08-automatic-a
 | Item correlation | Card `id` |
 | Batch correlation | `worker_task_id`, which may use the MCP `eventId` |
 
-The shared [timeout and retry policy](08-automatic-ai-generation-flow.md#timeout-and-retries) applies to cards. The first version keeps `ai_failed` cards and their last errors for review. See [Topic counts](03-topic-page.md#topic-counts) for how the overview handles failures.
+The shared [timeout and retry policy](content-generation/01-automatic-ai-generation-flow.md#timeout-and-retries) applies to cards. The first version keeps `ai_failed` cards and their last errors for review. See [Topic counts](pages/02-topic-page.md#topic-counts) for how the overview handles failures.
 
 ### Card creation and grace period
 
 Selecting an expression creates one incomplete `ai_pending` card with its exact expression, bounded source snapshot, source offsets, language, topic, and server-defined timestamps. The generated fields start as `NULL`.
 
-The [selection rules](08b-card-generation.md#removing-a-selection) apply to both readings and existing cards. Withdrawing a selection deletes the new pending row. Deleting a [completed card](06-card-list-flow.md#delete-permanently) is a separate action.
+The [selection rules](content-generation/03-card-generation.md#removing-a-selection) apply to both readings and existing cards. Withdrawing a selection deletes the new pending row. Deleting a [completed card](pages/05-card-list-page.md#delete-permanently) is a separate action.
 
 ### Card-specific Work input
 
@@ -385,7 +385,7 @@ Pass the selected levels as a JSON array in the first parameter. An empty array 
 
 ### Calculate difficulty-filter counts
 
-The server counts each `ai_completed` card once per [difficulty level](06-card-list-flow.md#difficulty-filters) for the selected language and topic. Cards that share the same normalized expression count separately. The server calculates these totals from D1 on request.
+The server counts each `ai_completed` card once per [difficulty level](pages/05-card-list-page.md#difficulty-filters) for the selected language and topic. Cards that share the same normalized expression count separately. The server calculates these totals from D1 on request.
 
 ```sql
 SELECT
@@ -401,7 +401,7 @@ GROUP BY expression_difficulty;
 
 ### Remove a selection or delete a completed card
 
-To [withdraw a selection](08b-card-generation.md#removing-a-selection), bind the new card’s ID and the server time minus 60 seconds in the same unit as `created_at`. The strict comparison closes the removal window exactly when generation becomes eligible.
+To [withdraw a selection](content-generation/03-card-generation.md#removing-a-selection), bind the new card’s ID and the server time minus 60 seconds in the same unit as `created_at`. The strict comparison closes the removal window exactly when generation becomes eligible.
 
 ```sql
 DELETE FROM cards
@@ -410,9 +410,9 @@ WHERE id = ?
   AND created_at > ?;
 ```
 
-If no row matches, the server rejects the removal. For a [reading highlight](05-reading-flow.md#saved-highlight-persistence), the transaction must also remove the matching highlight object. Both changes succeed or fail together.
+If no row matches, the server rejects the removal. For a [reading highlight](pages/04-reading-page.md#saved-highlight-persistence), the transaction must also remove the matching highlight object. Both changes succeed or fail together.
 
-The [trash button in the card list](06-card-list-flow.md#delete-permanently) deletes only an `ai_completed` row and removes its ID from `cards_actual` in the same transaction.
+The [trash button in the card list](pages/05-card-list-page.md#delete-permanently) deletes only an `ai_completed` row and removes its ID from `cards_actual` in the same transaction.
 
 ### Add a completed card to the view
 
@@ -432,7 +432,7 @@ The server checks the selected offsets against the displayed source, extracts th
 
 ### Discard a card
 
-The `discarded` state preserves card history for review. The trash button uses [physical deletion](06-card-list-flow.md#delete-permanently).
+The `discarded` state preserves card history for review. The trash button uses [physical deletion](pages/05-card-list-page.md#delete-permanently).
 
 ## Summary
 

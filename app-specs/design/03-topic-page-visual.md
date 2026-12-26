@@ -1,6 +1,6 @@
 # Topic Page Visual Design
 
-The [Topic Page](../03-topic-page.md) uses the same layout for **Read an article** and **Card list**. The title and close button sit in one row with their centers at the same height.
+The [Topic Page](../pages/02-topic-page.md) uses the same layout for **Read an article** and **Card list**. The title and close button sit in one row with their centers at the same height.
 
 Both activities show the same instruction below the title.
 
@@ -18,4 +18,4 @@ TOPIC   FINISHED   PREPARING   AVAILABLE
 | **Preparing** | Muted blue |
 | **Available** | Dark gray |
 
-Both previews come from [the shared HTML mockup](../img/html/reading-manager.html). Open [the card preview](../img/html/reading-manager.html#cards) to see **Card list** selected.
+Both previews come from [the shared HTML mockup](img/html/reading-manager.html). Open [the card preview](img/html/reading-manager.html#cards) to see **Card list** selected.

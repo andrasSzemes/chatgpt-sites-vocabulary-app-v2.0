@@ -4,12 +4,12 @@
 
 <p align="center">
   <img
-    src="img/reading-manager-reading-list.png"
+    src="../design/img/reading-manager-reading-list.png"
     alt="Reading Library with multi-level filtering"
     width="32%"
   >
   <img
-    src="img/reading-manager-reading-list-empty.png"
+    src="../design/img/reading-manager-reading-list-empty.png"
     alt="Reading Library empty state with a Prepare new readings action"
     width="32%"
   >
@@ -17,11 +17,11 @@
 
 ## Available-reading selection
 
-The Reading Library shows the available readings for the topic selected on the [Topic Page](03-topic-page.md). Each row shows a title and its CEFR level. Opening a title saves the selected topic, active filters, and scroll position in client state.
+The Reading Library shows the available readings for the topic selected on the [Topic Page](02-topic-page.md). Each row shows a title and its CEFR level. Opening a title saves the selected topic, active filters, and scroll position in client state.
 
-Returning from a reading refreshes the list and restores the filters and scroll position. **X** returns to [Choose a topic](03-topic-page.md) with **Read an article** selected.
+Returning from a reading refreshes the list and restores the filters and scroll position. **X** returns to [Choose a topic](02-topic-page.md) with **Read an article** selected.
 
-**Prepare new readings** opens the [generation modal](08a-reading-generation.md) over the current list. Closing it preserves the selected topic, filters, and scroll position.
+**Prepare new readings** opens the [generation modal](../content-generation/02-reading-generation.md) over the current list. Closing it preserves the selected topic, filters, and scroll position.
 
 ### Difficulty filters
 
@@ -42,13 +42,13 @@ The CEFR filters determine which readings are included. Within the filtered resu
 
 ### No available readings
 
-When a topic has no readings with `ai_completed` status, the view provides a **Prepare new readings** action for the same topic. The request flow is defined in [Reading Generation](08a-reading-generation.md).
+When a topic has no readings with `ai_completed` status, the view provides a **Prepare new readings** action for the same topic. The request flow is defined in [Reading Generation](../content-generation/02-reading-generation.md).
 
 ## Initial database design
 
 The first implementation uses one `readings` table.
 
-- The app validates `topic` against the [shared topic catalog](03-topic-page.md#topic-catalog) and checks `target_language` and `difficulty_level` against the supported languages and CEFR levels. D1 stores all three as `TEXT`.
+- The app validates `topic` against the [shared topic catalog](02-topic-page.md#topic-catalog) and checks `target_language` and `difficulty_level` against the supported languages and CEFR levels. D1 stores all three as `TEXT`.
 - SQLite has no dedicated `ENUM` column type. Where database-level validation is useful, `CHECK` clauses enforce the allowed values.
 
 ### Readings table
@@ -100,7 +100,7 @@ CREATE TABLE readings (
 );
 ```
 
-The highlight object structure, offset convention, relationship to queued cards, and item-level update rules are documented with a concrete data example in [Saved highlight persistence](05-reading-flow.md#saved-highlight-persistence).
+The highlight object structure, offset convention, relationship to queued cards, and item-level update rules are documented with a concrete data example in [Saved highlight persistence](04-reading-page.md#saved-highlight-persistence).
 
 #### Sentence-aligned translations
 
@@ -140,11 +140,11 @@ D1 allows a maximum of **2,000,000 bytes (2 MB)** for a string, a `BLOB`, or an 
 
 This document defines the learner-facing Library behavior, complete `readings` table, and reading statuses. Related details remain in:
 
-- [Topic Page](03-topic-page.md) for the shared catalog and topic counts;
-- [Reading Generation](08a-reading-generation.md) for generation requests and generated-content requirements;
-- [Reading and Expression Discovery Flow](05-reading-flow.md) for reading content, actions, saved-highlight JSON, and highlight offsets;
-- [Automatic AI Generation Flow](08-automatic-ai-generation-flow.md) for incomplete records, guarded queue claims, Work correlation, and timeout recovery;
-- [Card Data Model and Background Generation](09-version-2-data-design.md) for card-specific fields and generation configuration;
-- [Application State and View Restoration](07-application-state.md) for the persisted global and view state.
+- [Topic Page](02-topic-page.md) for the shared catalog and topic counts;
+- [Reading Generation](../content-generation/02-reading-generation.md) for generation requests and generated-content requirements;
+- [Reading and Expression Discovery Flow](04-reading-page.md) for reading content, actions, saved-highlight JSON, and highlight offsets;
+- [Automatic AI Generation Flow](../content-generation/01-automatic-ai-generation-flow.md) for incomplete records, guarded queue claims, Work correlation, and timeout recovery;
+- [Card Data Model and Background Generation](../02-version2.0-data-design.md) for card-specific fields and generation configuration;
+- [Application State and View Restoration](../03-application-state.md) for the persisted global and view state.
 
-The HTML and CSS source for both mockups is [`img/html/reading-manager.html`](img/html/reading-manager.html). The PNG files are generated previews and should not be edited directly.
+The HTML and CSS source for both mockups is [`../design/img/html/reading-manager.html`](../design/img/html/reading-manager.html). The PNG files are generated previews and should not be edited directly.

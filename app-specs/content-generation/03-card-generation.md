@@ -1,14 +1,14 @@
 # Card Generation
 
 <p align="center">
-  <img src="img/create-cards-view.png" alt="Card list with pale yellow focus expressions, a removable gray selection on the first card and a blue selection ready for generation on the second" width="36%">
+  <img src="../design/img/create-cards-view.png" alt="Card list with pale yellow focus expressions, a removable gray selection on the first card and a blue selection ready for generation on the second" width="36%">
 </p>
 
-Selecting a word or phrase in a [reading](05-reading-flow.md#selecting-expressions) or a [card example](06-card-list-flow.md#selecting-expressions) creates a new card. Each selection has its own 60-second correction period. Both views use the same generation queue.
+Selecting a word or phrase in a [reading](../pages/04-reading-page.md#selecting-expressions) or a [card example](../pages/05-card-list-page.md#selecting-expressions) creates a new card. Each selection has its own 60-second correction period. Both views use the same generation queue.
 
 ## Selecting an expression
 
-The server saves the selected text and its [surrounding context](09-version-2-data-design.md#source-context-snapshot) in a new `ai_pending` card. It returns the card’s `id` and `created_at`. The client keeps the ID as `card_id` and uses `created_at` to determine the highlight color.
+The server saves the selected text and its [surrounding context](../02-version2.0-data-design.md#source-context-snapshot) in a new `ai_pending` card. It returns the card’s `id` and `created_at`. The client keeps the ID as `card_id` and uses `created_at` to determine the highlight color.
 
 The UI waits for the server to confirm the save before showing the highlight. This brief delay ensures the client has the card ID needed to undo the selection as soon as the highlight appears.
 
@@ -26,12 +26,12 @@ A short status label or interaction feedback also tells the learner whether they
 
 When the learner taps a gray highlight, the server checks that the new card is still `ai_pending` and less than 60 seconds old. If both conditions hold, the server deletes the new card row. The UI removes the highlight only after the server confirms deletion. If the correction period has expired, the highlight stays visible in blue.
 
-In a reading, the same operation removes the matching [saved highlight](05-reading-flow.md#saved-highlight-persistence). In the card list, the original card stays intact.
+In a reading, the same operation removes the matching [saved highlight](../pages/04-reading-page.md#saved-highlight-persistence). In the card list, the original card stays intact.
 
 ## When generation can start
 
 The server measures the 60 seconds from the new card’s `created_at`. The timer continues even when the learner closes the view or turns off the pencil.
 
-At 60 seconds, the highlight turns blue. The learner can no longer withdraw the selection, even if the job has yet to start. It stays `ai_pending` until the [background job](08-automatic-ai-generation-flow.md#claiming-work) picks it up in a batch. It then moves to `ai_processing`. Both states count toward [**Preparing**](03-topic-page.md#topic-counts).
+At 60 seconds, the highlight turns blue. The learner can no longer withdraw the selection, even if the job has yet to start. It stays `ai_pending` until the [background job](01-automatic-ai-generation-flow.md#claiming-work) picks it up in a batch. It then moves to `ai_processing`. Both states count toward [**Preparing**](../pages/02-topic-page.md#topic-counts).
 
 Once generation succeeds, the card becomes available in **Card list** for its topic and difficulty level.

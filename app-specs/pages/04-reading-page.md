@@ -4,12 +4,12 @@
 
 <p align="center">
   <img
-    src="img/reading-view-empty-html.png"
+    src="../design/img/reading-view-empty-html.png"
     alt="Reading view without selections and with Discard article available"
     width="36%"
   >
   <img
-    src="img/reading-view-html.png"
+    src="../design/img/reading-view-html.png"
     alt="Reading view with selections and with Finish reading available"
     width="36%"
   >
@@ -21,11 +21,11 @@ The learner chooses which expressions to turn into cards by highlighting them in
 
 ## Opening a reading
 
-On [**Choose a topic**](03-topic-page.md), select **Read an article**, choose a topic, and open a title from the [Reading Library](04-reading-library.md).
+On [**Choose a topic**](02-topic-page.md), select **Read an article**, choose a topic, and open a title from the [Reading Library](03-library-page.md).
 
 ## Selecting expressions
 
-The learner can select several words or phrases in a reading using touch or pencil input. [Card Generation](08b-card-generation.md) explains when each highlight appears, how to remove it, and when the system can process it.
+The learner can select several words or phrases in a reading using touch or pencil input. [Card Generation](../content-generation/03-card-generation.md) explains when each highlight appears, how to remove it, and when the system can process it.
 
 When the learner reopens an unfinished reading, the app restores the saved highlights and shows their current state.
 
@@ -34,7 +34,7 @@ When the learner reopens an unfinished reading, the app restores the saved highl
 The bottom action depends on the number of saved selections. Both actions return the learner to the previous view.
 
 - **Discard article** appears when the reading has no selections. It changes the reading’s status to `discarded`.
-- **Finish reading** appears when the reading has at least one selection. It changes the status to `finished`. Each selection already follows its own [generation schedule](08b-card-generation.md#when-generation-can-start).
+- **Finish reading** appears when the reading has at least one selection. It changes the status to `finished`. Each selection already follows its own [generation schedule](../content-generation/03-card-generation.md#when-generation-can-start).
 
 ## Saved highlight persistence
 
@@ -64,15 +64,15 @@ Each object stores the following values.
 - `id` identifies the highlight within the reading. The server returns it to the client as `highlight_id`.
 - `card_id` identifies the new card separately.
 - `expression` contains the exact selected text.
-- `start` and `end` mark the first included and first excluded positions in `readings.text`. The app uses the same [UTF-16 offsets](09-version-2-data-design.md#source-context-snapshot) when saving and restoring a highlight. The source text stays fixed so the range continues to match the expression.
+- `start` and `end` mark the first included and first excluded positions in `readings.text`. The app uses the same [UTF-16 offsets](../02-version2.0-data-design.md#source-context-snapshot) when saving and restoring a highlight. The source text stays fixed so the range continues to match the expression.
 
 **Adding a highlight.** The server creates the card and appends the highlight to the current array in one transaction. It returns `highlight_id`, `card_id`, and the card’s `created_at`.
 
-**Removing a highlight.** The client sends `reading_id`, `highlight_id`, and `card_id`. The server verifies that the highlight belongs to the reading and points to that card. If [removal is still allowed](08b-card-generation.md#removing-a-selection), it removes the matching object and deletes the card in one transaction.
+**Removing a highlight.** The client sends `reading_id`, `highlight_id`, and `card_id`. The server verifies that the highlight belongs to the reading and points to that card. If [removal is still allowed](../content-generation/03-card-generation.md#removing-a-selection), it removes the matching object and deletes the card in one transaction.
 
 Each change updates only the affected item in the latest stored array. Independent requests can run in parallel because the client never replaces the full array.
 
-**Restoring highlights.** When the learner reopens the reading, the server returns each highlight with the matching card’s status and `created_at`. The UI uses these values to restore the [highlight colors](08b-card-generation.md#highlight-colors).
+**Restoring highlights.** When the learner reopens the reading, the server returns each highlight with the matching card’s status and `created_at`. The UI uses these values to restore the [highlight colors](../content-generation/03-card-generation.md#highlight-colors).
 
 ## Style notes
 
@@ -92,4 +92,4 @@ Once a reading is opened, its CEFR level and topic are immutable properties of t
 
 ### Shared palette
 
-Reading and Card list share the same [highlight colors](08b-card-generation.md#highlight-colors). Both views use muted blue (`#3F6FAE`) for active controls, near-white surfaces, thin slate-gray borders, and subtle shadows.
+Reading and Card list share the same [highlight colors](../content-generation/03-card-generation.md#highlight-colors). Both views use muted blue (`#3F6FAE`) for active controls, near-white surfaces, thin slate-gray borders, and subtle shadows.

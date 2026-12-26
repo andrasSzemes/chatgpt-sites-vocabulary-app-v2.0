@@ -1,6 +1,6 @@
 # Reading Library Visual Design
 
-This document defines the visual presentation of the [Reading Library](../04-reading-library.md).
+This document defines the visual presentation of the [Reading Library](../pages/03-library-page.md).
 
 ## Available-reading selection
 

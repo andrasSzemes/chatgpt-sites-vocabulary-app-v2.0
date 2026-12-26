@@ -21,7 +21,7 @@ The learner chooses which expressions to turn into cards by highlighting them in
 
 ## Opening a reading
 
-On **Choose a topic**, select **Read an article**, choose a topic, and open a title from the [Reading Library](03-reading-library.md).
+On **Choose a topic**, select **Read an article**, choose a topic, and open a title from the [Reading Library](04-reading-library.md).
 
 ## Selecting expressions
 

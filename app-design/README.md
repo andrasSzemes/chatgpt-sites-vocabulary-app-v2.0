@@ -10,10 +10,10 @@ This directory contains the product decisions, user flows, shared application be
 2. **[Start Page](02-start-page.md)**
    Describes how selecting a target language opens the topic overview.
 
-3. **[Reading Library](03-reading-library.md)**
-   Defines the fixed topic catalog, topic-level counts, and available-reading selection.
+<!-- Keep the list numbers aligned with the file prefixes after 02. -->
 
-<!-- Keep the list numbers aligned with the file prefixes after 03. -->
+4. **[Reading Library](04-reading-library.md)**
+   Defines the fixed topic catalog, topic-level counts, and available-reading selection.
 
 5. **[Reading and Expression Discovery Flow](05-reading-flow.md)**
    Covers reading actions and how the app saves and restores highlights.
@@ -80,7 +80,7 @@ app-design/
 ├── README.md
 ├── 01-version-2-design-rationale.md
 ├── 02-start-page.md
-├── 03-reading-library.md
+├── 04-reading-library.md
 ├── 05-reading-flow.md
 ├── 06-create-cards-flow.md
 ├── 07-application-state.md

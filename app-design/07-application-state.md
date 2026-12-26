@@ -12,7 +12,7 @@ This is a cross-cutting application concern because restoration affects the Star
 | --- | --- |
 | `07-application-state.md` | Defines the single persisted application-state record, its columns, and how each view restores them. |
 | `02-start-page.md` | Describes the global, persistent target-language selection. |
-| `03-reading-library.md` | Defines the Reading Library entry view; it never bypasses topic selection by reopening a reading automatically. |
+| `04-reading-library.md` | Defines the Reading Library entry view; it never bypasses topic selection by reopening a reading automatically. |
 | `05-reading-flow.md` | Describes restoring the last reading level, topic, and active reading. |
 | `06-create-cards-flow.md` | Describes restoring the last card topic, level filter, and active card set in the learner-facing Create Cards workflow. |
 | `08-automatic-ai-generation-flow.md` | Defines the shared durable background-generation pattern. |

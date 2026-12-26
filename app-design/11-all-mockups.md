@@ -6,7 +6,7 @@
   <img src="img/start-page-home-mockup.gif" alt="Seven flags moving in a circle as the highlighted language and slogan change every four seconds" width="32%">
 </p>
 
-## [Reading Library](03-reading-library.md)
+## [Reading Library](04-reading-library.md)
 
 <p align="center">
   <img src="img/reading-manager.png" alt="Reading Library topic overview" width="32%">

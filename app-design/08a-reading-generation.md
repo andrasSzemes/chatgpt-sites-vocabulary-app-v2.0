@@ -17,7 +17,7 @@
 
 ## Purpose
 
-Reading Generation lets the learner request additional readings for one topic and one or more CEFR levels. It opens from the **Prepare new readings** action in the [Reading Library](03-reading-library.md) and inherits the selected target language and topic.
+Reading Generation lets the learner request additional readings for one topic and one or more CEFR levels. It opens from the **Prepare new readings** action in the [Reading Library](04-reading-library.md) and inherits the selected target language and topic.
 
 ## Per-topic generation inventory
 
@@ -94,7 +94,7 @@ A generated reading can be a short story, personal account, situational descript
 
 ## Related documentation
 
-- [Reading Library](03-reading-library.md) defines the fixed topic catalog, available-reading selection, `readings` table, and reading statuses.
+- [Reading Library](04-reading-library.md) defines the fixed topic catalog, available-reading selection, `readings` table, and reading statuses.
 - [Automatic AI Generation Flow](08-automatic-ai-generation-flow.md) defines the shared durable background-processing pattern.
 - [Reading Generation Visual Design](visual/04-reading-generation-visual.md) defines the inventory layout and interaction states.
 

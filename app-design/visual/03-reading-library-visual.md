@@ -24,7 +24,7 @@ The selector displays this instruction above the difficulty controls:
 
 > Select one or more difficulty levels if you want to filter the list.
 
-Each level button shows the available reading count in a small blue circle on its lower-right edge, matching the [Create Cards filters](../06-create-cards-flow.md#difficulty-filters). When exactly one reading is available at a level, the button shows just the level. Its accessible label still includes the count.
+Levels with two or more available readings show the count in a small blue circle on the lower-right edge of the button. Levels with zero or one reading show only the level. Each button’s accessible label includes the exact count.
 
 The reading list fills the screen. The topic title and **X** use the same positions and sizes as the heading and close button on **Choose a topic**. The instruction, difficulty filters, list heading, and **Prepare new readings** button stay in place while the titles scroll.
 

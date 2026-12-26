@@ -412,7 +412,7 @@
         const level = button.dataset.readingLevel;
         const count = readingItems.filter((item) => item.dataset.level === level).length;
         button.setAttribute("aria-label", `${level}, ${count} available ${count === 1 ? "reading" : "readings"}`);
-        if (count !== 1) {
+        if (count > 1) {
           const badge = document.createElement("span");
           badge.className = "level-count-badge";
           badge.setAttribute("aria-hidden", "true");

@@ -62,7 +62,7 @@ For example, cards collected from `les maisons`, `maison`, and `maisons` can all
 
 The six level buttons appear in one row on the Create Cards page. Tap a level to select or clear it. Cards at any selected level are shown. By default, all buttons are off and cards at every level are shown. Selecting all six levels also shows every level.
 
-Each level button has a small circular badge on its lower-right edge. The number shows how many distinct expressions are available at that level for the selected language and topic. The server counts distinct `expression_normalized` values among `ai_completed` cards, including those already on screen.
+Each level with at least one available expression shows a small circular badge on the button’s lower-right edge. The number shows how many distinct expressions are available at that level for the selected language and topic. The server counts distinct `expression_normalized` values among `ai_completed` cards, including those already on screen.
 
 For example, a **12** badge on B1 means twelve distinct expressions are available at B1. The **×3** badge on a card means three available cards share that expression in the current view.
 

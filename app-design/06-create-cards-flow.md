@@ -38,6 +38,18 @@ The pencil button above the card list controls text selection across all visible
 
 Selecting a word or phrase in the source text creates a separate `ai_pending` card. The [source snapshot](09-version-2-data-design.md#source-context-snapshot) preserves the surrounding text and the selected range. The current card stays available while generation runs.
 
+### Highlights inside an example sentence
+
+The pale yellow highlight marks the card’s own expression at the exact range `[focus_start, focus_end)`. The learner can collect other expressions from the same example. Each selection follows the [Reading correction period](05-reading-flow.md#deleting-expressions-within-the-grace-period).
+
+| Highlight | Meaning |
+| --- | --- |
+| Pale yellow (`#F6E8BD`) | The card’s focus expression keeps this color throughout the example. |
+| Gray (`#E4E8ED`) | Tap a newly saved selection during its first minute to remove it and delete the new pending card. |
+| Blue (`#CFE0F5`) | After one minute the selection becomes final and eligible for generation. |
+
+Each selection uses the new card’s server-defined `created_at`. Turning off the pencil or leaving the page keeps the timer running. The server allows removal only while the new card is `ai_pending` and less than sixty seconds old.
+
 ## Completed cards and study order
 
 The six difficulty filters sit above the study area. When a card reaches `ai_completed`, it becomes eligible for display. The app updates the occurrence count for its normalized expression and keeps the current cards in place while [background generation](08-automatic-ai-generation-flow.md) continues.
@@ -73,7 +85,7 @@ Opening the view loads the cards saved in `cards_actual`. The app fills any empt
 The learner sees:
 
 - the generated context;
-- the highlighted focus expression;
+- the focus expression highlighted in pale yellow;
 - the stored expression translation;
 - the stored context translation.
 

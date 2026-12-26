@@ -1,6 +1,5 @@
 .create-cards-page {
   --primary-blue: #3f6fae;
-  --selection-highlight: #cfe0f5;
   --neutral-control: #eef0f3;
   --neutral-border: #d7dce3;
   --danger-background: #f5e4e2;
@@ -163,6 +162,18 @@
   border-radius: 8px;
   background: var(--selection-highlight);
   color: inherit;
+}
+
+.study-context mark.is-focus {
+  background: var(--card-focus-highlight);
+}
+
+.study-card-list.is-selecting .context-source::selection {
+  background: var(--selection-pending);
+}
+
+.study-context mark.is-pending {
+  cursor: pointer;
 }
 
 .selection-toggle,

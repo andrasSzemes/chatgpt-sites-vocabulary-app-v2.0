@@ -42,6 +42,8 @@
   --inactive-background: #eef2f6;
   --inactive-text: #8190a4;
   --selection-highlight: #cfe0f5;
+  --selection-pending: #e4e8ed;
+  --card-focus-highlight: #f6e8bd;
   --neutral-control: #eef0f3;
   --neutral-border: #d7dce3;
   --danger-background: #f5e4e2;

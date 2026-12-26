@@ -80,8 +80,9 @@
   color: inherit;
 }
 
-.reading-content mark.is-pending {
-  background: #e4e8ed;
+.reading-content mark.is-pending,
+.study-context mark.is-pending {
+  background: var(--selection-pending);
 }
 
 .reading-action-row {

@@ -323,7 +323,7 @@ The shared [timeout and retry policy](08-automatic-ai-generation-flow.md#timeout
 
 Selecting an expression creates one incomplete `ai_pending` card with its exact expression, bounded source snapshot, source offsets, language, topic, and server-defined timestamps. The generated fields start as `NULL`.
 
-Removing a reading highlight during the one-minute grace period deletes its `ai_pending` card. The learner can also delete a completed card before accepting it. See [Reading and Expression Discovery Flow](05-reading-flow.md#deleting-expressions-within-the-grace-period).
+Removing a selection from a [reading](05-reading-flow.md#deleting-expressions-within-the-grace-period) or an [existing card](06-create-cards-flow.md#highlights-inside-an-example-sentence) during the one-minute grace period deletes the new `ai_pending` card. The source card stays intact. The learner can also delete a completed card before accepting it.
 
 ### Card-specific Work input
 

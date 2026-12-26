@@ -19,6 +19,7 @@ The design is documented across these layers:
 
 - [Vocabulary App 2.0 design rationale](app-design/01-version-2-design-rationale.md) explains the first-version experience and the decisions behind version 2;
 - [Create Cards flow](app-design/06-create-cards-flow.md) covers topic selection, generation counts, and card actions;
+- [Card generation](app-design/06a-card-generation.md) covers expression selection, removal, and the 60-second wait before generation;
 - [Automatic AI generation flow](app-design/08-automatic-ai-generation-flow.md) defines the shared durable background-processing pattern;
 - [Card data model and background generation](app-design/09-version-2-data-design.md) defines the card schema, lifecycle, queries, and domain-specific generation rules.
 
@@ -90,6 +91,7 @@ ChatGPT Work ── MCP tool ──┘
 - [Cloudflare D1: concepts, SQL, indexes, and migrations](gathered-knowledge/cloudflare-d1.md)
 - [Vocabulary App 2.0 design rationale](app-design/01-version-2-design-rationale.md)
 - [Create Cards flow](app-design/06-create-cards-flow.md)
+- [Card generation](app-design/06a-card-generation.md)
 - [Automatic AI generation flow](app-design/08-automatic-ai-generation-flow.md)
 - [Card data model and background generation](app-design/09-version-2-data-design.md)
 - [MCP structure: protocol, servers, and tools](gathered-knowledge/mcp/mcp-structure.md)

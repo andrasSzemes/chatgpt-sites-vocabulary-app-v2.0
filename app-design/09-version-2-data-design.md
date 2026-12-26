@@ -323,7 +323,7 @@ The shared [timeout and retry policy](08-automatic-ai-generation-flow.md#timeout
 
 Selecting an expression creates one incomplete `ai_pending` card with its exact expression, bounded source snapshot, source offsets, language, topic, and server-defined timestamps. The generated fields start as `NULL`.
 
-Removing a selection from a [reading](05-reading-flow.md#deleting-expressions-within-the-grace-period) or an [existing card](06-create-cards-flow.md#highlights-inside-an-example-sentence) during the one-minute grace period deletes the new `ai_pending` card. The source card stays intact. The learner can also delete a completed card before accepting it.
+The [selection rules](06a-card-generation.md#removing-a-selection) apply to both readings and existing cards. Withdrawing a selection deletes the new pending row. Deleting a [completed card](06-create-cards-flow.md#delete-permanently) is a separate action.
 
 ### Card-specific Work input
 
@@ -400,17 +400,20 @@ WHERE target_language = ?
 GROUP BY expression_difficulty;
 ```
 
-### Remove an early-stage entry
+### Remove a selection or delete a completed card
 
-Allowed states are enforced by the query rather than only by the UI:
+To [withdraw a selection](06a-card-generation.md#removing-a-selection), bind the new card’s ID and the server time minus 60 seconds in the same unit as `created_at`. The strict comparison closes the removal window exactly when generation becomes eligible.
 
 ```sql
 DELETE FROM cards
 WHERE id = ?
-  AND status IN ('ai_pending', 'ai_completed');
+  AND status = 'ai_pending'
+  AND created_at > ?;
 ```
 
-In [Create Cards](06-create-cards-flow.md#delete-permanently), the trash button deletes the selected `ai_completed` row and removes its ID from `cards_actual` in the same transaction.
+If no row matches, the server rejects the removal. For a [reading highlight](05-reading-flow.md#saved-highlight-persistence), the transaction must also remove the matching highlight object. Both changes succeed or fail together.
+
+The [Create Cards trash button](06-create-cards-flow.md#delete-permanently) deletes only an `ai_completed` row and removes its ID from `cards_actual` in the same transaction.
 
 ### Add a completed card to the view
 

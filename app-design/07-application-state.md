@@ -64,6 +64,8 @@ The card workflow preserves:
 
 The difficulty filter saves the selected CEFR levels in `cards_filter`. It starts as an empty list, which shows cards at every level. The server validates that each entry is a distinct value from `A1` through `C2`.
 
+When a card reopens, the example shows only its [focus expression](06-create-cards-flow.md#selecting-expressions). Additional highlights from that example last for the current visit. Each new card created from a selection keeps its own generation state.
+
 ## Unified application-state table
 
 The current design uses one `application_state` table rather than separate preference, reading-state, and card-state tables. The application does not currently have enough additional state to justify splitting these responsibilities into separate records.

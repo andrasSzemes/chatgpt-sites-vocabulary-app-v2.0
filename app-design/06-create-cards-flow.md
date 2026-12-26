@@ -17,38 +17,13 @@ Select a topic row to open its completed cards. The topic name appears as plain 
 
 The app saves the selected topic key in [application state](07-application-state.md) as `cards_topic`. Create Cards applies the saved difficulty levels from `cards_filter` and restores eligible cards from `cards_actual` in their saved order. Only cards that match the selected language, topic, and filters appear in the study area.
 
-## Sources of new expressions
-
-New cards can originate from two places:
-
-1. an expression highlighted in a generated reading;
-2. an expression highlighted inside an existing vocabulary card.
-
-Both sources join the same queue. Neither starts an immediate individual AI request.
-
-## Entry from the Reading flow
-
-Saving a highlight creates an `ai_pending` card. Generation can start after the one-minute correction period. Each highlight follows its own timer, even if the learner closes the reading.
-
-The Reading flow is specified separately in [Reading and Expression Discovery Flow](05-reading-flow.md).
-
-## Entry from an existing card
+## Selecting expressions
 
 The pencil button above the card list controls text selection across all visible cards. It uses the same 48 × 48 px circle as the translation button. Selection starts off. Tap the pencil to turn it on. The hint asks the learner to highlight a word or phrase in an example sentence. Tap it again to turn selection off.
 
-Selecting a word or phrase in the source text creates a separate `ai_pending` card. The [source snapshot](09-version-2-data-design.md#source-context-snapshot) preserves the surrounding text and the selected range. The current card stays available while generation runs.
+Selecting a phrase in the example sentence creates a [separate card](06a-card-generation.md) with its own [source context](09-version-2-data-design.md#source-context-snapshot). The current card remains available during generation.
 
-### Highlights inside an example sentence
-
-The pale yellow highlight marks the card’s own expression at the exact range `[focus_start, focus_end)`. The learner can collect other expressions from the same example. Each selection follows the [Reading correction period](05-reading-flow.md#deleting-expressions-within-the-grace-period).
-
-| Highlight | Meaning |
-| --- | --- |
-| Pale yellow (`#F6E8BD`) | The card’s focus expression keeps this color throughout the example. |
-| Gray (`#E4E8ED`) | Tap a newly saved selection during its first minute to remove it and delete the new pending card. |
-| Blue (`#CFE0F5`) | After one minute the selection becomes final and eligible for generation. |
-
-Each selection uses the new card’s server-defined `created_at`. Turning off the pencil or leaving the page keeps the timer running. The server allows removal only while the new card is `ai_pending` and less than sixty seconds old.
+The pale yellow highlight marks the card’s own expression at `[focus_start, focus_end)`. When the learner reopens the card, only this highlight appears. Earlier selections from the example continue through generation independently.
 
 ## Completed cards and study order
 

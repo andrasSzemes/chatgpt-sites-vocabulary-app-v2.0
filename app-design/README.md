@@ -17,10 +17,12 @@ This directory contains the product decisions, user flows, shared application be
    Defines per-level generation requests and the content requirements for generated readings.
 
 5. **[Reading and Expression Discovery Flow](05-reading-flow.md)**
-   Defines generated readings, expression highlighting, saved reading progress, and how selected expressions enter card creation.
+   Covers reading actions and how the app saves and restores highlights.
 
 6. **[Create Cards Flow](06-create-cards-flow.md)**
-   Covers topic selection, generation counts, oldest-first card order, difficulty filters, and card actions.
+   Covers topic selection, generation counts, card order, difficulty filters, and card actions.
+
+   **[06a · Card Generation](06a-card-generation.md)** covers highlighting, the 60-second correction period, and when generation can start.
 
 7. **[Application State and View Restoration](07-application-state.md)**
    Defines the shared persistent state used to restore the Start Page, Reading, and Create Cards views.
@@ -54,6 +56,8 @@ Vocabulary App 2.0: Design Rationale
   Reading  Reading    │
 Generation  Flow      │
        └─────┬────────┘
+             ▼
+       Card Generation
              │
        ┌─────┴─────┐
        ▼           ▼
@@ -79,6 +83,7 @@ app-design/
 ├── 04-reading-generation.md
 ├── 05-reading-flow.md
 ├── 06-create-cards-flow.md
+├── 06a-card-generation.md
 ├── 07-application-state.md
 ├── 08-automatic-ai-generation-flow.md
 ├── 09-version-2-data-design.md

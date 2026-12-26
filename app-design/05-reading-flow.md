@@ -15,32 +15,9 @@
   >
 </p>
 
-## Status and scope
+## Purpose
 
-This document describes a proposed user flow for discovering new vocabulary through a longer generated text. It focuses on the learning experience and its integration with background card generation.
-
-Technical implementation, AI processing, persistence, and database design are intentionally left for a later design step.
-
-## Why this feature exists
-
-In the previous application, the learner received randomly generated vocabulary cards. This provided new study material, but the application itself decided which expressions the learner would encounter.
-
-The proposed reading flow changes that responsibility. The system still provides fresh language material, but it does so as a longer text. The learner reads the text and decides which unfamiliar, useful, or interesting expressions should become future cards. In other words, the v2 flow replaces system-selected random cards with learner-selected expressions discovered through reading.
-
-The reading is generated for the currently selected:
-
-- target language;
-- difficulty level;
-- topic.
-
-The target language is inherited from the global application state and is not selected again within the Reading flow.
-
-The learner reads the text and highlights unfamiliar or useful words and expressions. Those selections later enter the existing card-generation queue.
-
-This adds a second, complementary activity to the application:
-
-1. studying completed vocabulary cards;
-2. completing a reading and collecting expressions for future cards.
+The learner chooses which expressions to turn into cards by highlighting them in a generated text. Each reading uses the target language selected on the Start Page and has a fixed topic and difficulty level.
 
 ## Opening a reading
 
@@ -48,72 +25,20 @@ On **Choose a topic**, select **Read an article**, choose a topic, and open a ti
 
 ## Selecting expressions
 
-The learner can highlight either a single word or a meaningful multiword expression. A selection is persisted before it appears as a highlight in the UI.
+The learner can select several words or phrases in a reading using touch or pencil input. [Card Generation](06a-card-generation.md) explains when each highlight appears, how to remove it, and when the system can process it.
 
-The basic interaction should support:
+When the learner reopens an unfinished reading, the app restores the saved highlights and shows their current state.
 
-- selecting text with touch or pencil input;
-- selecting several expressions before finishing the reading;
-- seeing every persisted selection as a gray highlight during its one-minute grace period, while it can be deleted;
-- seeing the highlight turn blue after one minute and become eligible for background card generation.
+## Reading actions
 
-### Card table updates
+The bottom action depends on the number of saved selections. Both actions return the learner to the previous view.
 
-Each selection creates its own card row with `ai_pending` status and server-defined `id` and `created_at` values.
-
-### Reading table updates
-
-Creating the selection atomically appends one highlight object to the reading's currently stored `highlights` array. The server generates a new highlight ID only for this object and stores it in its `id` field. This highlight ID is independent from the `cards` table. The new card row receives its own separate `card_id`. The highlight object stores both identifiers together with the selected expression and its offsets. The server updates the current database value; the client never sends or replaces the complete array.
-
-### UI synchronization
-
-The UI shows the selection only after the server has created both the card row and highlight object. The response returns the separate `highlight_id`, `card_id`, and card `created_at`, which the client stores with the visible selection.
-
-Waiting for this response may introduce a small visible delay. This is accepted for the initial version because every visible highlight is guaranteed to have a persisted card row. The UI does not introduce another color or temporary state for a selection that has not yet been confirmed by the server. This decision can be revisited later if the delay noticeably disrupts the reading experience.
-
-The one-minute threshold is a minimum delay, not a promise that generation starts exactly after sixty seconds. The scheduler may claim the expression on a later run. Server time determines eligibility so client clock differences cannot shorten the grace period.
-
-## Deleting expressions within the grace period
-
-The learner can tap a gray highlight to remove a mistaken selection. A blue highlight is final and can no longer be removed from the Reading view.
-
-### Card table updates
-
-Removing a selection deletes its card row from the database. The server deletes the row only if the card is still `ai_pending` and within the one-minute grace period. After the grace period, the card stays in the database and can be picked up for generation.
-
-### Reading table updates
-
-The frontend sends the `reading_id` and `highlight_id`. The server uses the `reading_id` to find the reading and removes only the highlight object whose `id` matches the `highlight_id`.
-
-Because the server removes only the targeted item from the latest stored array, rapid independent interactions cannot overwrite one another with an older snapshot. Client-side serialization is not required.
-
-### UI synchronization
-
-The UI removes the highlight only after the guarded server operation succeeds. If the guard no longer matches, the highlight remains visible. Reopening the Reading view loads the persisted highlights and their corresponding card state from the server.
-
-Leaving the Reading view does not pause the grace period. A gray selection becomes generation-eligible one minute after its server-defined `created_at` unless the learner removes it before that cutoff.
-
-## Meaning of the reading actions
-
-The Reading view has one action in the right-hand action position. Its purpose changes according to whether the reading contains any selections.
-
-### No selections: Discard article
-
-**Discard article** is available only while the reading has no selections. Activating it changes the reading's database status to `discarded` and returns to the view from which the Reading flow was opened. No highlight or card deletion is involved because this action is unavailable as soon as the first selection exists.
-
-### One or more selections: Finish reading
-
-As soon as the reading contains at least one selection, **Finish reading** replaces **Discard article** in the same position. Activating it changes the reading's status to `finished` and returns to the view from which the Reading flow was opened. Expression collection and card generation do not wait for this action: every highlight follows its own grace period and generation lifecycle independently.
-
-## Card generation
-
-Each saved highlight creates one `ai_pending` card. After the one-minute correction period, the background job can pick it up for generation. The [topic overview](06-create-cards-flow.md#choosing-a-topic) counts pending and processing cards under **Preparing**. Completed cards appear in **Create cards** for the selected topic.
+- **Discard article** appears when the reading has no selections. It changes the reading’s status to `discarded`.
+- **Finish reading** appears when the reading has at least one selection. It changes the status to `finished`. Each selection already follows its own [generation schedule](06a-card-generation.md#when-generation-can-start).
 
 ## Saved highlight persistence
 
-D1 stores JSON in a `TEXT` column rather than in a PostgreSQL-style `JSONB` column. Its built-in SQLite JSON functions can validate, inspect, and update that value. See the [Cloudflare D1 JSON documentation](https://developers.cloudflare.com/d1/sql-api/query-json/).
-
-The complete highlight selection is stored as one JSON array, while server operations append or remove individual objects within it:
+The `readings.highlights` column stores a JSON array in D1 `TEXT`. Each object links one selected passage to the card created from it. The server uses [D1 JSON functions](https://developers.cloudflare.com/d1/sql-api/query-json/) to update individual objects.
 
 ```json
 [
@@ -122,7 +47,7 @@ The complete highlight selection is stored as one JSON array, while server opera
     "card_id": "card-104",
     "expression": "prendre son temps",
     "start": 86,
-    "end": 104
+    "end": 103
   },
   {
     "id": "highlight-105",
@@ -134,19 +59,20 @@ The complete highlight selection is stored as one JSON array, while server opera
 ]
 ```
 
-For every highlight:
+Each object stores the following values.
 
-- `id` is a server-generated highlight identifier used only to address this object inside the reading's JSON array;
-- `card_id` is a separate identifier for the card row created from the selection;
-- `expression` preserves the exact selected text;
-- `start` is the position of its first character in `readings.text`;
-- `end` is the exclusive end position, meaning the first position after the selection.
+- `id` identifies the highlight within the reading. The server returns it to the client as `highlight_id`.
+- `card_id` identifies the new card separately.
+- `expression` contains the exact selected text.
+- `start` and `end` mark the first included and first excluded positions in `readings.text`. The app uses the same [UTF-16 offsets](09-version-2-data-design.md#source-context-snapshot) when saving and restoring a highlight. The source text stays fixed so the range continues to match the expression.
 
-Timing is not duplicated inside the highlight JSON. The matching card's server-defined `created_at` is the source of truth. A highlight is pending while fewer than sixty seconds have elapsed since that time and final afterward. When the Reading view is loaded, the server returns the matching card status and creation time alongside each highlight so the UI can render the correct state.
+**Adding a highlight.** The server creates the card and appends the highlight to the current array in one transaction. It returns `highlight_id`, `card_id`, and the card’s `created_at`.
 
-The application must use one documented offset convention when creating and restoring highlights. The reading text must remain unchanged after highlights have been stored, because editing the text would invalidate their positions. When progress is reopened, the application can also verify that the substring between `start` and `end` still equals `expression`.
+**Removing a highlight.** The client sends `reading_id`, `highlight_id`, and `card_id`. The server verifies that the highlight belongs to the reading and points to that card. If [removal is still allowed](06a-card-generation.md#removing-a-selection), it removes the matching object and deletes the card in one transaction.
 
-The frontend keeps the server-returned `highlight_id` and `card_id` for every selection and sends both when requesting removal. The server removes the highlight object with the matching `highlight_id` and deletes the `ai_pending` card identified by `card_id` in the same operation. The generation job uses the card row and its `created_at` to decide when to pick it up. If the application later needs to query, update, or analyze individual highlights independently, they can be moved into a separate `reading_highlights` table.
+Each change updates only the affected item in the latest stored array. Independent requests can run in parallel because the client never replaces the full array.
+
+**Restoring highlights.** When the learner reopens the reading, the server returns each highlight with the matching card’s status and `created_at`. The UI uses these values to restore the [highlight colors](06a-card-generation.md#highlight-colors).
 
 ## Style notes
 
@@ -164,6 +90,6 @@ The shorter text shown in the visual mockup demonstrates the structure of the vi
 
 Once a reading is opened, its CEFR level and topic are immutable properties of that reading. The top row therefore displays them as static metadata, for example **B2 · Food, Cooking and Eating Out**, rather than editable selectors. Choosing another level, topic, or title requires returning to the Reading Library.
 
-The Reading and Create Cards flows share the same restrained visual palette: muted `#3F6FAE` for active controls, pale `#CFE0F5` for finalized selections, near-white surfaces, thin slate-gray borders, and subtle shadows. This visual alignment does not change the accepted Reading layouts or interaction model.
+### Shared palette
 
-[Create Cards](06-create-cards-flow.md#highlights-inside-an-example-sentence) uses pale yellow for the current card’s focus expression. In both views, gray and blue show the state of expressions selected by the learner. A newly saved selection uses a restrained gray background while it can still be removed. Once its server-defined one-minute grace period expires, it changes to pale blue to show that the expression is final and eligible for generation. The interface should not use color as the only accessible signal; interaction feedback or a short status label should communicate the same distinction when needed.
+Reading and Create Cards share the same [highlight colors](06a-card-generation.md#highlight-colors). Both views use muted blue (`#3F6FAE`) for active controls, near-white surfaces, thin slate-gray borders, and subtle shadows.

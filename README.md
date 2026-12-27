@@ -87,15 +87,15 @@ ChatGPT Work ── MCP tool ──┘
 
 ## Technical notes
 
-- [Sites hosting manifest and its variants](gathered-knowledge/sites-hosting-json.md)
-- [Minimal Cloudflare Worker for ChatGPT Sites](gathered-knowledge/minimal-cloudflare-worker.md)
-- [Cloudflare D1: concepts, SQL, indexes, and migrations](gathered-knowledge/cloudflare-d1.md)
+- [Sites hosting manifest and its variants](app-specs/gathered-knowledge/sites-hosting-json.md)
+- [Minimal Cloudflare Worker for ChatGPT Sites](app-specs/gathered-knowledge/minimal-cloudflare-worker.md)
+- [Cloudflare D1: concepts, SQL, indexes, and migrations](app-specs/gathered-knowledge/cloudflare-d1.md)
 - [Vocabulary App 2.0 design rationale](app-specs/01-version2.0-design-rationale.md)
 - [Topic Page](app-specs/pages/02-topic-page.md)
 - [Card List flow](app-specs/pages/05-card-list-page.md)
 - [Card generation](app-specs/content-generation/03-card-generation.md)
 - [Automatic AI generation flow](app-specs/content-generation/01-automatic-ai-generation-flow.md)
 - [Card data model and background generation](app-specs/02-version2.0-data-design.md)
-- [MCP structure: protocol, servers, and tools](gathered-knowledge/mcp/mcp-structure.md)
-- [MCP Events structure: subscriptions and delivery](gathered-knowledge/mcp/mcp-events-structure.md)
-- [General ChatGPT Work integration architecture](gathered-knowledge/chatgpt-worker-integration.md)
+- [MCP structure: protocol, servers, and tools](app-specs/gathered-knowledge/mcp/mcp-structure.md)
+- [MCP Events structure: subscriptions and delivery](app-specs/gathered-knowledge/mcp/mcp-events-structure.md)
+- [General ChatGPT Work integration architecture](app-specs/gathered-knowledge/chatgpt-worker-integration.md)

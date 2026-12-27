@@ -79,6 +79,15 @@ app-specs/
 ├── 05-all-mockups.md
 ├── development-decisions/
 │   └── start-page-navigation.md
+├── gathered-knowledge/
+│   ├── chatgpt-usage-visibility.md
+│   ├── chatgpt-worker-integration.md
+│   ├── cloudflare-d1.md
+│   ├── minimal-cloudflare-worker.md
+│   ├── sites-hosting-json.md
+│   └── mcp/
+│       ├── mcp-events-structure.md
+│       └── mcp-structure.md
 ├── pages/
 │   ├── 01-start-page.md
 │   ├── 02-topic-page.md

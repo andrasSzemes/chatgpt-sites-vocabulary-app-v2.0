@@ -51,11 +51,6 @@ The design is documented across these layers:
     width="32%"
   >
   <img
-    src="app-specs/design/img/reading-view-translated-html.png"
-    alt="A selected French sentence with its Hungarian translation in a bubble"
-    width="32%"
-  >
-  <img
     src="app-specs/design/img/create-cards-view.png"
     alt="Card list study view"
     width="32%"

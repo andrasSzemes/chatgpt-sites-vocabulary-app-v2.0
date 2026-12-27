@@ -37,7 +37,7 @@ export default function StartPage({ selectedLanguage }: StartPageProps) {
       <Slogan lang={active.code}>{active.slogan}</Slogan>
 
       <LanguageSelector aria-labelledby="language-prompt">
-        {languages.map(({ code, name, flag }, index) => (
+        {languages.map(({ code, name, Flag }, index) => (
           <LanguageOption
             key={code}
             $active={index === activeIndex}
@@ -56,7 +56,7 @@ export default function StartPage({ selectedLanguage }: StartPageProps) {
             }}
             onMouseLeave={() => setIsHovered(false)}
           >
-            <svg viewBox="0 0 64 64" aria-hidden="true">{flag}</svg>
+            <Flag />
             <LanguageName>{name}</LanguageName>
           </LanguageOption>
         ))}

@@ -29,7 +29,7 @@ Each implementation separates its columns into four groups:
 | Identity and generation input | Required when the row is created | Identifies the future object and provides every stable input needed by the AI task. |
 | Generated output | Nullable until completion | Stores the validated AI result. |
 | Processing metadata | Updated by the background workflow | Correlates Work tasks, attempts, timeouts, and errors. |
-| Lifecycle timestamps | Assigned by the server | Orders work and records state transitions. |
+| Lifecycle timestamps | Server time in [Unix milliseconds](../02-version2.0-data-design.md#timestamps) | Orders work and records state transitions. |
 
 The common processing fields are:
 
@@ -152,7 +152,7 @@ All required generated fields must be present before the record becomes `ai_comp
 
 ## Timeout and retries
 
-An attempt expires one hour after `worker_started_at`. On the next run, the job clears the old task details and counts the attempt as failed. It keeps track of when each record timed out so it can retry the one that timed out first. A record with attempts left can be picked again on that same run.
+An attempt expires after one hour, when `worker_started_at <= Date.now() - 3_600_000`. On the next run, the job clears the old task details and counts the attempt as failed. It keeps track of when each record timed out so it can retry the one that timed out first. A record with attempts left can be picked again on that same run.
 
 If sending the MCP event fails, the records stay in `ai_processing`. The same one-hour timeout and retry rules apply.
 

@@ -8,7 +8,13 @@ Selecting a word or phrase in a [reading](../pages/04-reading-page.md#selecting-
 
 ## Selecting an expression
 
+The server trims leading and trailing whitespace and adjusts the selection offsets to match. It rejects empty selections, selections containing only punctuation and whitespace, and selections that span more than one paragraph.
+
+A selection can overlap another highlight or fall entirely inside it. Each selection creates its own card and has its own 60-second correction period. Removing one highlight leaves the others intact.
+
 The server saves the selected text and its [surrounding context](../02-version2.0-data-design.md#source-context-snapshot) in a new `ai_pending` card. It returns the card’s `id` and `created_at`. The client keeps the ID as `card_id` and uses `created_at` to determine the highlight color.
+
+If the app sends the same selection twice, both requests use the same [card ID](../02-version2.0-data-design.md#source-context-snapshot). The server creates only one card and one highlight for that action. Selecting the same expression in another sentence creates a separate card.
 
 The UI waits for the server to confirm the save before showing the highlight. This brief delay ensures the client has the card ID needed to undo the selection as soon as the highlight appears.
 

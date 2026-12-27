@@ -163,6 +163,12 @@ Any eligible state → discarded
 
 `discarded` is a soft terminal state. Physical deletion remains possible for records with no historical value.
 
+## Timestamps
+
+D1 stores all application timestamps as Unix milliseconds in `INTEGER` columns. The Worker uses `Date.now()` to get the number of milliseconds since 1970-01-01 00:00:00 UTC.
+
+On insert, the Worker sets `created_at` and `updated_at` to the same value. On each update, it sets `updated_at` to the current server time. Optional timestamps stay `NULL` until the corresponding event occurs.
+
 ## First-pass D1 schema
 
 ```sql
@@ -238,7 +244,7 @@ CREATE TABLE cards (
 
 The source columns are nullable only to leave room for a possible future retention policy that clears completed snapshots. Application code requires and validates all three values whenever a new queued card is created. The initial implementation does not clear them.
 
-All card timestamps use the same integer unit. The server sets `created_at`. The job can pick up an `ai_pending` card once at least sixty seconds have passed since `created_at`.
+The job can pick up an `ai_pending` card when `created_at <= Date.now() - 60_000`.
 
 ## AI instructions in source code
 
@@ -394,7 +400,7 @@ GROUP BY expression_difficulty;
 
 ### Remove a selection or delete a completed card
 
-To [withdraw a selection](content-generation/03-card-generation.md#removing-a-selection), bind the new card’s ID and the server time minus 60 seconds in the same unit as `created_at`. The strict comparison closes the removal window exactly when generation becomes eligible.
+To [withdraw a selection](content-generation/03-card-generation.md#removing-a-selection), bind the new card’s ID and `Date.now() - 60_000` as the cutoff. The strict comparison closes the removal window exactly when generation becomes eligible.
 
 ```sql
 DELETE FROM cards

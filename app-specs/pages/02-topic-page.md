@@ -74,7 +74,7 @@ CREATE TABLE topics (
 ) STRICT;
 ```
 
-The server generates a permanent ID for each new topic and sets `created_at` and `updated_at` to the same time on creation. It updates `updated_at` when the title or description changes. It trims the title, rejects an empty title, and stores a blank description as `NULL`.
+The server generates a permanent ID for each new topic and sets `created_at` and `updated_at` to the same value in [Unix milliseconds](../02-version2.0-data-design.md#timestamps) on creation. It updates `updated_at` when the title or description changes. It trims the title, rejects an empty title, and stores a blank description as `NULL`.
 
 [Readings](03-library-page.md#readings-table) and [cards](../02-version2.0-data-design.md#first-pass-d1-schema) each store a required `topic_id` referencing `topics.id`. Views look up the current title by ID. The Worker reads the [generation guidance](../content-generation/01-automatic-ai-generation-flow.md#topic-input) when it builds a batch.
 

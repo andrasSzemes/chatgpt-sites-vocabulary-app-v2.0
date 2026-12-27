@@ -84,13 +84,13 @@ CREATE TABLE readings (
     ),
 
   worker_task_id TEXT,
-  worker_started_at TEXT,
+  worker_started_at INTEGER,
   generation_attempts INTEGER NOT NULL DEFAULT 0,
   last_generation_error TEXT,
 
-  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  finished_at TEXT,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  finished_at INTEGER,
 
   CHECK (
     status IN ('ai_pending', 'ai_processing', 'ai_failed')
@@ -98,6 +98,8 @@ CREATE TABLE readings (
   )
 );
 ```
+
+The Worker supplies all reading timestamps in [Unix milliseconds](../02-version2.0-data-design.md#timestamps). It sets `finished_at` when the learner finishes the reading.
 
 The highlight object structure, offset convention, relationship to queued cards, and item-level update rules are documented with a concrete data example in [Saved highlight persistence](04-reading-page.md#saved-highlight-persistence).
 

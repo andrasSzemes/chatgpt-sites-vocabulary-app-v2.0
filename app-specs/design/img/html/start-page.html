@@ -68,10 +68,26 @@
         slogan.lang = preview.lang;
       }
 
+      let timer;
+
+      function scheduleNextFlag() {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          showPreview(preview.nextElementSibling || flags[0]);
+          scheduleNextFlag();
+        }, 4000);
+      }
+
+      flags.forEach(flag => {
+        flag.addEventListener("mouseenter", () => {
+          clearTimeout(timer);
+          showPreview(flag);
+        });
+        flag.addEventListener("mouseleave", scheduleNextFlag);
+      });
+
       showPreview(preview);
-      window.setInterval(() => {
-        showPreview(preview.nextElementSibling || flags[0]);
-      }, 4000);
+      scheduleNextFlag();
 
     </script>
 

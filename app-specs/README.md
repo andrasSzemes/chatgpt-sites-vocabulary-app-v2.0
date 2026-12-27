@@ -8,7 +8,7 @@ This directory contains the product decisions, user flows, shared application be
    Explains the first version's behavior, the problems discovered through use, and the decisions that define version 2.
 
 2. **[Start Page](pages/01-start-page.md)**
-   Describes how the app uses the selected target language for both activities.
+   Describes how the app uses the selected target language for both activities. [Start Page navigation](development-decisions/start-page-navigation.md) explains why the app uses React Router and how it handles a refresh.
 
 3. **[Topic Page](pages/02-topic-page.md)**
    Covers activity selection, topic creation and editing, the shared D1 catalog, and progress counts.
@@ -77,6 +77,8 @@ app-specs/
 ├── 02-version2.0-data-design.md
 ├── 04-next-plans.md
 ├── 05-all-mockups.md
+├── development-decisions/
+│   └── start-page-navigation.md
 ├── pages/
 │   ├── 01-start-page.md
 │   ├── 02-topic-page.md

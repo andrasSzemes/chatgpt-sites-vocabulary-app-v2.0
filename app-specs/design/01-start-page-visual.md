@@ -46,7 +46,7 @@ The slogan follows the highlighted flag. Each translation expresses the same ide
 | Italian | **Una parola al giorno fa la differenza.** |
 | Dutch | **Eén woord per dag maakt het verschil.** |
 
-The blue ring starts on the French flag each time the [Start Page](../pages/01-start-page.md) opens.
+The blue ring starts on the French flag when the learner first opens the [Start Page](../pages/01-start-page.md).
 
 ## Language selector
 
@@ -75,6 +75,10 @@ Each flag and its label form one link. Keyboard focus adds an outer outline.
 ### Motion
 
 Every four seconds, the blue ring moves to the next flag in clockwise order. The highlighted flag reaches full opacity and the previous one returns to 60%. The slogan switches languages at the same time. The cycle repeats after all seven languages.
+
+Hovering over a flag or its label moves the blue ring to that flag and updates the slogan immediately. Hovering cancels the scheduled switch, even when the flag already has the ring. Each time the pointer leaves, the ring and slogan stay on that language for four full seconds before moving to the next flag clockwise. Returning to the flag during those four seconds cancels the countdown again.
+
+When the learner opens Choose a topic, the app pauses the orbit at its current angle. On return, the flags continue from that angle. The blue ring and slogan resume their four-second cycle from the selected language.
 
 The flags move very slowly clockwise at a constant speed. Each flag stays upright and its label stays horizontal underneath it. The slogan keeps its position above the circle. The prompt and footer stay in place.
 

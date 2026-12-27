@@ -93,22 +93,45 @@ When a grace period is used:
 
 If the domain does not provide a grace period, a new incomplete row becomes eligible immediately.
 
-## Claiming work
+## Starting the next batch
 
-A scheduled job, such as a cron job, checks D1 for records that need AI generation. It sends a batch to ChatGPT Work as one MCP event. Work sends back the results separately.
+After saving a request or a set of results from ChatGPT Work in D1, the server calls `tryStartNextBatch()` for the relevant processor. While the app is open, the client also asks the server to run this check once a minute. The server decides which records are ready and whether a batch can start.
+
+```ts
+async function requestGeneration(request) {
+  await savePendingRecords(request)
+  await tryStartNextBatch(processor)
+}
+
+async function submitResults(eventId, results) {
+  await validateAndSaveResults(eventId, results)
+  await tryStartNextBatch(processor)
+}
+```
+
+The learner tells Work what to generate and which MCP tool to call when setting up the subscription. Work reuses those instructions for each batch. For each new batch, the Site sends the same event type with a fresh `eventId` and the new items. Work calls the Site’s result tool with the batch ID and each record’s ID.
 
 A successful webhook response means ChatGPT got the event. The Site cannot see whether the batch is waiting, running, or stuck. It also cannot see if Work has room for another task. See [MCP Events delivery responses](https://developers.openai.com/plugins/build/mcp-events#handle-delivery-responses).
 
-To keep requests from piling up, the job checks D1 before sending more work. Each Work processor gets a new batch once the app has finished waiting for the last one.
+For example, the learner requests 20 readings. The server saves all 20 and sends the first ten. If Work returns seven results, the server saves them and waits for the other three. When the last three results arrive, the server sends the next ten readings. When the queue is empty, the function returns.
+
+Closing the app stops the one-minute checks. Each time Work returns results, the server saves them and checks the queue again. Processing continues as long as Work responds and the next batch has eligible records.
+
+If the app closes before a card’s 60-second correction period ends, the card can wait until the next queue check. The same applies when a Work attempt times out after one hour. Reopening the app resumes the checks.
+
+## Claiming work
+
+Each call to `tryStartNextBatch()` checks D1 for the selected processor. The Site waits until every item in the active batch has a saved result, a recorded failure, or an expired attempt. A processor can have only one active batch at a time.
 
 1. **Handle timeouts.** Check the `ai_processing` records for this processor. An attempt expires one hour after `worker_started_at`. Move each expired record back to `ai_pending` if it has attempts left or to `ai_failed` after its third failure. If Work sends a result for an expired attempt, the server rejects it. See [Timeout and retries](#timeout-and-retries).
 2. **Check the last batch.** If any record is still `ai_processing` and has time left, end this run.
 3. **Pick the next batch.** Choose `ai_pending` records that are ready to send. Take at most one retry and fill the other places with first attempts. See [Batch composition](#batch-composition).
-4. **Save and send the batch.** In one database operation, check again that the app has finished waiting and the selected records are still ready. Set them to `ai_processing`, save the batch ID in `worker_task_id` and the start time in `worker_started_at`, and add one to `generation_attempts` for each record. Then send the batch to Work and end the run.
+4. **Claim the batch.** In one atomic D1 operation, check that the processor is still free and the selected records are still eligible. Set their status to `ai_processing`, store the batch ID in `worker_task_id` and the start time in `worker_started_at`, and increment `generation_attempts`. If two results arrive together, only one caller can claim the next batch.
+5. **Send the batch.** After the claim commits, send one MCP event for the claimed records. If the claim returned no records, stop.
 
 If seven records finish and three time out with attempts left, the server keeps the seven results and puts all three other records back in `ai_pending`. The next batch can retry at most one of them.
 
-Each feature sets how often the job runs and how many records fit in a batch. Features can share a Work processor or use their own.
+Each feature sets its batch size and chooses a Work processor. Features can share a processor or use their own.
 
 ### Batch composition
 
@@ -124,7 +147,7 @@ The limit gives new work room to progress after several records time out togethe
 
 The server sends one request to Work for the whole batch. The request has one batch ID and one item for each record. Each item includes the record's `id` and the input Work needs to generate its result.
 
-The server saves the same batch ID as `worker_task_id` on every record in the batch. It can use the MCP event's `eventId` for this value.
+The server stores the MCP event’s `eventId` as `worker_task_id` on every record in the batch.
 
 Work sends both IDs back with each result. The server uses the record ID to find the row and the batch ID to check that the result came from the task it is still waiting for.
 
@@ -152,7 +175,7 @@ All required generated fields must be present before the record becomes `ai_comp
 
 ## Timeout and retries
 
-An attempt expires after one hour, when `worker_started_at <= Date.now() - 3_600_000`. On the next run, the job clears the old task details and counts the attempt as failed. It keeps track of when each record timed out so it can retry the one that timed out first. A record with attempts left can be picked again on that same run.
+An attempt expires after one hour, when `worker_started_at <= Date.now() - 3_600_000`. On the next queue check, the server clears the old task details and counts the attempt as failed. It keeps track of when each record timed out so it can retry the one that timed out first. A record with attempts left can be picked again on that same run.
 
 If sending the MCP event fails, the records stay in `ai_processing`. The same one-hour timeout and retry rules apply.
 
@@ -171,7 +194,7 @@ The UI can count `ai_pending` and `ai_processing` together under **Preparing** o
 - The table, the fields saved at creation, and the fields filled in after generation.
 - The states a record can move to after `ai_completed`.
 - Whether there is a grace period and what the user can withdraw during it.
-- When the job runs, the batch size, and which Work processor handles it.
+- The batch size and which Work processor handles it.
 - What the server sends to Work, what Work sends back, and how the server checks the content.
 - Which IDs the server uses to recognize repeated task deliveries or results.
 - What each generation status looks like in the UI and whether the user can retry a failure.

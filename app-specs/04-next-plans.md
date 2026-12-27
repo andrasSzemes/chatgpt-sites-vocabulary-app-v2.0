@@ -6,6 +6,10 @@ The following ideas are possible later additions to Vocabulary App 2.0. They are
 
 The current baseline remains the database-driven direction described in [Vocabulary App 2.0: Design Rationale](01-version2.0-design-rationale.md), with its learner workflow and implementation detailed in [Card List Flow](pages/05-card-list-page.md), [Automatic AI Generation Flow](content-generation/01-automatic-ai-generation-flow.md), and [Card Data Model and Background Generation](02-version2.0-data-design.md).
 
+## Background generation while the app is closed
+
+If cards or retries often wait until the learner reopens the app, a background scheduler could [check the queue](content-generation/01-automatic-ai-generation-flow.md#starting-the-next-batch) when a card’s 60-second correction period ends or a Work attempt times out after one hour.
+
 ## A dedicated Work processor for card generation
 
 One additional ChatGPT Work processor could be dedicated entirely to the background card-generation queue.

@@ -35,9 +35,9 @@ The common processing fields are:
 
 | Field | Purpose |
 | --- | --- |
-| `id` | Stable domain-record identifier and per-item correlation key. |
+| `id` | The [UUID v4](../02-version2.0-data-design.md#entity-ids) of the card or reading. Work returns it with the result. |
 | `status` | Current AI-generation or domain lifecycle state. |
-| `worker_task_id` | Correlates the row with the active Work task or MCP Event. |
+| `worker_task_id` | The UUID v4 of the active batch. |
 | `worker_started_at` | Records when the current processing attempt began. |
 | `generation_attempts` | Counts processing attempts. |
 | `last_generation_error` | Stores diagnostic information from the latest failed attempt. |
@@ -69,7 +69,7 @@ The later lifecycle remains domain-specific:
 
 ```text
 Cards:
-ai_pending → ai_processing → ai_completed → anki
+ai_pending → ai_processing → ai_completed → anki_ready → anki_saved
                    │              ├→ discarded
                    │              └→ regenerate → ai_pending
                    └→ ai_failed (third failed attempt)
@@ -95,7 +95,9 @@ If the domain does not provide a grace period, a new incomplete row becomes elig
 
 ## Starting the next batch
 
-After saving a request or a set of results from ChatGPT Work in D1, the server calls `tryStartNextBatch()` for the relevant processor. While the app is open, the client also asks the server to run this check once a minute. The server decides which records are ready and whether a batch can start.
+The first version uses two ChatGPT Work processors. One generates readings and the other generates cards. Each processor has its own queue and can handle one batch at a time. The server can send a card batch while it waits for reading results, and vice versa.
+
+After saving a request or a set of results from ChatGPT Work in D1, the server calls `tryStartNextBatch()` for the relevant processor. While the app is open, the client also asks the server to run this check for both processors once a minute. The server decides which records are ready and whether a batch can start.
 
 ```ts
 async function requestGeneration(request) {
@@ -109,7 +111,7 @@ async function submitResults(eventId, results) {
 }
 ```
 
-The learner tells Work what to generate and which MCP tool to call when setting up the subscription. Work reuses those instructions for each batch. For each new batch, the Site sends the same event type with a fresh `eventId` and the new items. Work calls the Site’s result tool with the batch ID and each record’s ID.
+The learner tells Work what to generate and which MCP tool to call when setting up each processor’s subscription. Work reuses those instructions for each batch. For each new batch, the Site sends the same event type with a fresh `eventId` and the new items. Work calls the Site’s result tool with the batch ID and each record’s ID.
 
 A successful webhook response means ChatGPT got the event. The Site cannot see whether the batch is waiting, running, or stuck. It also cannot see if Work has room for another task. See [MCP Events delivery responses](https://developers.openai.com/plugins/build/mcp-events#handle-delivery-responses).
 
@@ -131,8 +133,6 @@ Each call to `tryStartNextBatch()` checks D1 for the selected processor. The Sit
 
 If seven records finish and three time out with attempts left, the server keeps the seven results and puts all three other records back in `ai_pending`. The next batch can retry at most one of them.
 
-Each feature sets its batch size and chooses a Work processor. Features can share a processor or use their own.
-
 ### Batch composition
 
 Each batch has room for at most one retry. The processor gives that slot to the record that timed out earliest among eligible retries. If no timed-out record is waiting, another eligible retry may use the slot. The remaining places go to eligible records awaiting their first attempt.
@@ -147,11 +147,15 @@ The limit gives new work room to progress after several records time out togethe
 
 The server sends one request to Work for the whole batch. The request has one batch ID and one item for each record. Each item includes the record's `id` and the input Work needs to generate its result.
 
-The server stores the MCP event’s `eventId` as `worker_task_id` on every record in the batch.
+The server calls `crypto.randomUUID()` once per batch. It stores that UUID v4 as `worker_task_id` on every record in the batch and sends it as the MCP event’s `eventId`.
 
 Work sends both IDs back with each result. The server uses the record ID to find the row and the batch ID to check that the result came from the task it is still waiting for.
 
 The server keeps prompts and Work instructions in source code under version control.
+
+### Translation language
+
+The Worker requests Hungarian (`hu`) translations for all target languages except Hungarian. When `target_language` is `hu`, the Worker requests English (`en`). The same rule applies to every sentence in a reading and to both the expression and example sentence on a card.
 
 ### Topic input
 
@@ -203,6 +207,7 @@ The UI can count `ai_pending` and `ai_processing` together under **Preparing** o
 
 | Decision | Cards | Readings |
 | --- | --- | --- |
+| Work processor | Dedicated card processor | Dedicated reading processor |
 | Table | `cards` | `readings` |
 | Grace period | One minute | Not set |
 | Batch limit | Up to ten cards | Up to ten readings |

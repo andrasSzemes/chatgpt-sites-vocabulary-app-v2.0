@@ -22,7 +22,7 @@
 
 ## Purpose
 
-The learner can check a sentence’s meaning in Hungarian or highlight expressions to create cards. Each reading uses the target language selected on the Start Page and has a fixed topic and difficulty level.
+The learner can read a sentence’s translation or highlight expressions to create cards. Each reading uses the target language selected on the Start Page and has a fixed topic and difficulty level.
 
 ## Opening a reading
 
@@ -33,6 +33,8 @@ The mode switch defaults to **Translate**. The instruction below it changes with
 ## Translating a sentence
 
 > Tap a sentence to see it in Hungarian. Tap the bubble or a side margin to hide it.
+
+The hint follows the [translation rule](../content-generation/01-automatic-ai-generation-flow.md#translation-language). For Hungarian readings, replace “Hungarian” with “English” in the hint.
 
 A pale lavender background marks the entire sentence, including any saved expressions. The translation bubble replaces the bottom action. Tapping another sentence moves the lavender highlight and updates the bubble.
 
@@ -59,45 +61,47 @@ The **X** in the header returns to the [Reading Library](03-library-page.md) wit
 The bottom action depends on the number of saved selections. Both actions return the learner to the previous view.
 
 - **Discard article** appears when the reading has no selections. It changes the reading’s status to `discarded`.
-- **Finish reading** appears when the reading has at least one selection. It changes the status to `finished`. Each selection already follows its own [generation schedule](../content-generation/03-card-generation.md#when-generation-can-start).
+- **Finish reading** appears when the reading has at least one selection. Tapping it accepts all saved selections, including gray ones, and sets the reading’s status to `finished`. Each card keeps its original [60-second correction period](../content-generation/03-card-generation.md#when-generation-can-start).
 
 ## Saved highlight persistence
 
-The `readings.highlights` column stores a JSON array in D1 `TEXT`. Each object links one selected passage to the card created from it. The server uses [D1 JSON functions](https://developers.cloudflare.com/d1/sql-api/query-json/) to update individual objects.
+The `readings.highlights` column stores a JSON array in D1 `TEXT`. Each object records one selection in the learner’s reading history. The server uses [D1 JSON functions](https://developers.cloudflare.com/d1/sql-api/query-json/) to update individual objects.
 
 ```json
 [
   {
-    "id": "highlight-104",
-    "card_id": "card-104",
+    "card_id": "7fff806c-e211-4a91-bb7b-07bc6d7d4501",
     "expression": "prendre son temps",
     "start": 86,
-    "end": 103
+    "end": 103,
+    "created_at": 1767225600000
   },
   {
-    "id": "highlight-105",
-    "card_id": "card-105",
+    "card_id": "326505df-b25d-43ce-8760-522e0aed8deb",
     "expression": "elle hésite",
     "start": 241,
-    "end": 252
+    "end": 252,
+    "created_at": 1767225635000
   }
 ]
 ```
 
 Each object stores the following values.
 
-- `id` identifies the highlight within the reading. The server returns it to the client as `highlight_id`.
-- `card_id` identifies the new card separately.
+- `card_id` stores the new card’s UUID v4 and identifies the selection within the reading, even after the learner deletes the card.
+- `created_at` stores the card’s original creation time in [Unix milliseconds](../02-version2.0-data-design.md#timestamps).
 - `expression` contains the exact selected text.
 - `start` and `end` mark the first included and first excluded positions in `readings.text`. The app uses the same [UTF-16 offsets](../02-version2.0-data-design.md#source-context-snapshot) when saving and restoring a highlight. The source text stays fixed so the range continues to match the expression.
 
-**Adding a highlight.** The server creates the card and appends the highlight to the current array in one transaction. It returns `highlight_id`, `card_id`, and the card’s `created_at`.
+**Adding a highlight.** The reading view uses the same [card creation endpoint](../content-generation/03-card-generation.md#selecting-an-expression) as the card list. The server creates the card and appends the highlight to the current array in one transaction. It saves the same `created_at` on both and returns `card_id` and `created_at` to the client.
 
-**Removing a highlight.** The client sends `reading_id`, `highlight_id`, and `card_id`. The server verifies that the highlight belongs to the reading and points to that card. If [removal is still allowed](../content-generation/03-card-generation.md#removing-a-selection), it removes the matching object and deletes the card in one transaction.
+**Withdrawing a selection.** The client sends `reading_id` and `card_id`. The server finds the highlight by `card_id` in the specified reading. If the card is still `ai_pending` and less than 60 seconds old, the server removes the highlight and deletes the card in one transaction.
 
 Each change updates only the affected item in the latest stored array. Independent requests can run in parallel because the client never replaces the full array.
 
-**Restoring highlights.** When the learner reopens the reading, the server returns each highlight with the matching card’s status and `created_at`. The UI uses these values to restore the [highlight colors](../content-generation/03-card-generation.md#highlight-colors).
+**Restoring highlights.** When the learner reopens the reading, the client uses each saved `created_at` to show the highlight in gray for the first 60 seconds and in blue thereafter. The client reads the timestamps directly from `readings.highlights` without looking up the cards. The client draws highlights from oldest to newest so the last selection stays on top.
+
+**Deleting a completed card.** A generated card appears in the **Card list** even if the learner has yet to finish the reading. If the learner [deletes the card](05-card-list-page.md#delete-permanently) there, the expression is still highlighted in blue when they reopen the reading.
 
 ## Style notes
 

@@ -38,13 +38,13 @@ Closing **Prepare new readings** returns to the same full-screen reading list wi
 
 ## Automatic generation
 
-On submission, the server validates the selected `topic_id` and creates one `ai_pending` row in `readings` per requested reading. Each row stores the topic ID, target language, and CEFR level. The new rows appear in **Generating** when the inventory refreshes.
+On submission, the server validates the selected `topic_id` and creates one `ai_pending` row in `readings` per requested reading. Each row gets its own [UUID v4](../02-version2.0-data-design.md#entity-ids) and stores the topic ID, target language, and CEFR level. The new rows appear in **Generating** when the inventory refreshes.
 
 A Work batch holds up to ten readings, including at most one retry. After the server checks the result, it saves the title, text, and sentence translations in the same row and sets its status to `ai_completed`. See [Automatic AI Generation Flow](01-automatic-ai-generation-flow.md).
 
 If a reading moves to `ai_failed`, the server keeps the row and its last error for review. The reading drops out of **Generating**. The first version shows neither a failure message nor a retry action. We will review actual failures before deciding what to show.
 
-The Start Page sets the language of the reading. The Worker uses a hardcoded value of `hu` to request Hungarian translations for every sentence.
+The Start Page sets the language of the reading. The Worker uses the shared [translation language rule](../content-generation/01-automatic-ai-generation-flow.md#translation-language) for every sentence.
 
 ## Topic guidance
 

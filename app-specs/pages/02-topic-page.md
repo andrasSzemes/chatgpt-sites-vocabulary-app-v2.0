@@ -42,9 +42,11 @@ Each row counts [readings](03-library-page.md#reading-statuses) or [cards](../02
 
 | Column | Read an article | Card list |
 | --- | --- | --- |
-| **Finished** | Readings marked `finished` | Cards saved with **Save to Anki** (`anki`) |
+| **Finished** | Readings marked `finished` | Cards approved for Anki (`anki_ready` or `anki_saved`) |
 | **Preparing** | Readings waiting for generation or being generated | Cards waiting for generation or being generated |
 | **Available** | Readings the learner can open or resume (`ai_completed`) | Cards ready for review (`ai_completed`) |
+
+**Finished** counts each card once when the learner approves it. The later [save confirmation](../02-version2.0-data-design.md#saving-cards-to-anki) leaves the count unchanged.
 
 **Preparing** includes `ai_pending` and `ai_processing` records. A new selection counts immediately, including during the [60-second correction period](../content-generation/03-card-generation.md#when-generation-can-start). Regenerating a card returns it to **Preparing**. Records leave this count when generation succeeds or fails with `ai_failed`.
 
@@ -74,13 +76,13 @@ CREATE TABLE topics (
 ) STRICT;
 ```
 
-The server generates a permanent ID for each new topic and sets `created_at` and `updated_at` to the same value in [Unix milliseconds](../02-version2.0-data-design.md#timestamps) on creation. It updates `updated_at` when the title or description changes. It trims the title, rejects an empty title, and stores a blank description as `NULL`.
+The server generates a [UUID v4](../02-version2.0-data-design.md#entity-ids) for each new topic and sets `created_at` and `updated_at` to the same value in [Unix milliseconds](../02-version2.0-data-design.md#timestamps) on creation. It updates `updated_at` when the title or description changes. It trims the title, rejects an empty title, and stores a blank description as `NULL`.
 
 [Readings](03-library-page.md#readings-table) and [cards](../02-version2.0-data-design.md#first-pass-d1-schema) each store a required `topic_id` referencing `topics.id`. Views look up the current title by ID. The Worker reads the [generation guidance](../content-generation/01-automatic-ai-generation-flow.md#topic-input) when it builds a batch.
 
 ### Initial topics
 
-The initial migration creates these three topics once. Each receives a generated ID and a `NULL` description. Later deployments preserve the IDs and any edits to titles and descriptions.
+The initial migration creates these three topics once. Each receives its own UUID v4 and a `NULL` description. Later deployments preserve the IDs and any edits to titles and descriptions.
 
 | Initial title |
 | --- |

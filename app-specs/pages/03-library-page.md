@@ -52,7 +52,7 @@ The app validates `target_language` and `difficulty_level` against the supported
 
 ### Readings table
 
-Each row starts with the topic ID, target language, and CEFR level. The server fills in the title, text, and sentence translations when generation succeeds. The row also stores generation attempts, highlights, and reading status.
+The server assigns each reading a [UUID v4](../02-version2.0-data-design.md#entity-ids) when it creates the row with the topic ID, target language, and CEFR level. The server fills in the title, text, and sentence translations when generation succeeds. The row also stores generation attempts, highlights, and reading status.
 
 ```sql
 CREATE TABLE readings (
@@ -105,7 +105,7 @@ The highlight object structure, offset convention, relationship to queued cards,
 
 #### Sentence-aligned translations
 
-The AI translates each sentence into [Hungarian](../content-generation/02-reading-generation.md#automatic-generation) using the full reading as context. It returns one entry per sentence in source order:
+The AI translates each sentence into [the translation language for the reading](../content-generation/01-automatic-ai-generation-flow.md#translation-language) using the full reading as context. It returns one entry per sentence in source order:
 
 ```json
 [
@@ -128,7 +128,7 @@ Before saving the result, the server checks that the offsets are in order, do no
 | `ai_pending` and `ai_processing` | The reading is waiting to be generated or Work is generating it. |
 | `ai_completed` | The reading is available to open or resume. |
 | `ai_failed` | Generation failed after three attempts. The server keeps the row for review. |
-| `finished` | The learner has completed the reading. Its finalized expressions continue through the card workflow independently. |
+| `finished` | The learner has completed the reading. All saved selections continue through card generation on their original schedules. |
 | `discarded` | The learner abandoned the reading; the row remains as history but is no longer available for reading. |
 
 Opening, leaving, or highlighting text in an available reading keeps it at `ai_completed`. The learner can finish or discard it from that state. Several readings can be available at the same time.

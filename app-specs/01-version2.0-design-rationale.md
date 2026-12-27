@@ -87,7 +87,7 @@ This might improve throughput, but it does not remove waiting. It also increases
 
 The first Work setup already required several hours of investigation even though it followed the documentation. Restarting ChatGPT eventually resolved the issue, but the underlying failure was not easy to diagnose.
 
-Version 2 should therefore reduce interactive AI dependencies instead of relying on several opaque processors. Additional processors remain a later option if they solve an observed bottleneck.
+Version 2 uses [two Work processors](content-generation/01-automatic-ai-generation-flow.md#starting-the-next-batch) to keep card generation moving while the app waits for a reading.
 
 ## Optimization target for version 2
 

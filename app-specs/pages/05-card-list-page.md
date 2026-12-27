@@ -10,7 +10,7 @@
   <img src="../design/img/create-cards-filtered.png" alt="Card list with only B1 and B2 selected, translations hidden and no additional highlights" width="32%">
 </p>
 
-The card list lets learners review generated cards, collect new expressions, and save accepted cards to Anki. The [design rationale](../01-version2.0-design-rationale.md) explains why generation runs in the background. The [card data model](../02-version2.0-data-design.md) defines the stored fields and status changes.
+The card list lets learners review generated cards, collect new expressions, and prepare cards for Anki. The [design rationale](../01-version2.0-design-rationale.md) explains why generation runs in the background. The [card data model](../02-version2.0-data-design.md) defines the stored fields and status changes.
 
 ## Opening a card list
 
@@ -24,11 +24,13 @@ The pencil button above the card list controls text selection across all visible
 
 Selecting a phrase in the example sentence creates a [separate card](../content-generation/03-card-generation.md) with its own [source context](../02-version2.0-data-design.md#source-context-snapshot). The current card remains available during generation.
 
-The pale yellow highlight marks the card’s own expression at `[focus_start, focus_end)`. When the learner reopens the card, only this highlight appears. Earlier selections from the example continue through generation independently.
+The pale yellow highlight marks the card’s own expression at `[focus_start, focus_end)`. Additional highlights last only for the current visit. The learner typically collects new expressions from the example and then accepts the original card in the same visit.
+
+Reopening the list restores only the pale yellow highlight, even if a new selection is less than 60 seconds old. The learner can no longer undo that selection from the example. The new card keeps its original [generation schedule](../content-generation/03-card-generation.md#when-generation-can-start).
 
 ## Completed cards and study order
 
-Cards appear in order of creation. When two cards share a timestamp, the lower ID comes first. A regenerated card returns to its original position in that order if it still matches the filters.
+Cards appear in order of creation. When two cards share a timestamp, the server sorts their UUIDs in ascending text order. A regenerated card returns to its original position in that order if it still matches the filters.
 
 Each card header shows:
 
@@ -36,7 +38,7 @@ Each card header shows:
 - `expression_difficulty` immediately to its right;
 - a neutral gray count badge immediately after the difficulty.
 
-The badge counts currently available, AI-processed cards with the same `expression_normalized` in the selected language, topic, and difficulty scope. The current card is included. Saving, deleting, or regenerating one of those cards causes the live count to decrease.
+The badge counts currently available, AI-processed cards with the same `expression_normalized` in the selected language, topic, and difficulty scope. The current card is included. Approving, deleting, or regenerating one of those cards causes the live count to decrease.
 
 For example, cards collected from `les maisons`, `maison`, and `maisons` can all contribute to the count shown beside a `maison` card after AI normalization.
 
@@ -71,7 +73,7 @@ Each card has three buttons in the expression row. From left to right, they are 
 
 ### Delete permanently
 
-The trash button permanently deletes the selected `ai_completed` card. The server checks the card’s status before deletion. Other cards for the same expression keep their own records.
+The trash button permanently deletes the selected `ai_completed` card. The server checks the card’s status before deletion. Other cards for the same expression keep their own records. If the card came from a reading, its [blue highlight](04-reading-page.md#saved-highlight-persistence) stays visible when the learner reopens the reading.
 
 ### Regenerate
 
@@ -79,7 +81,7 @@ Use the circular arrow when the generated example or translation needs work. The
 
 ### Save to Anki
 
-**Save to Anki** accepts the card for study in Anki and changes its status to `anki`.
+**Save to Anki** marks the card as `anki_ready` and removes it from the list. The chat [saves the card to Anki](../02-version2.0-data-design.md#saving-cards-to-anki) and updates its status after Anki confirms the save.
 
 ## Empty state
 

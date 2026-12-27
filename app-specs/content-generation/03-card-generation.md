@@ -8,15 +8,38 @@ Selecting a word or phrase in a [reading](../pages/04-reading-page.md#selecting-
 
 ## Selecting an expression
 
+Both views send the selection to `POST /api/cards`. The server creates a new card for each selection. For a reading, it also saves the [highlight](../pages/04-reading-page.md#saved-highlight-persistence) in the same transaction. Selecting text in a card example leaves the original card intact.
+
+The client calls `crypto.randomUUID()` once per selection and sends the resulting UUID v4 as `card_id`. The `source` object identifies where the learner made the selection.
+
+```json
+{
+  "card_id": "7fff806c-e211-4a91-bb7b-07bc6d7d4501",
+  "source": {
+    "type": "reading",
+    "id": "c20ec31b-91aa-46dd-ab19-e929f0240102",
+    "start": 86,
+    "end": 103,
+    "expression": "prendre son temps"
+  }
+}
+```
+
+For a reading, `source.type` is `reading` and `source.id` holds the reading’s UUID v4. For a card example, `source.type` is `card` and `source.id` holds the original card’s UUID v4. The client sends the exact selected text in `source.expression` and its UTF-16 offsets in the original text. The range includes `start` and excludes `end`.
+
+The server loads the reading text or the card’s example sentence and verifies that `text.slice(start, end) === source.expression` before trimming whitespace. If the text differs, the server rejects the request and asks the learner to select the expression again. The server reads the target language, topic, and surrounding text from the source.
+
 The server trims leading and trailing whitespace and adjusts the selection offsets to match. It rejects empty selections, selections containing only punctuation and whitespace, and selections that span more than one paragraph.
 
-A selection can overlap another highlight or fall entirely inside it. Each selection creates its own card and has its own 60-second correction period. Removing one highlight leaves the others intact.
+A selection can overlap another highlight or fall entirely inside it. In both views, the newest selection appears on top wherever highlights overlap. A tap on the overlap removes the entire top selection if it is still gray. Each selection creates a separate card with its own 60-second correction period.
+
+For example, select *train* and then *prendre le train*. Tapping *train* removes the whole gray phrase *prendre le train*. The original *train* reappears in gray if its correction period is still open, or in blue if it has expired.
 
 The server saves the selected text and its [surrounding context](../02-version2.0-data-design.md#source-context-snapshot) in a new `ai_pending` card. It returns the card’s `id` and `created_at`. The client keeps the ID as `card_id` and uses `created_at` to determine the highlight color.
 
-If the app sends the same selection twice, both requests use the same [card ID](../02-version2.0-data-design.md#source-context-snapshot). The server creates only one card and one highlight for that action. Selecting the same expression in another sentence creates a separate card.
+If the server saves the card but the response is lost, the client retries with the same `card_id`. The server uses that ID to find the saved card and return its original creation time. This avoids duplicate cards and highlights without requiring a separate `request_id`. Selecting the same expression again creates a new card with its own ID.
 
-The UI waits for the server to confirm the save before showing the highlight. This brief delay ensures the client has the card ID needed to undo the selection as soon as the highlight appears.
+The UI waits for the server to confirm the save before showing the highlight. The learner can then tap the gray highlight to undo the selection immediately.
 
 ## Topic and source meaning
 
@@ -42,7 +65,7 @@ In a reading, the same operation removes the matching [saved highlight](../pages
 
 ## When generation can start
 
-The server measures the 60 seconds from the new card’s `created_at`. The timer continues even when the learner closes the view or turns off the pencil.
+The server measures the 60 seconds from the new card’s `created_at`. The timer continues even when the learner closes the view or turns off the pencil. For example, if the learner taps [**Finish reading**](../pages/04-reading-page.md#reading-actions) 10 seconds after selecting a phrase, the card becomes eligible for generation 50 seconds later.
 
 At 60 seconds, the highlight turns blue. The learner can no longer withdraw the selection, even if the job has yet to start. It stays `ai_pending` until the [background job](01-automatic-ai-generation-flow.md#claiming-work) picks it up in a batch. It then moves to `ai_processing`. Both states count toward [**Preparing**](../pages/02-topic-page.md#topic-counts).
 

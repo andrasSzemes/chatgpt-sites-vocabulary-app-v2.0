@@ -17,6 +17,8 @@ In **Translate** mode, tap any sentence to see its Hungarian translation. Tap th
 
 In **Highlight** mode, select a phrase to try the 60-second correction period. The mockup uses local selections and sample translations. Reloading the page resets the example.
 
+In either view, select a word and then a longer phrase containing it. Tap the word to remove the newer gray phrase. The first highlight reappears with its original timer.
+
 The topic mockup keeps new topics and edits in the current browser tab. Closing the tab clears those changes.
 
 ## Animated start page

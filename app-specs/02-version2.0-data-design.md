@@ -19,7 +19,7 @@ The technical objective is to keep study database-driven while AI generation run
 | Card | One expression together with its generated context, offsets, translations, and lifecycle state. A newly queued expression is an incomplete card. |
 | Generation queue | Card records waiting for or undergoing background generation. |
 | Work | The ChatGPT Work environment that performs AI generation. |
-| Anki state | The accepted terminal state indicating that the card has been saved to Anki. |
+| Anki states | The learner approves the card in the Site. The chat saves it to Anki and reports success to the Site. |
 
 Focus offsets are required because the same expression can occur more than once in a context or as part of another word. The expression text alone does not always identify the intended occurrence.
 
@@ -44,6 +44,12 @@ The intended distribution model is:
 3. let each person deploy and modify their own copy;
 4. keep every deployment's data, Work quota, prompts, and operating decisions under its owner's control.
 
+## Entity IDs
+
+Every application entity has a permanent UUID v4. D1 stores each UUID in a `TEXT` column using lowercase letters and hyphens, without a prefix. References such as `topic_id` and `card_id` use the same value as the referenced record.
+
+The server calls `crypto.randomUUID()` for each new topic and reading. The client calls it once per selection and reuses the card ID on retries.
+
 ## The card as the main entity
 
 The first implementation keeps the card as the main database entity. A queued expression begins as an incomplete card and receives generated fields as it progresses through the lifecycle.
@@ -52,7 +58,7 @@ The initial table is intentionally wide. The priority is to capture every value 
 
 | Field | Purpose |
 | --- | --- |
-| `id` | Stable application identifier for the card or queued request. |
+| `id` | The client generates a UUID v4 for each new card. |
 | `expression` | Exact word or phrase selected by the learner. |
 | `source_context` | Immutable snapshot surrounding the original selection, containing up to 50 words before and 50 words after it. |
 | `source_focus_start` | Start offset of the exact selected expression inside `source_context`. |
@@ -64,12 +70,12 @@ The initial table is intentionally wide. The priority is to capture every value 
 | `focus_end` | Exclusive end offset of the exact expression occurrence. |
 | `expression_translation` | Stored translation of the target expression. |
 | `context_translation` | Stored translation of the complete context. |
-| `worker_task_id` | Correlation identifier for the active Work task; this may be the MCP `eventId`. |
+| `worker_task_id` | The active batch’s UUID v4, sent as the MCP `eventId`. |
 | `worker_started_at` | Time when generation started, used for timeout recovery. |
 | `generation_attempts` | Number of generation attempts. |
 | `last_generation_error` | Diagnostic information from the latest failed attempt. |
 | `target_language` | Language being learned. |
-| `translation_language` | Language used for stored translations when configurable. |
+| `translation_language` | Language of the expression and example translations. The server applies the [shared translation rule](content-generation/01-automatic-ai-generation-flow.md#translation-language) when it creates the card. |
 | `expression_difficulty` | AI-assigned CEFR level for the expression in context. |
 | `topic_id` | Stable ID of the topic inherited from the source reading or card. |
 | `created_at` | Server-defined creation time, also used to derive the one-minute generation grace period. |
@@ -145,7 +151,7 @@ A later storage policy could clear all three fields together after a card reache
 ## Card lifecycle
 
 ```text
-ai_pending → ai_processing → ai_completed → anki
+ai_pending → ai_processing → ai_completed → anki_ready → anki_saved
                    │              │
                    └→ ai_failed   └→ regenerate → ai_pending
 
@@ -158,7 +164,8 @@ Any eligible state → discarded
 | `ai_processing` | A background batch has picked up the card. |
 | `ai_completed` | The server has checked and saved the generated card. The card keeps this status while it is shown in the card list. |
 | `ai_failed` | Generation failed after three attempts. The card and its last error stay in the database for review. |
-| `anki` | The learner accepted and saved the card to Anki. |
+| `anki_ready` | The learner approved the card for Anki. It has left the card list and awaits confirmation from the chat. |
+| `anki_saved` | Anki confirmed the save and the chat reported it to the Site. |
 | `discarded` | The card has left the active workflow while its history is preserved. |
 
 `discarded` is a soft terminal state. Physical deletion remains possible for records with no historical value.
@@ -186,7 +193,8 @@ CREATE TABLE cards (
       'ai_processing',
       'ai_completed',
       'ai_failed',
-      'anki',
+      'anki_ready',
+      'anki_saved',
       'discarded'
     )),
 
@@ -202,7 +210,7 @@ CREATE TABLE cards (
   last_generation_error TEXT,
 
   target_language TEXT NOT NULL,
-  translation_language TEXT,
+  translation_language TEXT NOT NULL,
   expression_difficulty TEXT
     CHECK (
       expression_difficulty IS NULL
@@ -315,7 +323,7 @@ Card generation follows the shared [Automatic AI Generation Flow](content-genera
 | Grace period | One minute from the server-defined `created_at` |
 | Batch limit | Up to ten cards |
 | Item correlation | Card `id` |
-| Batch correlation | `worker_task_id`, which may use the MCP `eventId` |
+| Batch correlation | `worker_task_id` holds the MCP `eventId` |
 
 The shared [timeout and retry policy](content-generation/01-automatic-ai-generation-flow.md#timeout-and-retries) applies to cards. The first version keeps `ai_failed` cards and their last errors for review. See [Topic counts](pages/02-topic-page.md#topic-counts) for how the overview handles failures.
 
@@ -354,7 +362,7 @@ These operations require no AI and should remain fast and predictable.
 
 ### List study cards with available occurrence counts
 
-The query returns all matching cards, oldest first. The count shown beside each card's difficulty is calculated from currently available, AI-processed cards that share the same `expression_normalized` in the active language, topic, and difficulty scope. It does not include cards already saved to Anki or discarded cards.
+The query returns all matching cards, oldest first. The count shown beside each card's difficulty is calculated from currently available, AI-processed cards that share the same `expression_normalized` in the active language, topic, and difficulty scope. The count drops as soon as the learner approves a card for Anki.
 
 ```sql
 WITH selected_levels AS (
@@ -411,15 +419,18 @@ WHERE id = ?
 
 If no row matches, the server rejects the removal. For a [reading highlight](pages/04-reading-page.md#saved-highlight-persistence), the transaction must also remove the matching highlight object. Both changes succeed or fail together.
 
-The [trash button in the card list](pages/05-card-list-page.md#delete-permanently) deletes only an `ai_completed` row.
+The [trash button in the card list](pages/05-card-list-page.md#delete-permanently) deletes only an `ai_completed` row. The server keeps the corresponding [reading highlight](pages/04-reading-page.md#saved-highlight-persistence) as part of the reading history.
 
 ### Regenerate an unsuitable context
 
 **Regenerate** returns the same card to `ai_pending`. The server clears the generated fields and active Work task details, and resets `generation_attempts` to `0`. The card keeps its ID, original expression, source snapshot, language, `topic_id`, and `created_at`. The job can pick it up again with a fresh limit of three attempts.
 
-### Mark a card as saved to Anki
+### Saving cards to Anki
 
-Moving a card to `anki` records acceptance. Later iterations may add deck, note ID, model, export time, or synchronization metadata.
+1. **Card list.** When the learner approves a card, the Site changes its status from `ai_completed` to `anki_ready`. The card leaves the review list immediately.
+2. **Chat.** The learner asks ChatGPT to save the cards. The chat retrieves `anki_ready` cards through MCP and saves them to Anki. After Anki confirms each save, the chat calls the Site’s MCP tool with that card’s ID. Only the chat can move a card from `anki_ready` to `anki_saved`.
+
+If a save fails or its outcome is unknown, the card stays in `anki_ready`. Before retrying, the chat checks Anki for the same card ID. If the note already exists, the chat confirms the save with the Site. Repeating the confirmation leaves the card in `anki_saved`.
 
 ### Store a selected expression
 

@@ -92,4 +92,4 @@ The initial migration creates these three topics once. Each receives its own UUI
 
 ## Visual design
 
-The previews show both activities and the forms for creating and editing a topic, while [Topic Page visual design](../design/03-topic-page-visual.md) describes the activity switch, column layout, and scrolling behavior.
+The previews show both activities and the forms for creating and editing a topic, while [Topic Page visual design](../design/02-topic-page-visual.md) describes the activity switch, column layout, and scrolling behavior.

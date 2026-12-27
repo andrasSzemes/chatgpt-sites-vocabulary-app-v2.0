@@ -39,8 +39,6 @@ This directory contains the product decisions, user flows, shared application be
 10. **[All Mockups](05-all-mockups.md)**
    Collects the PNG mockups by feature.
 
-[Implementation Readiness Decisions](_implementation-readiness.md) is a working checklist for unresolved implementation questions and is not part of the numbered reading order.
-
 ## Documentation hierarchy
 
 ```text
@@ -68,8 +66,6 @@ Vocabulary App 2.0: Design Rationale
           V2 Data Design
 
 Next Plans → possible future changes across all layers
-
-_Implementation Readiness → unresolved implementation questions
 ```
 
 ## Directory structure
@@ -81,7 +77,6 @@ app-specs/
 ├── 02-version2.0-data-design.md
 ├── 04-next-plans.md
 ├── 05-all-mockups.md
-├── _implementation-readiness.md
 ├── pages/
 │   ├── 01-start-page.md
 │   ├── 02-topic-page.md
@@ -93,10 +88,10 @@ app-specs/
 │   ├── 02-reading-generation.md
 │   └── 03-card-generation.md
 └── design/
-    ├── 02-start-page-visual.md
-    ├── 03-topic-page-visual.md
-    ├── 04-reading-library-visual.md
-    ├── 08a-reading-generation-visual.md
+    ├── 01-start-page-visual.md
+    ├── 02-topic-page-visual.md
+    ├── 03-reading-library-visual.md
+    ├── 04-reading-generation-visual.md
     └── img/
         ├── PNG and GIF previews
         └── html/

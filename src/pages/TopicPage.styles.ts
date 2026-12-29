@@ -192,6 +192,20 @@ export const TopicRow = styled.li`
 `;
 
 export const EditButton = styled.button`
+  &:enabled {
+    cursor: pointer;
+  }
+
+  &:disabled {
+    color: #788493;
+    background: #e6e9ee;
+  }
+
+  &:enabled:hover, &:focus-visible {
+    border-color: var(--blue);
+    background: #e5eef9;
+  }
+
   display: grid;
   place-items: center;
   width: var(--edit-size);
@@ -222,4 +236,98 @@ export const AddTopicButton = styled.button`
   color: white;
   font-size: clamp(16px, 2vw, 19px);
   font-weight: 700;
+
+  &:enabled {
+    cursor: pointer;
+  }
+
+  &:disabled {
+    background: #e6e9ee;
+    color: #788493;
+  }
+`;
+
+export const Dialog = styled.dialog`
+  --space: clamp(20px, 4.25vw, 46px);
+  box-sizing: border-box;
+  width: min(938px, 92vw);
+  max-height: 92dvh;
+  padding: var(--space);
+  border: 1px solid #ced5df;
+  border-radius: clamp(22px, 3.4vw, 36px);
+  background: white;
+  color: inherit;
+  box-shadow: 0 30px 80px rgb(37 49 66 / 20%);
+
+  &::backdrop {
+    background: rgb(31 40 54 / 20%);
+    backdrop-filter: blur(2px);
+  }
+
+  form {
+    display: flex;
+    flex-direction: column;
+  }
+
+  ${CloseButton} {
+    position: absolute;
+    top: calc(var(--space) - 6px);
+    right: calc(var(--space) - 6px);
+    width: clamp(44px, 5.4vw, 58px);
+    margin: 0;
+    color: #17191e;
+  }
+
+  h2 {
+    margin: 0;
+    padding-right: 52px;
+    font-size: clamp(24px, 4vw, 40px);
+    letter-spacing: -0.018em;
+    line-height: 1.15;
+  }
+
+  label {
+    margin: clamp(18px, 3vh, 30px) 0 10px;
+    font-size: clamp(17px, 2.2vw, 22px);
+    font-weight: 600;
+  }
+
+  label span {
+    color: #748196;
+    font-size: clamp(15px, 1.8vw, 18px);
+    font-weight: 400;
+  }
+
+  input, textarea {
+    box-sizing: border-box;
+    width: 100%;
+    padding: clamp(12px, 1.6vw, 16px) clamp(14px, 2vw, 20px);
+    border: 1px solid #d7dce3;
+    border-radius: 18px;
+    background: #fbfcfe;
+    color: inherit;
+    font: inherit;
+    font-size: clamp(16px, 2.1vw, 21px);
+    line-height: 1.45;
+
+    &::placeholder { color: #748196; }
+
+    &:focus {
+      outline: 3px solid rgb(63 111 174 / 14%);
+      border-color: var(--blue);
+    }
+  }
+
+  textarea {
+    resize: vertical;
+  }
+
+  [role="alert"] {
+    color: #a45b57;
+    margin: 16px 0 0;
+  }
+
+  ${AddTopicButton} {
+    margin-top: clamp(20px, 3vh, 30px);
+  }
 `;

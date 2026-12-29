@@ -1,0 +1,8 @@
+{
+  "name": "vocabulary-app",
+  "main": ".local/worker/index.js",
+  "compatibility_date": "2025-11-01",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ]
+}

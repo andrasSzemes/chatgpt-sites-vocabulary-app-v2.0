@@ -1,3 +1,6 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { loadTopics, type Topic } from "../data/topics";
+import TopicDialog from "./TopicDialog";
 import type { LanguageCode } from "../data/languages";
 import BookIcon from "../icons/BookIcon";
 import CardListIcon from "../icons/CardListIcon";
@@ -15,33 +18,38 @@ import {
   TopicRow,
 } from "./TopicPage.styles";
 
-const sampleTopics = [
-  { title: "Culture, Arts and Traditions", finished: 4, preparing: 0, available: 7 },
-  { title: "Current Affairs and Global Issues", finished: 0, preparing: 0, available: 0 },
-  { title: "Education and Learning", finished: 6, preparing: 1, available: 6 },
-  { title: "Family and Relationships", finished: 6, preparing: 1, available: 12 },
-  { title: "Food, Cooking and Eating Out", finished: 8, preparing: 3, available: 15 },
-  { title: "Free Time, Hobbies and Sport", finished: 9, preparing: 2, available: 8 },
-  { title: "Health and Well-being", finished: 5, preparing: 1, available: 9 },
-  { title: "Home and Local Community", finished: 3, preparing: 0, available: 5 },
-  { title: "Media and Communication", finished: 3, preparing: 1, available: 3 },
-  { title: "Money and Personal Finance", finished: 1, preparing: 0, available: 2 },
-  { title: "Nature, Environment and Climate", finished: 2, preparing: 0, available: 3 },
-  { title: "Personal Identity and Everyday Life", finished: 10, preparing: 2, available: 11 },
-  { title: "Science and Innovation", finished: 1, preparing: 0, available: 1 },
-  { title: "Shopping and Consumer Choices", finished: 2, preparing: 1, available: 4 },
-  { title: "Society and Public Services", finished: 2, preparing: 0, available: 2 },
-  { title: "Technology and Digital Life", finished: 4, preparing: 0, available: 4 },
-  { title: "Travel and Transport", finished: 7, preparing: 0, available: 11 },
-  { title: "Work and Career", finished: 5, preparing: 0, available: 5 },
-];
-
 type TopicPageProps = {
   language: LanguageCode;
   onClose: () => void;
 };
 
 export default function TopicPage({ language, onClose }: TopicPageProps) {
+  const [topics, setTopics] = useState<Topic[] | null>(null);
+  const [loadState, setLoadState] = useState<"loading" | "ready" | "error">("loading");
+  const [form, setForm] = useState<{ topic?: Topic } | null>(null);
+  const list = useRef<HTMLUListElement>(null);
+
+  const refreshTopics = useCallback(async () => {
+    setLoadState("loading");
+    list.current?.scrollTo(0, 0);
+    try {
+      const rows = await loadTopics(language);
+      setTopics(rows);
+      setLoadState("ready");
+    } catch {
+      setLoadState("error");
+    }
+  }, [language]);
+
+  useEffect(() => {
+    refreshTopics();
+  }, [refreshTopics]);
+
+  function topicSaved() {
+    setForm(null);
+    refreshTopics();
+  }
+
   return (
     <TopicLayout lang="en">
       <Header>
@@ -72,21 +80,47 @@ export default function TopicPage({ language, onClose }: TopicPageProps) {
         <span>Preparing</span>
         <span>Available</span>
       </TopicHeading>
-      <TopicList aria-label={`Reading counts by topic (${language})`}>
-        {sampleTopics.map(({ title, finished, preparing, available }) => (
-          <TopicRow key={title}>
-            <EditButton type="button" disabled aria-label={`Edit topic: ${title}`}>
+      <TopicList ref={list} aria-label={`Reading counts by topic (${language})`}>
+        {loadState === "error" && (
+          <li role="alert">
+            {topics
+              ? "Topic saved. Could not refresh the list. Reload the page to edit topics."
+              : "Could not load topics. Reload the page to try again."}
+          </li>
+        )}
+        {loadState === "loading" && (
+          <li role="status">{topics ? "Topic saved. Refreshing topics…" : "Loading topics…"}</li>
+        )}
+        {topics?.map(topic => (
+          <TopicRow key={topic.id}>
+            <EditButton
+              type="button"
+              disabled={loadState !== "ready"}
+              aria-haspopup="dialog"
+              aria-label={`Edit topic: ${topic.title}`}
+              onClick={() => setForm({ topic })}
+            >
               <EditIcon />
             </EditButton>
-            <span>{title}</span>
-            <span aria-label={`Finished: ${finished}`}>{finished}</span>
-            <span aria-label={`Preparing: ${preparing}`}>{preparing}</span>
-            <strong aria-label={`Available: ${available}`}>{available}</strong>
+            <span>{topic.title}</span>
+            <span aria-label={`Finished: ${topic.finished}`}>{topic.finished}</span>
+            <span aria-label={`Preparing: ${topic.preparing}`}>{topic.preparing}</span>
+            <strong aria-label={`Available: ${topic.available}`}>{topic.available}</strong>
           </TopicRow>
         ))}
       </TopicList>
 
-      <AddTopicButton type="button" disabled>Add new topic</AddTopicButton>
+      <AddTopicButton
+        type="button"
+        aria-haspopup="dialog"
+        disabled={loadState !== "ready"}
+        onClick={() => setForm({})}
+      >
+        Add new topic
+      </AddTopicButton>
+      {form && (
+        <TopicDialog topic={form.topic} onSaved={topicSaved} onClose={() => setForm(null)} />
+      )}
     </TopicLayout>
   );
 }

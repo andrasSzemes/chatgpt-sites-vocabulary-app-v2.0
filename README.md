@@ -89,6 +89,7 @@ ChatGPT Work ── MCP tool ──┘
 
 - [Sites hosting manifest and its variants](app-specs/gathered-knowledge/sites-hosting-json.md)
 - [Minimal Cloudflare Worker for ChatGPT Sites](app-specs/gathered-knowledge/minimal-cloudflare-worker.md)
+- [Express on ChatGPT Sites](app-specs/gathered-knowledge/express-on-chatgpt-sites.md)
 - [Cloudflare D1: concepts, SQL, indexes, and migrations](app-specs/gathered-knowledge/cloudflare-d1.md)
 - [Vocabulary App 2.0 design rationale](app-specs/01-version2.0-design-rationale.md)
 - [Topic Page](app-specs/pages/02-topic-page.md)

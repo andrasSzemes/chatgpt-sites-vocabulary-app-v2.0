@@ -52,7 +52,7 @@ The app validates `target_language` and `difficulty_level` against the supported
 
 ### Readings table
 
-The server assigns each reading a [UUID v4](../02-version2.0-data-design.md#entity-ids) when it creates the row with the topic ID, target language, and CEFR level. The server fills in the title, text, and sentence translations when generation succeeds. The row also stores generation attempts, highlights, and reading status.
+The server stores the [client-generated reading ID](../content-generation/02-reading-generation.md#submitting-and-retrying-a-request) with the topic ID, target language, and CEFR level. The server fills in the title, text, and sentence translations when generation succeeds. The row also stores generation attempts, highlights, and reading status.
 
 ```sql
 CREATE TABLE readings (

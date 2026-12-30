@@ -8,5 +8,5 @@
     "strict": true,
     "skipLibCheck": true
   },
-  "include": ["src", "db", "worker"]
+  "include": ["frontend", "db", "worker"]
 }

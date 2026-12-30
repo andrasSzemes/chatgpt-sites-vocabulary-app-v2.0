@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState, type FormEvent } from "react";
-import CloseIcon from "../icons/CloseIcon";
-import { AddTopicButton, CloseButton, Dialog } from "./TopicPage.styles";
-import { saveTopic, type Topic } from "../data/topics";
+import CloseIcon from "../../icons/CloseIcon";
+import { AddTopicButton, CloseButton, Dialog } from "../TopicPage.styles";
+import { saveTopic, type Topic } from "../../api/topics";
 
 type TopicDialogProps = {
   topic?: Topic;

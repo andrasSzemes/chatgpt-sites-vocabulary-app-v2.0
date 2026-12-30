@@ -10,6 +10,8 @@ export const TopicLayout = styled.main`
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
+  -webkit-user-select: none;
+  user-select: none;
   max-width: 1086px;
   height: 100dvh;
   min-height: 460px;
@@ -40,6 +42,7 @@ export const Header = styled.header`
 
   h1 {
     margin: 0;
+    overflow-wrap: anywhere;
     font-size: clamp(26px, 5vw, 48px);
     letter-spacing: -0.027em;
     line-height: 1.05;
@@ -150,6 +153,7 @@ export const TopicList = styled.ul`
 `;
 
 export const TopicRow = styled.li`
+  position: relative;
   ${columns}
   grid-template-columns: var(--edit-size) minmax(0, 1fr) repeat(3, var(--count-width));
   min-height: clamp(68px, 10vw, 104px);
@@ -162,6 +166,24 @@ export const TopicRow = styled.li`
   background: #fbfcfe;
   font-size: clamp(18px, 2.8vw, 29px);
   font-weight: 500;
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* Extend the link over the counts and padding. The pencil stays above it. */
+  a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: clamp(16px, 2.4vw, 26px);
+  }
+
+  &:has(a:hover), &:has(a:focus-visible) {
+    border-color: var(--blue);
+    background: #f0f5fb;
+  }
 
   & + & {
     margin-top: clamp(8px, 1.3vw, 14px);
@@ -192,6 +214,8 @@ export const TopicRow = styled.li`
 `;
 
 export const EditButton = styled.button`
+  position: relative;
+  z-index: 1;
   &:enabled {
     cursor: pointer;
   }
@@ -248,6 +272,8 @@ export const AddTopicButton = styled.button`
 `;
 
 export const Dialog = styled.dialog`
+  -webkit-user-select: none;
+  user-select: none;
   --space: clamp(20px, 4.25vw, 46px);
   box-sizing: border-box;
   width: min(938px, 92vw);
@@ -299,6 +325,8 @@ export const Dialog = styled.dialog`
   }
 
   input, textarea {
+    -webkit-user-select: text;
+    user-select: text;
     box-sizing: border-box;
     width: 100%;
     padding: clamp(12px, 1.6vw, 16px) clamp(14px, 2vw, 20px);

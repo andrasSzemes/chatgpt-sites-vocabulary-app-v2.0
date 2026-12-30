@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { loadTopics, type Topic } from "../data/topics";
-import TopicDialog from "./TopicDialog";
+import { Link, useLocation, useNavigate } from "react-router";
+import { loadTopics, type Topic } from "../api/topics";
+import TopicDialog from "./dialogs/TopicDialog";
 import type { LanguageCode } from "../data/languages";
 import BookIcon from "../icons/BookIcon";
 import CardListIcon from "../icons/CardListIcon";
@@ -20,10 +21,11 @@ import {
 
 type TopicPageProps = {
   language: LanguageCode;
-  onClose: () => void;
 };
 
-export default function TopicPage({ language, onClose }: TopicPageProps) {
+export default function TopicPage({ language }: TopicPageProps) {
+  const { state } = useLocation();
+  const navigate = useNavigate();
   const [topics, setTopics] = useState<Topic[] | null>(null);
   const [loadState, setLoadState] = useState<"loading" | "ready" | "error">("loading");
   const [form, setForm] = useState<{ topic?: Topic } | null>(null);
@@ -45,6 +47,14 @@ export default function TopicPage({ language, onClose }: TopicPageProps) {
     refreshTopics();
   }, [refreshTopics]);
 
+  function closeTopics() {
+    if (state?.fromStart) {
+      navigate(-1);
+    } else {
+      navigate({ search: "" }, { replace: true });
+    }
+  }
+
   function topicSaved() {
     setForm(null);
     refreshTopics();
@@ -54,7 +64,7 @@ export default function TopicPage({ language, onClose }: TopicPageProps) {
     <TopicLayout lang="en">
       <Header>
         <h1>Choose a topic</h1>
-        <CloseButton type="button" onClick={onClose} aria-label="Return to the Start Page">
+        <CloseButton type="button" onClick={closeTopics} aria-label="Return to the Start Page">
           <CloseIcon />
         </CloseButton>
         <p>
@@ -102,7 +112,14 @@ export default function TopicPage({ language, onClose }: TopicPageProps) {
             >
               <EditIcon />
             </EditButton>
-            <span>{topic.title}</span>
+            <span>
+              <Link
+                to={{ search: `?language=${language}&topic=${encodeURIComponent(topic.id)}` }}
+                state={{ fromTopics: true }}
+              >
+                {topic.title}
+              </Link>
+            </span>
             <span aria-label={`Finished: ${topic.finished}`}>{topic.finished}</span>
             <span aria-label={`Preparing: ${topic.preparing}`}>{topic.preparing}</span>
             <strong aria-label={`Available: ${topic.available}`}>{topic.available}</strong>

@@ -1,5 +1,5 @@
 import { Router, json, type ErrorRequestHandler, type RequestHandler } from "express";
-import { createTopic, listTopics, updateTopic, type Query } from "./repository";
+import { listTopics, createTopic, updateTopic } from "./repository";
 
 const invalidTopic = { error: "Enter a single-line title and an optional description." };
 
@@ -35,35 +35,32 @@ const topicError: ErrorRequestHandler = (error, _req, res, _next) => {
   res.status(500).json({ error: "Could not access topics." });
 };
 
-export function createTopicsRouter(query: Query) {
-  const router = Router({ caseSensitive: true, strict: true });
-  const parseJson = json({ limit: "2mb" });
+export const topicsRouter = Router({ caseSensitive: true, strict: true });
+const parseJson = json({ limit: "2mb" });
 
-  router.get("/topics", async (req, res) => {
-    const language = req.query.language;
-    if (typeof language !== "string" || !language) {
-      res.status(400).end();
-      return;
-    }
+topicsRouter.get("/", async (req, res) => {
+  const language = req.query.language;
+  if (typeof language !== "string" || !language) {
+    res.status(400).end();
+    return;
+  }
 
-    const topics = await listTopics(query, language);
-    res.set("Cache-Control", "no-store").json(topics);
-  });
+  const topics = await listTopics(language);
+  res.set("Cache-Control", "no-store").json(topics);
+});
 
-  router.post("/topics", parseJson, validateTopic, async (req, res) => {
-    const topic = await createTopic(query, req.body);
-    res.status(201).json(topic);
-  });
+topicsRouter.post("/", parseJson, validateTopic, async (req, res) => {
+  const topic = await createTopic(req.body);
+  res.status(201).json(topic);
+});
 
-  router.put<{ id: string }>("/topics/:id", parseJson, validateTopic, async (req, res) => {
-    const updated = await updateTopic(query, req.params.id, req.body);
-    if (!updated) {
-      res.status(404).json({ error: "Topic not found." });
-      return;
-    }
-    res.json(updated);
-  });
+topicsRouter.put<{ id: string }>("/:id", parseJson, validateTopic, async (req, res) => {
+  const updated = await updateTopic(req.params.id, req.body);
+  if (!updated) {
+    res.status(404).json({ error: "Topic not found." });
+    return;
+  }
+  res.json(updated);
+});
 
-  router.use(topicError);
-  return router;
-}
+topicsRouter.use(topicError);

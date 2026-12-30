@@ -1,8 +1,8 @@
 import express from "express";
 import { httpServerHandler } from "cloudflare:node";
-import { env } from "cloudflare:workers";
 import html from "../dist/client/index.html?raw";
-import { createTopicsRouter } from "./topics/router";
+import { topicsRouter } from "./topics/router";
+import { readingsRouter } from "./readings/router";
 
 declare global {
   namespace Cloudflare {
@@ -21,10 +21,8 @@ app.get("/", (_req, res) => {
   res.type("html").send(html);
 });
 
-app.use("/api", createTopicsRouter(async (sql, ...values) => {
-  const { results } = await env.DB.prepare(sql).bind(...values).all();
-  return results;
-}));
+app.use("/api/topics", topicsRouter);
+app.use("/api/topics/:id/readings", readingsRouter);
 
 app.use((_req, res) => {
   res.status(404).end();

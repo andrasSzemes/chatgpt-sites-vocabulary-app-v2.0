@@ -48,7 +48,7 @@ The intended distribution model is:
 
 Every application entity has a permanent UUID v4. D1 stores each UUID in a `TEXT` column using lowercase letters and hyphens, without a prefix. References such as `topic_id` and `card_id` use the same value as the referenced record.
 
-The server calls `crypto.randomUUID()` for each new topic and reading. The client calls it once per selection and reuses the card ID on retries.
+The server calls `crypto.randomUUID()` for each new topic. The client calls it once per [requested reading](content-generation/02-reading-generation.md#submitting-and-retrying-a-request) and once per [selected expression](content-generation/03-card-generation.md). It reuses the same IDs on retries.
 
 ## The card as the main entity
 

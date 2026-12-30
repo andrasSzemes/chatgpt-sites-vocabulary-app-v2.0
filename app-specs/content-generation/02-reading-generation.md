@@ -36,9 +36,15 @@ The submission action remains disabled while every pending quantity is `0`. Once
 
 Closing **Prepare new readings** returns to the same full-screen reading list with its filters and scroll position preserved.
 
-## Automatic generation
+## Submitting and retrying a request
 
-On submission, the server validates the selected `topic_id` and creates one `ai_pending` row in `readings` per requested reading. Each row gets its own [UUID v4](../02-version2.0-data-design.md#entity-ids) and stores the topic ID, target language, and CEFR level. The new rows appear in **Generating** when the inventory refreshes.
+Each **+** creates a [UUID v4](../02-version2.0-data-design.md#entity-ids) with `crypto.randomUUID()` on the client. Two B2 readings get two different IDs. **Generate readings** sends a `readings` array with one `{ id, level }` entry per reading for the selected topic and target language.
+
+The server checks the topic, language, levels, and IDs. It inserts all new readings together with `ai_pending` status. They appear in **Generating** when the inventory refreshes.
+
+If the client loses the response, the dialog keeps the selection fixed. **Try again** resends the same IDs and levels. The server confirms success when every ID already matches its topic, language, and level. The original timestamps and generation progress stay intact. A later request for more readings gets fresh IDs.
+
+## Automatic generation
 
 A Work batch holds up to ten readings, including at most one retry. After the server checks the result, it saves the title, text, and sentence translations in the same row and sets its status to `ai_completed`. See [Automatic AI Generation Flow](01-automatic-ai-generation-flow.md).
 

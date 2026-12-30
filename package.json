@@ -2,6 +2,9 @@
   "name": "vocabulary-app",
   "private": true,
   "type": "module",
+  "imports": {
+    "#database": "./worker/database.ts"
+  },
   "scripts": {
     "dev": "vite --config vite.dev.config.mjs",
     "build": "tsc --noEmit && vite build --outDir dist/client && vite build --ssr worker/index.ts --outDir .local/worker && wrangler deploy --dry-run --outdir dist/server --minify && cp -R .openai dist/",

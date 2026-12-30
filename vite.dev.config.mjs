@@ -1,29 +1,28 @@
-import { mkdirSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import express from "express";
 import { defineConfig } from "vite";
-import { createTopicsRouter } from "./worker/topics/router.ts";
 
-// Use the same topic API locally, with SQLite in place of the hosted D1 binding.
+// Use the same API locally, with SQLite in place of the hosted D1 binding.
 export default defineConfig({
+  resolve: {
+    alias: { "#database": fileURLToPath(new URL("./database.local.mjs", import.meta.url)) },
+  },
   plugins: [{
-    name: "local-topics",
+    name: "local-api",
     apply: "serve",
     async configureServer(server) {
-      const { DatabaseSync } = await import("node:sqlite");
-      mkdirSync(".local", { recursive: true });
-      const db = new DatabaseSync(".local/vocabulary.sqlite");
-      server.httpServer?.once("close", () => db.close());
-
-      const { entries } = JSON.parse(readFileSync("drizzle/meta/_journal.json", "utf8"));
-      const version = db.prepare("PRAGMA user_version").get().user_version;
-      for (const { idx, tag } of entries.slice(version)) {
-        const migration = readFileSync(`drizzle/${tag}.sql`, "utf8");
-        db.exec(`BEGIN;\n${migration}\nPRAGMA user_version = ${idx + 1};\nCOMMIT;`);
-      }
+      const { closeDatabase } = await server.ssrLoadModule("/database.local.mjs");
+      server.httpServer?.once("close", closeDatabase);
+      const { topicsRouter } = await server.ssrLoadModule("/worker/topics/router.ts");
+      const { readingsRouter } = await server.ssrLoadModule("/worker/readings/router.ts");
 
       const api = express();
       api.disable("x-powered-by");
-      api.use(createTopicsRouter(async (sql, ...args) => db.prepare(sql).all(...args)));
+      api.enable("case sensitive routing");
+      api.enable("strict routing");
+
+      api.use("/topics", topicsRouter);
+      api.use("/topics/:id/readings", readingsRouter);
       api.use((_req, res) => res.status(404).end());
       server.middlewares.use("/api", api);
     },

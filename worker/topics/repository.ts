@@ -1,7 +1,11 @@
-type BindValue = string | number | null;
-export type Query = (sql: string, ...values: BindValue[]) => Promise<unknown[]>;
+import { query } from "#database";
 
-async function selectTopics(query: Query, language: string) {
+type TopicInput = {
+  title: string;
+  description: string | null;
+};
+
+async function selectTopics(language: string) {
   return query(`
     SELECT t.id, t.title, t.description,
       COUNT(CASE WHEN r.status = 'finished' THEN 1 END) AS finished,
@@ -14,7 +18,7 @@ async function selectTopics(query: Query, language: string) {
   `, language);
 }
 
-async function initializeTopics(query: Query) {
+async function initializeTopics() {
   // Check again inside the insert so simultaneous first visits seed the catalog only once.
   const now = Date.now();
   await query(`
@@ -29,21 +33,16 @@ async function initializeTopics(query: Query) {
   );
 }
 
-type TopicInput = {
-  title: string;
-  description: string | null;
-};
-
-export async function listTopics(query: Query, language: string) {
-  let topics = await selectTopics(query, language);
+export async function listTopics(language: string) {
+  let topics = await selectTopics(language);
   if (topics.length === 0) {
-    await initializeTopics(query);
-    topics = await selectTopics(query, language);
+    await initializeTopics();
+    topics = await selectTopics(language);
   }
   return topics;
 }
 
-export async function createTopic(query: Query, { title, description }: TopicInput) {
+export async function createTopic({ title, description }: TopicInput) {
   const now = Date.now();
   await query(`
     INSERT INTO topics (id, title, description, created_at, updated_at)
@@ -52,7 +51,7 @@ export async function createTopic(query: Query, { title, description }: TopicInp
   return { title, description };
 }
 
-export async function updateTopic(query: Query, id: string, { title, description }: TopicInput) {
+export async function updateTopic(id: string, { title, description }: TopicInput) {
   const now = Date.now();
   const [updated] = await query(`
     UPDATE topics

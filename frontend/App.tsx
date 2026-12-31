@@ -2,12 +2,16 @@ import { Activity } from "react";
 import { useSearchParams } from "react-router";
 import { GlobalStyle } from "./GlobalStyle";
 import { languages } from "./data/languages";
+import { useReadingQueue } from "./hooks/useReadings";
 import StartPage from "./pages/StartPage";
 import TopicPage from "./pages/TopicPage";
 import LibraryPage from "./pages/LibraryPage";
 import ReadingPage from "./pages/ReadingPage";
 
 export default function App() {
+  // Check for pending readings and timed-out attempts on startup and every minute, regardless of the current page.
+  useReadingQueue();
+
   const [params] = useSearchParams();
   const code = params.get("language");
   const language = languages.find(item => item.code === code)?.code;

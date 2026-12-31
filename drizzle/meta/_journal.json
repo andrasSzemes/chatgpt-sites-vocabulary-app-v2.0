@@ -8,6 +8,34 @@
       "when": 1798391532858,
       "tag": "0000_topics_readings_cards",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1798650645532,
+      "tag": "0001_reading_subscription",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1798653334011,
+      "tag": "0002_reading_connection_check",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1798672721901,
+      "tag": "0003_remove_reading_connection_check",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1798710652902,
+      "tag": "0004_work_subscriptions",
+      "breakpoints": true
     }
   ]
 }

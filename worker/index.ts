@@ -1,7 +1,10 @@
 import express from "express";
+import { waitUntil } from "cloudflare:workers";
 import { httpServerHandler } from "cloudflare:node";
 import html from "../dist/client/index.html?raw";
 import { topicsRouter } from "./topics/router";
+import { handleMcp, mcpJson } from "./generation/mcp";
+import { generationRouter } from "./generation/router";
 import { readingsRouter } from "./readings/router";
 
 declare global {
@@ -13,6 +16,7 @@ declare global {
 }
 
 const app = express();
+app.locals.waitUntil = waitUntil;
 app.disable("x-powered-by");
 app.enable("case sensitive routing");
 app.enable("strict routing");
@@ -21,6 +25,8 @@ app.get("/", (_req, res) => {
   res.type("html").send(html);
 });
 
+app.post("/mcp", mcpJson, (req, res) => handleMcp(req, res, waitUntil));
+app.use("/api/generation", generationRouter);
 app.use("/api/topics", topicsRouter);
 app.use("/api/topics/:id/readings", readingsRouter);
 

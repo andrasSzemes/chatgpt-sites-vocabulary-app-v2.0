@@ -23,6 +23,7 @@ function readingsUrl({ topicId, language }: ReadingScope, path = "") {
 }
 
 export const readingUrls = {
+  connection: "/api/generation/readings",
   library: readingsUrl,
   inventory: (scope: ReadingScope) => readingsUrl(scope, "/inventory"),
   article: (scope: ReadingScope, id: string) => readingsUrl(scope, "/" + encodeURIComponent(id)),
@@ -43,4 +44,16 @@ export async function requestReadings(scope: ReadingScope, readings: ReadingRequ
     body: JSON.stringify({ readings }),
   });
   if (!response.ok) throw new Error("Could not request readings.");
+}
+
+export async function checkReadingQueue() {
+  try {
+    await fetch("/api/generation/readings/check", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{}",
+    });
+  } catch {
+    // The next minute or the next Work result will check the queue again.
+  }
 }

@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { requestReadings, type ReadingRequest, type ReadingScope } from "../../api/readings";
 import { levels } from "../../data/levels";
-import { useInventory } from "../../hooks/useReadings";
+import { useInventory, useReadingConnection } from "../../hooks/useReadings";
 import CloseIcon from "../../icons/CloseIcon";
 import { AddTopicButton, CloseButton, Dialog } from "../TopicPage.styles";
 import { InventoryTable, RequestActions } from "./PrepareReadingsDialog.styles";
@@ -13,6 +13,7 @@ type PrepareReadingsProps = ReadingScope & {
 export default function PrepareReadingsDialog({ language, topicId, onClose }: PrepareReadingsProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const { data: inventory, failed } = useInventory({ topicId, language });
+  const { data: connection, failed: connectionFailed } = useReadingConnection();
   const [requests, setRequests] = useState<ReadingRequest[]>([]);
   const [status, setStatus] = useState<"editing" | "saving" | "retry">("editing");
   const saving = status === "saving";
@@ -50,7 +51,11 @@ export default function PrepareReadingsDialog({ language, topicId, onClose }: Pr
         <CloseIcon />
       </CloseButton>
       <h2 id="prepare-heading">Prepare new readings</h2>
-      <p>Choose how many readings to queue at each level. Automatic generation isn’t connected yet.</p>
+      <p>Choose how many readings to queue at each level.</p>
+      {connectionFailed && <p role="status">Could not check the ChatGPT Work connection.</p>}
+      {connection && !connection.connected && (
+        <p role="status">Requests will wait in the queue until you subscribe to readings.requested in ChatGPT Work.</p>
+      )}
       {error && <p role="alert">{error}</p>}
       {!inventory && !error && <p role="status">Loading reading counts…</p>}
       {inventory && (

@@ -15,12 +15,13 @@ export default defineConfig({
       server.httpServer?.once("close", closeDatabase);
       const { topicsRouter } = await server.ssrLoadModule("/worker/topics/router.ts");
       const { readingsRouter } = await server.ssrLoadModule("/worker/readings/router.ts");
-
+      const { generationRouter } = await server.ssrLoadModule("/worker/generation/router.ts");
       const api = express();
       api.disable("x-powered-by");
       api.enable("case sensitive routing");
       api.enable("strict routing");
 
+      api.use("/generation", generationRouter);
       api.use("/topics", topicsRouter);
       api.use("/topics/:id/readings", readingsRouter);
       api.use((_req, res) => res.status(404).end());

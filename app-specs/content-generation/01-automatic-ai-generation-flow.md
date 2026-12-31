@@ -97,6 +97,8 @@ If the domain does not provide a grace period, a new incomplete row becomes elig
 
 The first version uses two ChatGPT Work processors. One generates readings and the other generates cards. Each processor has its own queue and can handle one batch at a time. The server can send a card batch while it waits for reading results, and vice versa.
 
+D1 stores both Work subscriptions in `work_subscriptions`. The primary key `type` allows one row for `readings` and one for `cards`. Each processor uses its own callback URL, signing secret, and expiry time. Renewing or removing one subscription leaves the other in place.
+
 After saving a request or a set of results from ChatGPT Work in D1, the server calls `tryStartNextBatch()` for the relevant processor. While the app is open, the client also asks the server to run this check for both processors once a minute. The server decides which records are ready and whether a batch can start.
 
 ```ts

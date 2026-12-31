@@ -131,3 +131,16 @@ export const cards = sqliteTable(
     ),
   ],
 );
+
+// Each generation queue has one Work subscription for this single-learner Site.
+export const workSubscriptions = sqliteTable("work_subscriptions", {
+  type: text("type", { enum: ["readings", "cards"] }).primaryKey().notNull(),
+  id: text("id").notNull(),
+  owner: text("owner").notNull(),
+  callback: text("callback").notNull(),
+  secret: text("secret").notNull(),
+  verifiedAt: integer("verified_at").notNull(),
+  expiresAt: integer("expires_at").notNull(),
+}, table => [
+  check("work_subscription_type", sql`${table.type} IN ('readings', 'cards')`),
+]);

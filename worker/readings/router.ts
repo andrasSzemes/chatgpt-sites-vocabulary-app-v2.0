@@ -1,4 +1,6 @@
 import { Router, json, type ErrorRequestHandler } from "express";
+import { uuidV4 } from "../utils/uuid";
+import { checkReadingQueue } from "../generation/readings";
 import { getLibrary, getReading, getInventory, requestReadings } from "./repository";
 
 const readingError: ErrorRequestHandler = (error, _req, res, _next) => {
@@ -50,8 +52,6 @@ readingsRouter.get<{ id: string; readingId: string }>("/:readingId", async (req,
   res.json(reading);
 });
 
-const uuidV4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
-
 readingsRouter.post<{ id: string }>("/", json({ limit: "100kb" }), async (req, res) => {
   const readings = req.body?.readings;
   if (!Array.isArray(readings) || !readings.length) {
@@ -71,6 +71,11 @@ readingsRouter.post<{ id: string }>("/", json({ limit: "100kb" }), async (req, r
   }
 
   const result = await requestReadings(req.params.id, res.locals.language, readings);
+  // Check the queue immediately so generation can start even if the learner closes the app before the next timer tick.
+  if (result === "created") {
+    const task = checkReadingQueue();
+    req.app.locals.waitUntil?.(task);
+  }
   const statuses = { created: 201, replayed: 200, missing: 404, conflict: 409 };
   res.status(statuses[result]).end();
 });

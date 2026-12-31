@@ -104,7 +104,7 @@ export default function LibraryPage({ language, topicId }: ReadingScope) {
                   onClick={() => toggleLevel(level)}
                 >
                   {level}
-                  {count > 1 && <span>{count}</span>}
+                  {count > 0 && <span>{count}</span>}
                 </button>
               );
             })}

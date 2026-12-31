@@ -8,7 +8,7 @@ The selector displays this instruction above the difficulty controls:
 
 > Select one or more difficulty levels if you want to filter the list.
 
-Levels with two or more available readings show the count in a small blue circle on the lower-right edge of the button. Levels with zero or one reading show only the level. Each button’s accessible label includes the exact count.
+Each level with at least one available reading shows its count in a small blue circle on the lower-right edge of the button. Levels with no available readings show only the level. Each button’s accessible label includes the exact count.
 
 The reading list fills the screen. The topic title and **X** use the same positions and sizes as the heading and close button on the [Topic Page](02-topic-page-visual.md). The instruction, difficulty filters, list heading, and **Prepare new readings** button stay in place while the titles scroll.
 

@@ -129,7 +129,7 @@ Before saving the result, the server checks that the offsets are in order, do no
 | `ai_completed` | The reading is available to open or resume. |
 | `ai_failed` | Generation failed after three attempts. The server keeps the row for review. |
 | `finished` | The learner has completed the reading. All saved selections continue through card generation on their original schedules. |
-| `discarded` | The learner abandoned the reading; the row remains as history but is no longer available for reading. |
+| `discarded` | The learner abandoned the reading. D1 keeps it as history until the learner [discards its topic](02-topic-page.md#discarding-a-topic). |
 
 Opening, leaving, or highlighting text in an available reading keeps it at `ai_completed`. The learner can finish or discard it from that state. Several readings can be available at the same time.
 

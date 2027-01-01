@@ -94,12 +94,12 @@ export default function TopicPage({ language }: TopicPageProps) {
         {loadState === "error" && (
           <li role="alert">
             {topics
-              ? "Topic saved. Could not refresh the list. Reload the page to edit topics."
+              ? "Could not refresh the list. Reload the page to edit topics."
               : "Could not load topics. Reload the page to try again."}
           </li>
         )}
         {loadState === "loading" && (
-          <li role="status">{topics ? "Topic saved. Refreshing topics…" : "Loading topics…"}</li>
+          <li role="status">{topics ? "Refreshing topics…" : "Loading topics…"}</li>
         )}
         {topics?.map(topic => (
           <TopicRow key={topic.id}>

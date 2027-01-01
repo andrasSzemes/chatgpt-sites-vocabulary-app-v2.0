@@ -1,5 +1,6 @@
 import { mkdirSync, readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
+import { sqliteBatch } from "./db/sqliteBatch.mjs";
 
 mkdirSync(".local", { recursive: true });
 const db = new DatabaseSync(".local/vocabulary.sqlite");
@@ -13,6 +14,10 @@ for (const { idx, tag } of entries.slice(version)) {
 
 export async function query(sql, ...values) {
   return db.prepare(sql).all(...values);
+}
+
+export async function batch(statements) {
+  return sqliteBatch(db, statements);
 }
 
 export function closeDatabase() {

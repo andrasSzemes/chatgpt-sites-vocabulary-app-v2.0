@@ -150,6 +150,7 @@
             placeholder="Describe the situations and vocabulary you want to explore in readings and card examples."></textarea>
 
           <div class="modal-footer">
+            <button class="manager-primary-action discard-topic" type="button" hidden>Discard topic</button>
             <button class="manager-primary-action" type="submit" disabled>Add topic</button>
           </div>
         </form>
@@ -323,6 +324,7 @@
       const topicDialog = document.querySelector(".topic-dialog");
       const topicForm = document.querySelector("#topic-form");
       const topicTitle = topicForm.elements.namedItem("title");
+      const discardTopic = topicForm.querySelector(".discard-topic");
       const submitTopic = topicForm.querySelector('[type="submit"]');
       const newTopic = document.querySelector("[data-new-topic]");
 
@@ -335,6 +337,10 @@
         const key = row?.querySelector("[data-open-readings]").dataset.topicKey;
         const topic = row && topics.find((item) => item.key === key);
         topicHeading.textContent = topic ? "Edit topic" : "Add new topic";
+        const counts = topicCounts[key];
+        discardTopic.hidden = !topic;
+        discardTopic.disabled = !!(counts?.reading.preparing || counts?.reading.available ||
+          Object.values(counts?.cards ?? {}).some((count) => count > 0));
         submitTopic.textContent = topic ? "Save changes" : "Add topic";
         topicTitle.value = topic?.label ?? "";
         topicDescription.value = topic?.description ?? "";
@@ -352,6 +358,17 @@
       });
       topicTitle.addEventListener("input", () => {
         submitTopic.disabled = !topicTitle.value.trim();
+      });
+      discardTopic.addEventListener("click", () => {
+        if (!editingRow || discardTopic.disabled) return;
+        const key = editingRow.querySelector("[data-open-readings]").dataset.topicKey;
+        const index = topics.findIndex((topic) => topic.key === key);
+        if (index < 0 || !window.confirm(`Permanently discard “${topics[index].label}” and its readings in every language?`)) return;
+        topics.splice(index, 1);
+        savedKeys.delete(key);
+        saveMockupTopics(topics.filter((item) => savedKeys.has(item.key)));
+        editingRow.remove();
+        topicDialog.close();
       });
       topicForm.addEventListener("submit", (event) => {
         event.preventDefault();
@@ -537,6 +554,9 @@
       if (preview === "#new-topic") openTopicForm();
       if (preview === "#edit-topic") {
         const foodTopic = document.querySelector('[data-topic-key="food_cooking_and_eating_out"]');
+        // Show an eligible topic in the edit preview.
+        topicCounts[foodTopic.dataset.topicKey] = { reading: { ...emptyCounts, finished: 8 }, cards: emptyCounts };
+        updateTopicMode();
         openTopicForm(foodTopic.closest(".topic-manager-row"));
       }
       if (["#readings", "#readings-empty", "#modal", "#modal-empty"].includes(preview)) {

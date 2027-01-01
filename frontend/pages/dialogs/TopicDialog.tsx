@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import CloseIcon from "../../icons/CloseIcon";
-import { AddTopicButton, CloseButton, Dialog } from "../TopicPage.styles";
-import { saveTopic, type Topic } from "../../api/topics";
+import { AddTopicButton, CloseButton, Dialog, DiscardTopicButton, TopicActions } from "../TopicPage.styles";
+import { discardTopic, saveTopic, type Topic } from "../../api/topics";
 
 type TopicDialogProps = {
   topic?: Topic;
@@ -9,36 +9,68 @@ type TopicDialogProps = {
   onClose: () => void;
 };
 
+const discardReasons = {
+  reading: "To discard this topic, finish or discard its remaining readings in all languages.",
+  card: "This topic still has linked cards.",
+};
+
 export default function TopicDialog({ topic, onSaved, onClose }: TopicDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleField = useRef<HTMLInputElement>(null);
+  const cancelButton = useRef<HTMLButtonElement>(null);
   const [title, setTitle] = useState(topic?.title ?? "");
-  const submitting = useRef(false);
-  const [saving, setSaving] = useState(false);
+  const [action, setAction] = useState<"edit" | "save" | "confirm" | "discard">("edit");
   const [error, setError] = useState("");
+
+  const blocker = topic?.discardBlocker;
+  const busy = action === "save" || action === "discard";
+  const confirming = action === "confirm" || action === "discard";
+  const heading = topic ? "Edit topic" : "Add new topic";
+  const saveLabel = topic ? "Save changes" : "Add topic";
 
   useLayoutEffect(() => {
     const modal = dialog.current!;
     modal.showModal();
-    titleField.current?.focus();
     return () => modal.close();
   }, []);
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  useLayoutEffect(() => {
+    if (confirming) cancelButton.current?.focus();
+    else titleField.current?.focus();
+  }, [confirming]);
+
+  function cancel() {
+    if (busy) return;
+    if (confirming) setAction("edit");
+    else onClose();
+  }
+
+  async function discard() {
+    if (!topic || action !== "confirm" || blocker) return;
+    setAction("discard");
+    setError("");
+    try {
+      await discardTopic(topic.id);
+      onSaved();
+    } catch {
+      setError("Could not discard this topic. Please try again.");
+      setAction("edit");
+    }
+  }
+
+  async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (submitting.current || !title.trim()) return;
+    if (action !== "edit" || !title.trim()) return;
 
     const fields = new FormData(event.currentTarget);
-    submitting.current = true;
-    setSaving(true);
+    setAction("save");
     setError("");
     try {
       await saveTopic(title, String(fields.get("description") ?? ""), topic?.id);
       onSaved();
     } catch {
       setError("Could not save this topic. Check your connection and try again.");
-      submitting.current = false;
-      setSaving(false);
+      setAction("edit");
     }
   }
 
@@ -46,22 +78,23 @@ export default function TopicDialog({ topic, onSaved, onClose }: TopicDialogProp
     <Dialog
       ref={dialog}
       aria-labelledby="topic-heading"
+      aria-describedby={confirming ? "discard-warning" : undefined}
       onCancel={event => {
         event.preventDefault();
-        if (!saving) onClose();
+        cancel();
       }}
     >
-      <form onSubmit={submit}>
-        <CloseButton
-          type="button"
-          disabled={saving}
-          onClick={onClose}
-          aria-label="Close topic form"
-        >
-          <CloseIcon />
-        </CloseButton>
-        <h2 id="topic-heading">{topic ? "Edit topic" : "Add new topic"}</h2>
+      <CloseButton
+        type="button"
+        disabled={busy}
+        onClick={cancel}
+        aria-label={confirming ? "Cancel discard" : "Close topic form"}
+      >
+        <CloseIcon />
+      </CloseButton>
+      <h2 id="topic-heading">{confirming ? "Discard topic?" : heading}</h2>
 
+      <form onSubmit={save} hidden={confirming}>
         <label htmlFor="topic-title">Title</label>
         <input
           ref={titleField}
@@ -71,7 +104,7 @@ export default function TopicDialog({ topic, onSaved, onClose }: TopicDialogProp
           placeholder="e.g. Indoor climbing"
           value={title}
           onChange={event => setTitle(event.target.value)}
-          readOnly={saving}
+          readOnly={busy}
         />
 
         <label htmlFor="topic-description">Description <span>(optional)</span></label>
@@ -80,15 +113,47 @@ export default function TopicDialog({ topic, onSaved, onClose }: TopicDialogProp
           name="description"
           defaultValue={topic?.description ?? ""}
           rows={6}
-          readOnly={saving}
+          readOnly={busy}
           placeholder="Describe the situations and vocabulary you want to explore in readings and card examples."
         />
 
         {error && <p role="alert">{error}</p>}
-        <AddTopicButton type="submit" disabled={!title.trim() || saving}>
-          {saving ? "Saving…" : topic ? "Save changes" : "Add topic"}
-        </AddTopicButton>
+        {blocker && <p id="discard-reason" role="status">{discardReasons[blocker]}</p>}
+        <TopicActions>
+          {topic && (
+            <DiscardTopicButton
+              type="button"
+              disabled={busy || !!blocker}
+              aria-describedby={blocker ? "discard-reason" : undefined}
+              onClick={() => {
+                setError("");
+                setAction("confirm");
+              }}
+            >
+              Discard topic
+            </DiscardTopicButton>
+          )}
+          <AddTopicButton type="submit" disabled={!title.trim() || busy}>
+            {action === "save" ? "Saving…" : saveLabel}
+          </AddTopicButton>
+        </TopicActions>
       </form>
+
+      {confirming && topic && (
+        <>
+          <p id="discard-warning" role="status">
+            This permanently deletes “{topic.title}” and its readings in every language.
+          </p>
+          <TopicActions>
+            <AddTopicButton ref={cancelButton} type="button" disabled={busy} onClick={cancel}>
+              Cancel
+            </AddTopicButton>
+            <DiscardTopicButton type="button" disabled={busy} onClick={discard}>
+              {busy ? "Discarding…" : "Discard topic"}
+            </DiscardTopicButton>
+          </TopicActions>
+        </>
+      )}
     </Dialog>
   );
 }

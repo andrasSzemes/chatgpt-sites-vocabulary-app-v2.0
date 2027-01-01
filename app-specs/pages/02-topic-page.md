@@ -23,6 +23,8 @@ Closing either view returns to **Choose a topic** with the same activity selecte
 
 ## Creating and editing topics
 
+The topic list starts empty. After the learner discards the last topic, the list stays empty until they add another one.
+
 In either activity, select **Add new topic** on **Choose a topic** to open an empty form. Select the pencil beside a topic to open **Edit topic** with the saved title and description.
 
 | Field | Purpose |
@@ -34,7 +36,13 @@ Enter a title to enable **Add topic**. Select **Save changes** to update the tit
 
 For example, the learner can track three books in a series separately by creating one topic per book. Each topic has its own generation guidance and counts.
 
-The first version supports creation and editing. [Deletion](../04-next-plans.md#topic-deletion) is reserved for a later version.
+### Discarding a topic
+
+Select the pencil icon and choose **Discard topic**. An empty topic can be discarded. If it has readings, all of them must be `finished` or `discarded` across every language. Linked cards also prevent deletion. When the button is disabled, the form explains why.
+
+Confirming permanently deletes the topic and its readings in all languages.
+
+**Cancel** or **Escape** returns to the form with unsaved edits intact.
 
 ## Topic counts
 
@@ -79,16 +87,6 @@ CREATE TABLE topics (
 The server generates a [UUID v4](../02-version2.0-data-design.md#entity-ids) for each new topic and sets `created_at` and `updated_at` to the same value in [Unix milliseconds](../02-version2.0-data-design.md#timestamps) on creation. It updates `updated_at` when the title or description changes. It trims the title, rejects an empty title, and stores a blank description as `NULL`.
 
 [Readings](03-library-page.md#readings-table) and [cards](../02-version2.0-data-design.md#first-pass-d1-schema) each store a required `topic_id` referencing `topics.id`. Views look up the current title by ID. The Worker reads the [generation guidance](../content-generation/01-automatic-ai-generation-flow.md#topic-input) when it builds a batch.
-
-### Initial topics
-
-The initial migration creates these three topics once. Each receives its own UUID v4 and a `NULL` description. Later deployments preserve the IDs and any edits to titles and descriptions.
-
-| Initial title |
-| --- |
-| Work and Career |
-| Food, Cooking and Eating Out |
-| Everyday Life |
 
 ## Visual design
 

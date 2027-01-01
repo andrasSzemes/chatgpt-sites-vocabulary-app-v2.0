@@ -1,45 +1,33 @@
-import { query } from "#database";
+import { batch, query } from "#database";
 
 type TopicInput = {
   title: string;
   description: string | null;
 };
 
-async function selectTopics(language: string) {
+// Counts use the selected language. Discarding a topic affects every language.
+// Each subquery builds the set of blocked topic IDs once for the whole list.
+const discardBlocker = `
+  CASE
+    WHEN t.id IN (
+      SELECT topic_id FROM readings WHERE status NOT IN ('discarded', 'finished')
+    ) THEN 'reading'
+    WHEN t.id IN (SELECT topic_id FROM cards) THEN 'card'
+  END
+`;
+
+export async function listTopics(language: string) {
   return query(`
     SELECT t.id, t.title, t.description,
       COUNT(CASE WHEN r.status = 'finished' THEN 1 END) AS finished,
       COUNT(CASE WHEN r.status IN ('ai_pending', 'ai_processing') THEN 1 END) AS preparing,
-      COUNT(CASE WHEN r.status = 'ai_completed' THEN 1 END) AS available
+      COUNT(CASE WHEN r.status = 'ai_completed' THEN 1 END) AS available,
+      ${discardBlocker} AS discardBlocker
     FROM topics AS t
     LEFT JOIN readings AS r ON r.topic_id = t.id AND r.target_language = ?
     GROUP BY t.id
     ORDER BY t.updated_at DESC, t.title COLLATE NOCASE, t.id
   `, language);
-}
-
-async function initializeTopics() {
-  // Check again inside the insert so simultaneous first visits seed the catalog only once.
-  const now = Date.now();
-  await query(`
-    WITH initial(id, title) AS (VALUES (?, ?), (?, ?), (?, ?))
-    INSERT INTO topics (id, title, created_at, updated_at)
-    SELECT id, title, ?, ? FROM initial WHERE NOT EXISTS (SELECT 1 FROM topics)
-  `,
-    crypto.randomUUID(), "Work and Career",
-    crypto.randomUUID(), "Food, Cooking and Eating Out",
-    crypto.randomUUID(), "Everyday Life",
-    now, now,
-  );
-}
-
-export async function listTopics(language: string) {
-  let topics = await selectTopics(language);
-  if (topics.length === 0) {
-    await initializeTopics();
-    topics = await selectTopics(language);
-  }
-  return topics;
 }
 
 export async function createTopic({ title, description }: TopicInput) {
@@ -61,4 +49,16 @@ export async function updateTopic(id: string, { title, description }: TopicInput
     RETURNING title, description
   `, title, description, title, description, now, id);
   return updated;
+}
+
+export async function discardTopic(id: string) {
+  const eligibleTopic = `SELECT t.id FROM topics AS t WHERE t.id = ? AND (${discardBlocker}) IS NULL`;
+  const [, deleted] = await batch([
+    [`DELETE FROM readings WHERE topic_id IN (${eligibleTopic})`, id],
+    [`DELETE FROM topics WHERE id IN (${eligibleTopic}) RETURNING id`, id],
+  ]);
+  if (deleted.length) return "deleted";
+
+  const [topic] = await query("SELECT 1 FROM topics WHERE id = ?", id);
+  return topic ? "blocked" : "missing";
 }

@@ -24,6 +24,6 @@ The **Add new topic** button stays below the scrollable list, aligned to the rig
 
 The [new topic modal](img/html/reading-manager.html#new-topic) uses the same overlay and close button as the reading generation modal. A single-line title sits above a six-row description field. The bottom-right **Add topic** button becomes active when the title contains text.
 
-The [edit preview](img/html/reading-manager.html#edit-topic) shows the same form with the saved title and description. The heading reads **Edit topic** and the primary action reads **Save changes**.
+The [edit preview](img/html/reading-manager.html#edit-topic) shows **Edit topic** with the saved title and description. **Discard topic** sits on the left and **Save changes** on the right. The discard button uses the pale red fill and muted red text of **Clear new requests**. It turns gray when the [topic cannot be discarded](../pages/02-topic-page.md#discarding-a-topic). The form shows the reason above the buttons so the learner can read it on a touch screen.
 
 The previews come from [the shared HTML mockup](img/html/reading-manager.html). Open [the card preview](img/html/reading-manager.html#cards) to see **Card list** selected.

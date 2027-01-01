@@ -7,6 +7,7 @@ export type Topic = {
   finished: number;
   preparing: number;
   available: number;
+  discardBlocker: "reading" | "card" | null;
 };
 
 export async function loadTopics(language: LanguageCode): Promise<Topic[]> {
@@ -22,4 +23,9 @@ export async function saveTopic(title: string, description: string, id?: string)
     body: JSON.stringify({ title, description }),
   });
   if (!response.ok) throw new Error("Could not save topic.");
+}
+
+export async function discardTopic(id: string) {
+  const response = await fetch(`/api/topics/${encodeURIComponent(id)}`, { method: "DELETE" });
+  if (!response.ok && response.status !== 404) throw new Error("Could not discard topic.");
 }

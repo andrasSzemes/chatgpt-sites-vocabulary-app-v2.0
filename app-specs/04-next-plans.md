@@ -67,10 +67,6 @@ Normal background card generation
 
 This keeps the discovery feature connected to the same card lifecycle instead of building a parallel card system.
 
-## Topic deletion
-
-The first version supports [creating and editing topics](pages/02-topic-page.md#creating-and-editing-topics). Deletion is a later decision. It requires a rule for linked readings, cards, pending generation jobs, and progress across languages.
-
 ## Choosing a translation language for readings and cards
 
 A future version could let learners override the [default translation language](content-generation/01-automatic-ai-generation-flow.md#translation-language) for both readings and cards. Decide whether to keep existing translations or regenerate them when the learner changes this setting.

@@ -271,6 +271,43 @@ export const AddTopicButton = styled.button`
   }
 `;
 
+export const DiscardTopicButton = styled(AddTopicButton)`
+  &:enabled {
+    border: 1px solid #e3c3c0;
+    background: #f8e9e7;
+    color: #a45b57;
+  }
+
+  &:enabled:hover, &:focus-visible {
+    border-color: #a45b57;
+    background: #f5e4e2;
+  }
+`;
+
+export const TopicActions = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: clamp(20px, 3vh, 30px);
+
+  ${AddTopicButton} {
+    margin: 0;
+    width: clamp(164px, 25vw, 258px);
+    min-width: 0;
+    padding-inline: 8px;
+  }
+
+  ${AddTopicButton}:only-child {
+    margin-left: auto;
+  }
+
+  @media (max-width: 440px) {
+    gap: 8px;
+    ${AddTopicButton} { font-size: 15px; }
+  }
+`;
+
 export const Dialog = styled.dialog`
   -webkit-user-select: none;
   user-select: none;
@@ -290,7 +327,7 @@ export const Dialog = styled.dialog`
     backdrop-filter: blur(2px);
   }
 
-  form {
+  form:not([hidden]) {
     display: flex;
     flex-direction: column;
   }
@@ -355,7 +392,14 @@ export const Dialog = styled.dialog`
     margin: 16px 0 0;
   }
 
-  ${AddTopicButton} {
-    margin-top: clamp(20px, 3vh, 30px);
+  #discard-reason {
+    font-size: 15px;
+  }
+
+  [role="status"] {
+    margin: 24px 0 0;
+    color: #525f73;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
   }
 `;

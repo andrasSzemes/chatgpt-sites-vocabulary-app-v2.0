@@ -521,6 +521,20 @@
   color: var(--text-primary);
 }
 
+.topic-dialog .discard-topic {
+  margin-left: 0;
+}
+
+.topic-dialog .discard-topic[hidden] {
+  display: none;
+}
+
+.topic-dialog .discard-topic:enabled {
+  color: #a45b57;
+  background: #f8e9e7;
+  border: 1px solid #e3c3c0;
+}
+
 .topic-dialog::backdrop {
   background: rgba(31, 40, 54, 0.2);
   backdrop-filter: blur(2px);

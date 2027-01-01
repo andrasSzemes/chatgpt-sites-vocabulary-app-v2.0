@@ -1,5 +1,5 @@
 import { Router, json, type ErrorRequestHandler, type RequestHandler } from "express";
-import { listTopics, createTopic, updateTopic } from "./repository";
+import { listTopics, createTopic, updateTopic, discardTopic } from "./repository";
 
 const invalidTopic = { error: "Enter a single-line title and an optional description." };
 
@@ -61,6 +61,19 @@ topicsRouter.put<{ id: string }>("/:id", parseJson, validateTopic, async (req, r
     return;
   }
   res.json(updated);
+});
+
+topicsRouter.delete<{ id: string }>("/:id", async (req, res) => {
+  const result = await discardTopic(req.params.id);
+  if (result === "missing") {
+    res.status(404).json({ error: "Topic not found." });
+    return;
+  }
+  if (result === "blocked") {
+    res.status(409).json({ error: "This topic still has unfinished readings or linked cards." });
+    return;
+  }
+  res.status(204).end();
 });
 
 topicsRouter.use(topicError);

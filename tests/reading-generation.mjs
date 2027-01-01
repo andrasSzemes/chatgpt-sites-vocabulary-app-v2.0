@@ -1,14 +1,9 @@
 import assert from "node:assert/strict";
 import { createHmac, randomBytes, randomUUID } from "node:crypto";
-import { readdirSync, readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
-import { resolve } from "node:path";
 import express from "express";
-import { createServer } from "vite";
-
-const migrations = readdirSync("drizzle").filter(name => name.endsWith(".sql")).sort()
-  .map(name => ({ name, sql: readFileSync("drizzle/" + name, "utf8") }));
+import { migrations, setupDatabase } from "./helpers/database.mjs";
 
 test("the Work migration preserves every field of an existing reading subscription", t => {
   const db = new DatabaseSync(":memory:");
@@ -30,25 +25,9 @@ test("the Work migration preserves every field of an existing reading subscripti
   assert.throws(() => db.prepare("UPDATE work_subscriptions SET type = 'other'").run(), /CHECK constraint/);
 });
 
-// Keep both SQLite and the Work receiver isolated from the learner's data.
+// Keep Work deliveries isolated from the learner's subscription.
 async function setup(t) {
-  const db = new DatabaseSync(":memory:");
-  t.after(() => db.close());
-  for (const file of migrations) db.exec(file.sql);
-
-  const vite = await createServer({
-    configFile: false, server: { middlewareMode: true, hmr: false, ws: false },
-    resolve: { alias: { "#database": resolve("worker/database.ts") } },
-    plugins: [{
-      name: "test-database",
-      enforce: "pre",
-      load: id => id === resolve("worker/database.ts") ? "export const query = globalThis.testQuery" : null,
-    }],
-  });
-  t.after(() => vite.close());
-  globalThis.testQuery = async (sql, ...args) => db.prepare(sql).all(...args);
-  t.after(() => { delete globalThis.testQuery; });
-
+  const { db, vite } = await setupDatabase(t);
   const { handleMcp } = await vite.ssrLoadModule("/worker/generation/mcp.ts");
   const { tryStartNextBatch } = await vite.ssrLoadModule("/worker/generation/readings.ts");
   const { requestReadings, getLibrary } = await vite.ssrLoadModule("/worker/readings/repository.ts");

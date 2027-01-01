@@ -148,14 +148,3 @@ export const ReadingRow = styled.button`
     small { grid-column: 1; grid-row: 2; }
   }
 `;
-
-export const ReadingText = styled.article`
-  overflow-y: auto;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  max-width: 70ch;
-  font-size: clamp(18px, 2.3vw, 24px);
-  line-height: 1.55;
-  -webkit-user-select: text;
-  user-select: text;
-`;

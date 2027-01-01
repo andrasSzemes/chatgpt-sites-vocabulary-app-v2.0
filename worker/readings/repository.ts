@@ -18,12 +18,31 @@ export async function getLibrary(topicId: string, language: string) {
 }
 
 export async function getReading(topicId: string, language: string, id: string) {
-  const [reading] = await query(`
-    SELECT title, difficulty_level AS level, text
-    FROM readings
+  const [row] = await query(`
+    SELECT r.title, r.difficulty_level AS level, r.text, t.title AS topic,
+      r.translations, r.highlights
+    FROM readings AS r JOIN topics AS t ON t.id = r.topic_id
+    WHERE r.topic_id = ? AND r.target_language = ? AND r.id = ? AND r.status = 'ai_completed'
+  `, topicId, language, id) as { translations: string; highlights: string }[];
+  if (!row) return null;
+  return {
+    ...row,
+    translation_language: language === "hu" ? "en" : "hu",
+    translations: JSON.parse(row.translations),
+    highlights: JSON.parse(row.highlights),
+  };
+}
+
+export async function closeReading(topicId: string, language: string, id: string, status: "finished" | "discarded") {
+  const now = Date.now();
+  // Only accept the action that matches the saved highlights, including changes from another tab.
+  const [updated] = await query(`
+    UPDATE readings SET status = ?, updated_at = ?, finished_at = ?
     WHERE topic_id = ? AND target_language = ? AND id = ? AND status = 'ai_completed'
-  `, topicId, language, id);
-  return reading;
+      AND (json_array_length(highlights) > 0) = ?
+    RETURNING id
+  `, status, now, status === "finished" ? now : null, topicId, language, id, status === "finished" ? 1 : 0);
+  return Boolean(updated);
 }
 
 export function getInventory(topicId: string, language: string) {

@@ -1,7 +1,7 @@
 import { Router, json, type ErrorRequestHandler } from "express";
 import { uuidV4 } from "../utils/uuid";
 import { checkReadingQueue } from "../generation/readings";
-import { getLibrary, getReading, getInventory, requestReadings } from "./repository";
+import { closeReading, getLibrary, getReading, getInventory, requestReadings } from "./repository";
 
 const readingError: ErrorRequestHandler = (error, _req, res, _next) => {
   if (error.type === "entity.parse.failed" || error instanceof URIError) {
@@ -50,6 +50,17 @@ readingsRouter.get<{ id: string; readingId: string }>("/:readingId", async (req,
     return;
   }
   res.json(reading);
+});
+
+readingsRouter.patch<{ id: string; readingId: string }>("/:readingId", json(), async (req, res) => {
+  const status = req.body?.status;
+  if (status !== "finished" && status !== "discarded") {
+    res.status(400).end();
+    return;
+  }
+
+  const closed = await closeReading(req.params.id, res.locals.language, req.params.readingId, status);
+  res.status(closed ? 204 : 409).end();
 });
 
 readingsRouter.post<{ id: string }>("/", json({ limit: "100kb" }), async (req, res) => {

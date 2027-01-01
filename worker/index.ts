@@ -5,6 +5,7 @@ import html from "../dist/client/index.html?raw";
 import { topicsRouter } from "./topics/router";
 import { handleMcp, mcpJson } from "./generation/mcp";
 import { generationRouter } from "./generation/router";
+import { cardsRouter } from "./cards/router";
 import { readingsRouter } from "./readings/router";
 
 declare global {
@@ -27,6 +28,7 @@ app.get("/", (_req, res) => {
 
 app.post("/mcp", mcpJson, (req, res) => handleMcp(req, res, waitUntil));
 app.use("/api/generation", generationRouter);
+app.use("/api/cards", cardsRouter);
 app.use("/api/topics", topicsRouter);
 app.use("/api/topics/:id/readings", readingsRouter);
 

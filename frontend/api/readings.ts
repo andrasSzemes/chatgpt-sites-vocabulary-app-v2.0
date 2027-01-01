@@ -1,3 +1,4 @@
+import type { Highlight } from "./cards";
 import type { LanguageCode } from "../data/languages";
 import type { Level } from "../data/levels";
 
@@ -14,7 +15,16 @@ export type Library = {
 };
 
 export type Inventory = { level: Level; available: number; generating: number }[];
-export type Article = { title: string; level: Level; text: string };
+export type Translation = { start: number; end: number; translation: string };
+export type Article = {
+  title: string;
+  level: Level;
+  topic: string;
+  text: string;
+  translation_language: "hu" | "en";
+  translations: Translation[];
+  highlights: Highlight[];
+};
 
 export type ReadingScope = { topicId: string; language: LanguageCode };
 
@@ -56,4 +66,13 @@ export async function checkReadingQueue() {
   } catch {
     // The next minute or the next Work result will check the queue again.
   }
+}
+
+export async function closeArticle(scope: ReadingScope, id: string, status: "discarded" | "finished") {
+  const response = await fetch(readingUrls.article(scope, id), {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ status }),
+  });
+  if (!response.ok) throw new Error("Could not close the reading.");
 }

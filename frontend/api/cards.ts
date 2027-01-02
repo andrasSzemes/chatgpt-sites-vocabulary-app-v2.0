@@ -1,3 +1,20 @@
+import type { LanguageCode } from "../data/languages";
+import type { Level } from "../data/levels";
+
+export type Card = {
+  id: string;
+  expression: string;
+  level: Level | null;
+  context: string | null;
+  focusStart: number | null;
+  focusEnd: number | null;
+  expression_translation: string | null;
+  context_translation: string | null;
+  translation_language: "hu" | "en";
+};
+
+export type CardList = { topic: { title: string }; cards: Card[] };
+
 export type ReadingSelection = {
   start: number;
   end: number;
@@ -8,6 +25,13 @@ export type Highlight = ReadingSelection & {
   card_id: string;
   created_at: number;
 };
+
+export async function loadCardList(topicId: string, language: LanguageCode, signal: AbortSignal): Promise<CardList> {
+  const params = new URLSearchParams({ topic_id: topicId, language });
+  const response = await fetch("/api/cards?" + params, { signal });
+  if (!response.ok) throw new Error("Could not load cards.");
+  return response.json();
+}
 
 export async function saveHighlight(readingId: string, selection: ReadingSelection, cardId: string): Promise<Highlight | "invalid" | "stale"> {
   const request = {

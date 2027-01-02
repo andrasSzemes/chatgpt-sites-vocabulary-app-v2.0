@@ -1,12 +1,17 @@
 import type { LanguageCode } from "../data/languages";
 
+type TopicCounts = {
+  finished: number;
+  preparing: number;
+  available: number;
+};
+
 export type Topic = {
   id: string;
   title: string;
   description: string | null;
-  finished: number;
-  preparing: number;
-  available: number;
+  readingCounts: TopicCounts;
+  cardCounts: TopicCounts;
   discardBlocker: "reading" | "card" | null;
 };
 

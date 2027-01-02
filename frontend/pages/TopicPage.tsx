@@ -21,11 +21,15 @@ import {
 
 type TopicPageProps = {
   language: LanguageCode;
+  showCards: boolean;
 };
 
-export default function TopicPage({ language }: TopicPageProps) {
-  const { state } = useLocation();
+export default function TopicPage({ language, showCards }: TopicPageProps) {
+  // Activity and navigation
+  const { state, search } = useLocation();
   const navigate = useNavigate();
+
+  // Shared topic list and editing dialog
   const [topics, setTopics] = useState<Topic[] | null>(null);
   const [loadState, setLoadState] = useState<"loading" | "ready" | "error">("loading");
   const [form, setForm] = useState<{ topic?: Topic } | null>(null);
@@ -46,6 +50,17 @@ export default function TopicPage({ language }: TopicPageProps) {
   useEffect(() => {
     refreshTopics();
   }, [refreshTopics]);
+
+  // Replace this history entry so Back still returns to the Start Page after switching.
+  function switchActivity(activity: "readings" | "cards") {
+    const current = showCards ? "cards" : "readings";
+    if (activity === current) return;
+
+    const next = new URLSearchParams(search);
+    if (activity === "cards") next.set("activity", "cards");
+    else next.delete("activity");
+    navigate({ search: next.toString() }, { replace: true, state });
+  }
 
   function closeTopics() {
     if (state?.fromStart) {
@@ -74,11 +89,11 @@ export default function TopicPage({ language }: TopicPageProps) {
       </Header>
 
       <ActivitySwitch role="group" aria-label="Choose an activity">
-        <button type="button" disabled aria-pressed="true">
+        <button type="button" aria-pressed={!showCards} onClick={() => switchActivity("readings")}>
           <BookIcon />
           Read an article
         </button>
-        <button type="button" disabled aria-pressed="false">
+        <button type="button" aria-pressed={showCards} onClick={() => switchActivity("cards")}>
           <CardListIcon />
           Card list
         </button>
@@ -90,7 +105,7 @@ export default function TopicPage({ language }: TopicPageProps) {
         <span>Preparing</span>
         <span>Available</span>
       </TopicHeading>
-      <TopicList ref={list} aria-label={`Reading counts by topic (${language})`}>
+      <TopicList ref={list} aria-label={`${showCards ? "Card" : "Reading"} counts by topic (${language})`}>
         {loadState === "error" && (
           <li role="alert">
             {topics
@@ -101,30 +116,33 @@ export default function TopicPage({ language }: TopicPageProps) {
         {loadState === "loading" && (
           <li role="status">{topics ? "Refreshing topics…" : "Loading topics…"}</li>
         )}
-        {topics?.map(topic => (
-          <TopicRow key={topic.id}>
-            <EditButton
-              type="button"
-              disabled={loadState !== "ready"}
-              aria-haspopup="dialog"
-              aria-label={`Edit topic: ${topic.title}`}
-              onClick={() => setForm({ topic })}
-            >
-              <EditIcon />
-            </EditButton>
-            <span>
-              <Link
-                to={{ search: `?language=${language}&topic=${encodeURIComponent(topic.id)}` }}
-                state={{ fromTopics: true }}
+        {topics?.map(topic => {
+          const { finished, preparing, available } = showCards ? topic.cardCounts : topic.readingCounts;
+          return (
+            <TopicRow key={topic.id}>
+              <EditButton
+                type="button"
+                disabled={loadState !== "ready"}
+                aria-haspopup="dialog"
+                aria-label={`Edit topic: ${topic.title}`}
+                onClick={() => setForm({ topic })}
               >
-                {topic.title}
-              </Link>
-            </span>
-            <span aria-label={`Finished: ${topic.finished}`}>{topic.finished}</span>
-            <span aria-label={`Preparing: ${topic.preparing}`}>{topic.preparing}</span>
-            <strong aria-label={`Available: ${topic.available}`}>{topic.available}</strong>
-          </TopicRow>
-        ))}
+                <EditIcon />
+              </EditButton>
+              <span>
+                <Link
+                  to={{ search: `${search}&topic=${encodeURIComponent(topic.id)}` }}
+                  state={{ fromTopics: true }}
+                >
+                  {topic.title}
+                </Link>
+              </span>
+              <span aria-label={`Finished: ${finished}`}>{finished}</span>
+              <span aria-label={`Preparing: ${preparing}`}>{preparing}</span>
+              <strong aria-label={`Available: ${available}`}>{available}</strong>
+            </TopicRow>
+          );
+        })}
       </TopicList>
 
       <AddTopicButton

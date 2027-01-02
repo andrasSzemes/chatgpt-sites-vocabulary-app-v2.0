@@ -17,17 +17,41 @@ const discardBlocker = `
 `;
 
 export async function listTopics(language: string) {
-  return query(`
+  // Aggregate cards before joining readings so each record contributes exactly once.
+  const rows = await query(`
+    WITH card_counts AS (
+      SELECT topic_id,
+        COUNT(CASE WHEN status IN ('anki_ready', 'anki_saved') THEN 1 END) AS finished,
+        COUNT(CASE WHEN status IN ('ai_pending', 'ai_processing') THEN 1 END) AS preparing,
+        COUNT(CASE WHEN status = 'ai_completed' THEN 1 END) AS available
+      FROM cards
+      WHERE target_language = ?
+      GROUP BY topic_id
+    )
     SELECT t.id, t.title, t.description,
-      COUNT(CASE WHEN r.status = 'finished' THEN 1 END) AS finished,
-      COUNT(CASE WHEN r.status IN ('ai_pending', 'ai_processing') THEN 1 END) AS preparing,
-      COUNT(CASE WHEN r.status = 'ai_completed' THEN 1 END) AS available,
+      json_object(
+        'finished', COUNT(CASE WHEN r.status = 'finished' THEN 1 END),
+        'preparing', COUNT(CASE WHEN r.status IN ('ai_pending', 'ai_processing') THEN 1 END),
+        'available', COUNT(CASE WHEN r.status = 'ai_completed' THEN 1 END)
+      ) AS readingCounts,
+      json_object(
+        'finished', COALESCE(c.finished, 0),
+        'preparing', COALESCE(c.preparing, 0),
+        'available', COALESCE(c.available, 0)
+      ) AS cardCounts,
       ${discardBlocker} AS discardBlocker
     FROM topics AS t
+    LEFT JOIN card_counts AS c ON c.topic_id = t.id
     LEFT JOIN readings AS r ON r.topic_id = t.id AND r.target_language = ?
     GROUP BY t.id
     ORDER BY t.updated_at DESC, t.title COLLATE NOCASE, t.id
-  `, language);
+  `, language, language) as { readingCounts: string; cardCounts: string }[];
+
+  return rows.map(row => ({
+    ...row,
+    readingCounts: JSON.parse(row.readingCounts),
+    cardCounts: JSON.parse(row.cardCounts),
+  }));
 }
 
 export async function createTopic({ title, description }: TopicInput) {

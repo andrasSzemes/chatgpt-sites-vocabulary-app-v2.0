@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
 import type { ReadingScope } from "../api/readings";
-import { levels, type Level } from "../data/levels";
+import type { Level } from "../data/levels";
 import { useLibrary } from "../hooks/useReadings";
 import CloseIcon from "../icons/CloseIcon";
 import { CloseButton, Header, TopicLayout } from "./TopicPage.styles";
+import LevelFilters from "./LevelFilters";
 import {
-  EmptyState, Filters, PrepareButton, ReadingList, ReadingRow, ReadingLabel,
+  EmptyState, PrepareButton, ReadingList, ReadingRow, ReadingLabel,
 } from "./LibraryPage.styles";
 import PrepareReadingsDialog from "./dialogs/PrepareReadingsDialog";
 
@@ -92,23 +93,7 @@ export default function LibraryPage({ language, topicId }: ReadingScope) {
         </EmptyState>
       ) : (
         <>
-          <Filters role="group" aria-label="Filter readings by difficulty level">
-            {levels.map(level => {
-              const count = readings.filter(row => row.level === level).length;
-              return (
-                <button
-                  key={level}
-                  type="button"
-                  aria-pressed={selected.includes(level)}
-                  aria-label={`${level}, ${count} available ${count === 1 ? "reading" : "readings"}`}
-                  onClick={() => toggleLevel(level)}
-                >
-                  {level}
-                  {count > 0 && <span>{count}</span>}
-                </button>
-              );
-            })}
-          </Filters>
+          <LevelFilters item="reading" rows={readings} selected={selected} onToggle={toggleLevel} />
           <ReadingLabel>Reading</ReadingLabel>
           <ReadingList ref={list} aria-label="Reading library">
             {!visible.length && <li role="status">No available readings match the selected levels.</li>}

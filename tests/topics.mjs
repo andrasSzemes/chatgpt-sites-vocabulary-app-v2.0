@@ -13,8 +13,10 @@ function insertTopic(db, title = "Food") {
 async function topicApi(t) {
   const { db, vite } = await setupDatabase(t);
   const { topicsRouter } = await vite.ssrLoadModule("/worker/topics/router.ts");
+  const { cardsRouter } = await vite.ssrLoadModule("/worker/cards/router.ts");
   const api = express();
   api.use("/api/topics", topicsRouter);
+  api.use("/api/cards", cardsRouter);
   const server = api.listen(0, "127.0.0.1");
   t.after(() => server.close());
   await new Promise(resolve => server.once("listening", resolve));
@@ -22,6 +24,7 @@ async function topicApi(t) {
   const url = `http://127.0.0.1:${server.address().port}/api/topics`;
   return {
     db,
+    cards: topic => fetch(`http://127.0.0.1:${server.address().port}/api/cards?topic_id=${topic}&language=fr`),
     list: async () => (await fetch(url + "?language=fr")).json(),
     discard: id => fetch(url + "/" + id, { method: "DELETE" }),
   };
@@ -67,7 +70,7 @@ test("the app can discard a topic with finished and discarded readings across la
   const retained = addPastReading(db, other, "hu");
   const topics = await list();
   const selected = topics.find(row => row.id === topic);
-  assert.equal(selected.finished, 1);
+  assert.equal(selected.readingCounts.finished, 1);
   assert.equal(selected.discardBlocker, null);
   assert.equal(topics.find(row => row.id === other).discardBlocker, null);
   assert.equal((await discard(topic)).status, 204);
@@ -97,8 +100,8 @@ test("a new, available or failed reading in another language or a card blocks th
   const assertBlocked = async (blocker) => {
     const [row] = await list();
     assert.equal(row.discardBlocker, blocker);
-    assert.equal(row.available, 0);
-    assert.equal(row.preparing, 0);
+    assert.equal(row.readingCounts.available, 0);
+    assert.equal(row.readingCounts.preparing, 0);
     assert.equal((await discard(topic)).status, 409);
     assert.ok(db.prepare("SELECT 1 FROM readings WHERE id = ?").get(retained));
     assert.ok(db.prepare("SELECT 1 FROM topics WHERE id = ?").get(topic));
@@ -127,4 +130,57 @@ test("a new, available or failed reading in another language or a card blocks th
   `).run(randomUUID(), topic);
   await assertBlocked("card");
   assert.ok(db.prepare("SELECT 1 FROM cards WHERE topic_id = ?").get(topic));
+});
+
+test("the activity switch counts cards and readings independently for each language and topic", async t => {
+  const { db, list, cards } = await topicApi(t);
+  const topic = insertTopic(db, "Market");
+  const other = insertTopic(db, "School");
+  const empty = insertTopic(db, "Travel");
+  addPastReading(db, topic, "fr", "finished");
+  addPastReading(db, topic, "fr", "ai_completed");
+  addPastReading(db, topic, "de", "ai_completed");
+
+  const insert = db.prepare(`
+    INSERT INTO cards (id, topic_id, target_language, translation_language, expression, expression_normalized,
+      expression_difficulty, context, focus_start, focus_end, expression_translation, context_translation,
+      status, created_at, updated_at)
+    VALUES (?, ?, ?, 'hu', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+  `);
+  function card(status, level = "B1", language = "fr", topicId = topic, created = 1) {
+    const id = randomUUID();
+    insert.run(id, topicId, language, "maisons", "maison", level, "Les maisons.", 4, 11,
+      "ház", "A házak.", status, created);
+    return id;
+  }
+
+  card("ai_pending", null);
+  card("ai_processing", null);
+  card("anki_ready");
+  card("anki_saved");
+  card("ai_failed", null);
+  card("discarded");
+  card("ai_completed", "B2", "de");
+  card("ai_completed", "A1", "fr", other);
+  const last = card("ai_completed", "B2", "fr", topic, 3);
+  const first = card("ai_completed");
+  const second = card("ai_completed");
+
+  const rows = await list();
+  const food = rows.find(row => row.id === topic);
+  assert.deepEqual(food.readingCounts, { finished: 1, preparing: 0, available: 1 });
+  assert.deepEqual(food.cardCounts, { finished: 2, preparing: 2, available: 3 });
+  assert.equal(rows.find(row => row.id === other).cardCounts.available, 1);
+  const blank = rows.find(row => row.id === empty);
+  assert.deepEqual(blank.readingCounts, { finished: 0, preparing: 0, available: 0 });
+  assert.deepEqual(blank.cardCounts, { finished: 0, preparing: 0, available: 0 });
+
+  const result = await (await cards(topic)).json();
+  assert.equal(result.topic.title, "Market");
+  assert.deepEqual(result.cards.map(item => item.id), [...[first, second].sort(), last]);
+  assert.deepEqual(result.cards.map(item => item.level), ["B1", "B1", "B2"]);
+  assert.equal(result.cards.length, food.cardCounts.available);
+  assert.equal(result.cards[0].expression, "maison");
+  assert.deepEqual((await (await cards(empty)).json()).cards, []);
+  assert.equal((await cards(randomUUID())).status, 404);
 });

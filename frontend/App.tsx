@@ -5,6 +5,7 @@ import { languages } from "./data/languages";
 import { useReadingQueue } from "./hooks/useReadings";
 import StartPage from "./pages/StartPage";
 import TopicPage from "./pages/TopicPage";
+import CardListPage from "./pages/CardListPage";
 import LibraryPage from "./pages/LibraryPage";
 import ReadingPage from "./pages/ReadingPage";
 
@@ -13,25 +14,33 @@ export default function App() {
   useReadingQueue();
 
   const [params] = useSearchParams();
+
+  // Selected language
   const code = params.get("language");
   const language = languages.find(item => item.code === code)?.code;
+
+  // Active view
+  const showCards = params.get("activity") === "cards";
+  const readingId = showCards ? null : params.get("reading");
+
+  // Topic and language shared by the library, reader and card list
   const topicId = params.get("topic");
-  const readingId = params.get("reading");
-  const scope = language && topicId ? { language, topicId } : null;
+  const topicScope = language && topicId ? { language, topicId } : null;
 
   return (
     <>
       <GlobalStyle />
       <StartPage selectedLanguage={language} />
-      {language && !topicId && <TopicPage language={language} />}
-      {scope && (
+      {language && !topicId && <TopicPage language={language} showCards={showCards} />}
+      {topicScope && showCards && <CardListPage key={`${language}/${topicId}`} {...topicScope} />}
+      {topicScope && !showCards && (
         // Hiding the library preserves its filters and pauses its requests until the reader closes.
         <Activity key={`${language}/${topicId}`} mode={readingId ? "hidden" : "visible"}>
-          <LibraryPage {...scope} />
+          <LibraryPage {...topicScope} />
         </Activity>
       )}
-      {scope && readingId && (
-        <ReadingPage key={`${language}/${topicId}/${readingId}`} {...scope} id={readingId} />
+      {topicScope && readingId && (
+        <ReadingPage key={`${language}/${topicId}/${readingId}`} {...topicScope} id={readingId} />
       )}
     </>
   );

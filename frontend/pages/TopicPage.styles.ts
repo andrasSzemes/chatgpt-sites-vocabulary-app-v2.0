@@ -95,6 +95,10 @@ export const ActivitySwitch = styled.div`
     letter-spacing: -0.016em;
   }
 
+  button[aria-pressed="false"] { cursor: pointer; }
+  button[aria-pressed="false"]:hover { color: var(--blue); }
+  button:focus-visible { outline: 3px solid var(--blue); outline-offset: 1px; }
+
   svg {
     width: clamp(18px, 2.6vw, 28px);
     fill: none;

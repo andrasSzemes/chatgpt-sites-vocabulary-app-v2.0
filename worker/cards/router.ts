@@ -1,8 +1,24 @@
 import { Router, json, type ErrorRequestHandler } from "express";
 import { uuidV4 } from "../utils/uuid";
-import { createCard, withdrawCard } from "./repository";
+import { createCard, getCardList, withdrawCard } from "./repository";
 
 export const cardsRouter = Router({ caseSensitive: true, strict: true });
+
+cardsRouter.get("/", async (req, res) => {
+  const { topic_id, language } = req.query;
+  if (typeof topic_id !== "string" || !uuidV4.test(topic_id) ||
+      typeof language !== "string" || !language) {
+    res.status(400).end();
+    return;
+  }
+
+  const list = await getCardList(topic_id, language);
+  if (!list) {
+    res.status(404).end();
+    return;
+  }
+  res.set("Cache-Control", "no-store").json(list);
+});
 
 cardsRouter.post("/", json({ limit: "160kb" }), async (req, res) => {
   const { card_id, source } = req.body ?? {};

@@ -73,3 +73,18 @@ export async function withdrawCard(readingId: string, cardId: string) {
   const highlight = await findHighlight(readingId, cardId);
   return highlight ? "locked" : "missing";
 }
+
+export async function getCardList(topicId: string, language: string) {
+  const [topic] = await query("SELECT title FROM topics WHERE id = ?", topicId);
+  if (!topic) return null;
+
+  const cards = await query(`
+    SELECT id, COALESCE(NULLIF(expression_normalized, ''), expression) AS expression,
+      expression_difficulty AS level, context, focus_start AS focusStart, focus_end AS focusEnd,
+      expression_translation, context_translation, translation_language
+    FROM cards
+    WHERE topic_id = ? AND target_language = ? AND status = 'ai_completed'
+    ORDER BY created_at, id
+  `, topicId, language);
+  return { topic, cards };
+}

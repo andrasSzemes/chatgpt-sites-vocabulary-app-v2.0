@@ -18,6 +18,8 @@ TOPIC   FINISHED   PREPARING   AVAILABLE
 | **Preparing** | Muted blue |
 | **Available** | Dark gray |
 
+While topics load or refresh, [three blue dots](img/html/reading-manager.html#loading) appear in the center of the list. Each dot grows and shrinks in turn from left to right. The dots stay still when the learner prefers reduced motion.
+
 A circular pencil button sits to the left of each topic title in both activities. Its blue icon and pale background distinguish it from the title and counts.
 
 The **Add new topic** button stays below the scrollable list, aligned to the right. It matches **Prepare new readings** in size and style.

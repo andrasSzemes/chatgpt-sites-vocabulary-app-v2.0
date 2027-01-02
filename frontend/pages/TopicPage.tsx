@@ -13,6 +13,7 @@ import {
   CloseButton,
   EditButton,
   Header,
+  LoadingDots,
   TopicHeading,
   TopicLayout,
   TopicList,
@@ -114,7 +115,11 @@ export default function TopicPage({ language, showCards }: TopicPageProps) {
           </li>
         )}
         {loadState === "loading" && (
-          <li role="status">{topics ? "Refreshing topics…" : "Loading topics…"}</li>
+          <LoadingDots role="status" aria-label={topics ? "Refreshing topics…" : "Loading topics…"}>
+            <span />
+            <span />
+            <span />
+          </LoadingDots>
         )}
         {topics?.map(topic => {
           const { finished, preparing, available } = showCards ? topic.cardCounts : topic.readingCounts;

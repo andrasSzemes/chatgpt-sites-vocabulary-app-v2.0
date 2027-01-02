@@ -175,6 +175,32 @@
   padding-right: var(--topic-scroll-gap);
 }
 
+.topic-manager-list.is-loading {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0;
+}
+
+.topic-manager-list.is-loading span {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--manager-blue);
+}
+
+@keyframes topic-pulse {
+  0%, 66.67%, 100% { transform: scale(1); }
+  33.33% { transform: scale(1.7); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .topic-manager-list.is-loading span { animation: topic-pulse 1.2s ease-in-out infinite; }
+  .topic-manager-list.is-loading span:first-child { animation-delay: -0.4s; }
+  .topic-manager-list.is-loading span:last-child { animation-delay: 0.4s; }
+}
+
 .topic-manager-row {
   position: relative;
   display: flex;

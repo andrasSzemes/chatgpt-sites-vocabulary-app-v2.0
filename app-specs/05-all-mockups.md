@@ -11,6 +11,7 @@
 <p align="center">
   <img src="design/img/reading-manager.png" alt="Choose a topic with Read an article selected" width="32%">
   <img src="design/img/reading-manager-cards.png" alt="Choose a topic with Card list selected" width="32%">
+  <img src="design/img/reading-manager-loading.gif" alt="Three blue dots pulse from left to right while topics load" width="32%">
 </p>
 
 <p align="center">

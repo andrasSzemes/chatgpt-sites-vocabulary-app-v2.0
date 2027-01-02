@@ -21,11 +21,13 @@ In either view, select a word and then a longer phrase containing it. Tap the wo
 
 The topic mockup keeps new topics and edits in the current browser tab. Closing the tab clears those changes.
 
-## Animated start page
+## Animated previews
 
 The Markdown previews share [one animated GIF](../start-page-home-mockup.gif) rendered from [the start page](start-page.html). The GIF uses 600 × 800 pixels and five frames per second. It keeps the four-second language interval and fits one revolution into six 28-second cycles for a seamless loop.
 
-The PNG renderer below produces the static preview. The GIF is a separate export.
+The [topic loading GIF](../reading-manager-loading.gif) shows the [loading preview](reading-manager.html#loading) at 25 frames per second. The three dots grow and shrink from left to right in a 1.2-second loop.
+
+Both GIFs are separate exports.
 
 ## Generate the PNG snapshots
 

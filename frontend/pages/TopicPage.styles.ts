@@ -1,4 +1,4 @@
-import styled, { css } from "styled-components";
+import styled, { css, keyframes } from "styled-components";
 
 export const TopicLayout = styled.main`
   --blue: #3f6fae;
@@ -154,6 +154,37 @@ export const TopicList = styled.ul`
   margin: 0;
   padding: 0;
   list-style: none;
+`;
+
+const pulse = keyframes`
+  0%, 66.67%, 100% { transform: scale(1); }
+  33.33% { transform: scale(1.7); }
+`;
+
+export const LoadingDots = styled.li`
+  position: sticky;
+  top: 50%;
+  z-index: 2;
+  height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  pointer-events: none;
+
+  span {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--blue);
+    box-shadow: 0 0 0 2px white;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    span { animation: ${pulse} 1.2s ease-in-out infinite; }
+    span:first-child { animation-delay: -0.4s; }
+    span:last-child { animation-delay: 0.4s; }
+  }
 `;
 
 export const TopicRow = styled.li`

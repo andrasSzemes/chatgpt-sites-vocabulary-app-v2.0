@@ -308,7 +308,16 @@
       const savedTopics = getMockupTopics();
       const savedKeys = new Set(savedTopics.map((topic) => topic.key));
       const topics = [...savedTopics, ...orderedTopics.filter((topic) => !savedKeys.has(topic.key))];
-      topicList.append(...topics.map(topicRow));
+      const preview = window.location.hash;
+      if (preview === "#loading") {
+        topicList.classList.add("is-loading");
+        topicList.setAttribute("role", "status");
+        topicList.setAttribute("aria-label", "Loading topics…");
+        topicList.append(document.createElement("span"), document.createElement("span"), document.createElement("span"));
+        document.querySelector("[data-new-topic]").disabled = true;
+      } else {
+        topicList.append(...topics.map(topicRow));
+      }
       const cardsMode = document.querySelector('input[name="activity"][value="cards"]');
       const emptyCounts = { finished: 0, preparing: 0, available: 0 };
       function updateTopicMode() {
@@ -550,7 +559,6 @@
         });
       });
 
-      const preview = window.location.hash;
       if (preview === "#new-topic") openTopicForm();
       if (preview === "#edit-topic") {
         const foodTopic = document.querySelector('[data-topic-key="food_cooking_and_eating_out"]');

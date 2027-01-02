@@ -2,7 +2,7 @@ import { useState, type MouseEvent } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
 import { closeArticle, type Article, type ReadingScope, type Translation } from "../api/readings";
 import { useArticle } from "../hooks/useReadings";
-import { useHighlights, type ReadingError } from "../hooks/useHighlights";
+import { useHighlights, type HighlightError } from "../hooks/useHighlights";
 import CloseIcon from "../icons/CloseIcon";
 import ReadingContent from "./reading/ReadingContent";
 import ReadingModes, { type ReadingMode } from "./reading/ReadingModes";
@@ -51,10 +51,10 @@ function Reader({ language, topicId, id, article, onClose }: ReaderProps) {
   const [mode, setMode] = useState<ReadingMode>("translate");
   const [sentence, setSentence] = useState<Translation | null>(null);
   const [closing, setClosing] = useState(false);
-  const [error, setError] = useState<ReadingError | null>(null);
+  const [error, setError] = useState<HighlightError | null>(null);
 
   // Highlight management and reading status
-  const highlights = useHighlights(id, article.highlights, setError);
+  const highlights = useHighlights({ type: "reading", id }, article.highlights, setError);
   const hasHighlights = highlights.items.length > 0;
   const status = hasHighlights ? "finished" : "discarded";
 

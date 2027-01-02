@@ -1,6 +1,6 @@
-import type { ReadingSelection } from "../types";
+import type { TextSelection } from "../types";
 
-export function sourceContext(text: string, selection: ReadingSelection) {
+export function sourceContext(text: string, selection: TextSelection) {
   const { start, end, expression } = selection;
   if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 0 || end <= start ||
       end > text.length || text.slice(start, end) !== expression) return null;

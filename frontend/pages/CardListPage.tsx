@@ -4,24 +4,28 @@ import { loadCardList, type Card, type CardList } from "../api/cards";
 import type { LanguageCode } from "../data/languages";
 import type { Level } from "../data/levels";
 import CloseIcon from "../icons/CloseIcon";
-import TranslateIcon from "../icons/TranslateIcon";
+import HighlightIcon from "../icons/HighlightIcon";
 import { runAbortable } from "../utils/runAbortable";
 import { CloseButton, Header, TopicLayout } from "./TopicPage.styles";
+import VocabularyCard from "./cards/VocabularyCard";
 import LevelFilters from "./LevelFilters";
-import { EmptyState, ReadingList } from "./LibraryPage.styles";
-import { CardRow, TopicTitle } from "./CardListPage.styles";
+import { EmptyState } from "./LibraryPage.styles";
+import { CardRows, SelectionTools, TopicTitle } from "./CardListPage.styles";
 
 type CardListPageProps = { language: LanguageCode; topicId: string };
 
 export default function CardListPage({ language, topicId }: CardListPageProps) {
-  // Return to the activity selected on the Topic Page.
+  // Navigation back to the selected activity
   const { state } = useLocation();
   const navigate = useNavigate();
 
-  // Available cards and difficulty filters for this visit
+  // Available cards for this topic and language
   const [list, setList] = useState<CardList | null>(null);
   const [failed, setFailed] = useState(false);
+
+  // Filters and selection mode for this visit
   const [selected, setSelected] = useState<Level[]>([]);
+  const [selecting, setSelecting] = useState(false);
 
   useEffect(() => {
     return runAbortable({
@@ -42,13 +46,21 @@ export default function CardListPage({ language, topicId }: CardListPageProps) {
       : [...current, level]);
   }
 
-  // Filter the available cards without changing the level counts.
-  const cards = list?.cards ?? [];
-  const visible = selected.length ? cards.filter(card => card.level && selected.includes(card.level)) : cards;
+  function removeFromList(id: string) {
+    setList(current => current && { ...current, cards: current.cards.filter(card => card.id !== id) });
+  }
 
-  // Repeated expressions keep their own cards and share a count within the current filter.
+  function matchesFilter(card: Card) {
+    return !selected.length || (card.level !== null && selected.includes(card.level));
+  }
+
+  // Count each expression in the active filters. The level badges always use the full list.
+  const cards = list?.cards ?? [];
   const counts = new Map<string, number>();
-  for (const card of visible) counts.set(card.expression, (counts.get(card.expression) ?? 0) + 1);
+  for (const card of cards) {
+    if (!matchesFilter(card)) continue;
+    counts.set(card.expression, (counts.get(card.expression) ?? 0) + 1);
+  }
 
   return (
     <TopicLayout lang="en">
@@ -58,7 +70,12 @@ export default function CardListPage({ language, topicId }: CardListPageProps) {
           <CloseIcon />
         </CloseButton>
         {list && <TopicTitle>{list.topic.title}</TopicTitle>}
-        {cards.length > 0 && <p>Choose levels to filter the list. Tap the translation icon to show both translations.</p>}
+        {cards.length > 0 && (
+          <p>
+            Save cards for Anki, regenerate examples and translations from the original context,
+            or permanently delete cards you don’t need.
+          </p>
+        )}
       </Header>
       {failed ? (
         <EmptyState role="alert">Could not load cards. Return to the topic list and try again.</EmptyState>
@@ -69,58 +86,39 @@ export default function CardListPage({ language, topicId }: CardListPageProps) {
       ) : (
         <>
           <LevelFilters item="card" rows={cards} selected={selected} onToggle={toggleLevel} />
-          <ReadingList key={selected.join(",")} aria-label="Available cards">
-            {visible.length === 0 && <li role="status">No cards match the selected levels.</li>}
-            {visible.map(card => (
-              <VocabularyCard key={card.id} card={card} language={language} count={counts.get(card.expression) ?? 1} />
+          <SelectionTools>
+            <button
+              type="button"
+              aria-label="Select text"
+              aria-pressed={selecting}
+              aria-describedby="selection-hint"
+              onClick={() => setSelecting(current => !current)}
+            >
+              <HighlightIcon />
+            </button>
+            <span id="selection-hint" aria-live="polite">
+              {selecting
+                ? "Select a phrase in an example. Tap a gray highlight within 60 seconds to undo it."
+                : "Turn on selection to create a new card from a word or phrase."}
+            </span>
+          </SelectionTools>
+          <CardRows aria-label="Available cards">
+            {counts.size === 0 && <li role="status">No cards are ready yet</li>}
+            {/* Keep each example's selections and translations when a filter hides the card. */}
+            {cards.map(card => (
+              <VocabularyCard
+                key={card.id}
+                card={card}
+                language={language}
+                count={counts.get(card.expression) ?? 0}
+                visible={matchesFilter(card)}
+                selecting={selecting}
+                onRemove={removeFromList}
+              />
             ))}
-          </ReadingList>
+          </CardRows>
         </>
       )}
     </TopicLayout>
-  );
-}
-
-type VocabularyCardProps = { card: Card; language: LanguageCode; count: number };
-
-function VocabularyCard({ card, language, count }: VocabularyCardProps) {
-  const [translated, setTranslated] = useState(false);
-  const { context, focusStart, focusEnd } = card;
-
-  return (
-    <CardRow>
-      <header>
-        {(card.expression_translation || card.context_translation) && (
-          <button
-            type="button"
-            onClick={() => setTranslated(current => !current)}
-            aria-expanded={translated}
-            aria-label={`${translated ? "Hide" : "Show"} translations for ${card.expression}`}
-          >
-            <TranslateIcon />
-          </button>
-        )}
-        <h2 lang={language}>{card.expression}</h2>
-        {card.level && <span>{card.level}</span>}
-        <span aria-label={`${count} available cards for ${card.expression}`}>×{count}</span>
-      </header>
-      {translated && card.expression_translation && (
-        <p lang={card.translation_language}>{card.expression_translation}</p>
-      )}
-      {context && (
-        <div>
-          <p lang={language}>
-            {focusStart !== null && focusEnd !== null ? (
-              <>
-                {context.slice(0, focusStart)}
-                <mark>{context.slice(focusStart, focusEnd)}</mark>
-                {context.slice(focusEnd)}
-              </>
-            ) : context}
-          </p>
-          {translated && card.context_translation && <p lang={card.translation_language}>{card.context_translation}</p>}
-        </div>
-      )}
-    </CardRow>
   );
 }

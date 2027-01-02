@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
-import { removeHighlight, saveHighlight, type Highlight, type ReadingSelection } from "../api/cards";
+import { removeHighlight, saveHighlight, type Highlight, type HighlightSource, type TextSelection } from "../api/cards";
 import { correctionPeriodMs } from "../../appSettings";
 
-export type ReadingError = { message: string; retry?: () => void };
+export type HighlightError = { message: string; retry?: () => void };
 
 export function useHighlights(
-  readingId: string,
+  source: HighlightSource,
   initial: Highlight[],
-  setError: (error: ReadingError | null) => void,
+  setError: (error: HighlightError | null) => void,
 ) {
   const [highlights, setHighlights] = useState(initial);
   const [now, setNow] = useState(Date.now);
@@ -21,23 +21,25 @@ export function useHighlights(
     return () => window.clearTimeout(timer);
   }, [highlights, now]);
 
-  // Background tabs can delay timers. Refresh the highlight colors when the reader returns.
+  // Background tabs can delay timers. Refresh the colors when the learner returns.
   useEffect(() => {
+    if (!highlights.length) return;
     const refreshTime = () => setNow(Date.now());
     document.addEventListener("visibilitychange", refreshTime);
     return () => document.removeEventListener("visibilitychange", refreshTime);
-  }, []);
+  }, [highlights.length]);
 
-  async function select(selection: ReadingSelection, cardId: string = crypto.randomUUID()) {
+  async function select(selection: TextSelection, cardId: string = crypto.randomUUID()) {
     setError(null);
     try {
-      const saved = await saveHighlight(readingId, selection, cardId);
+      const saved = await saveHighlight(source, selection, cardId);
       if (saved === "invalid") {
         setError({ message: "Select a word or phrase within one paragraph and try again." });
         return;
       }
       if (saved === "stale") {
-        setError({ message: "Close this reading and reopen it to check your selections." });
+        const view = source.type === "reading" ? "reading" : "card list";
+        setError({ message: `Reopen the ${view} to check your selections.` });
         return;
       }
 
@@ -53,7 +55,7 @@ export function useHighlights(
   async function withdraw(item: Highlight) {
     setError(null);
     try {
-      const outcome = await removeHighlight(readingId, item.card_id);
+      const outcome = await removeHighlight(source, item.card_id);
       if (outcome === "locked") {
         setError({ message: "This highlight is already final." });
         setNow(Date.now());

@@ -1,6 +1,14 @@
 import { Router, json, type ErrorRequestHandler } from "express";
 import { uuidV4 } from "../utils/uuid";
-import { createCard, getCardList, withdrawCard } from "./repository";
+import {
+  approveCard,
+  createCard,
+  deleteCard,
+  getCardList,
+  regenerateCard,
+  withdrawCard,
+  withdrawExampleCard,
+} from "./repository";
 
 export const cardsRouter = Router({ caseSensitive: true, strict: true });
 
@@ -23,7 +31,8 @@ cardsRouter.get("/", async (req, res) => {
 cardsRouter.post("/", json({ limit: "160kb" }), async (req, res) => {
   const { card_id, source } = req.body ?? {};
   if (typeof card_id !== "string" || !uuidV4.test(card_id) ||
-      source?.type !== "reading" || typeof source.id !== "string" || !uuidV4.test(source.id) ||
+      (source?.type !== "reading" && source?.type !== "card") ||
+      typeof source.id !== "string" || !uuidV4.test(source.id) ||
       typeof source.expression !== "string") {
     res.status(400).end();
     return;
@@ -41,15 +50,44 @@ cardsRouter.post("/", json({ limit: "160kb" }), async (req, res) => {
   res.json(result);
 });
 
-cardsRouter.delete<{ cardId: string }>("/:cardId", async (req, res) => {
-  const readingId = req.query.reading_id;
-  if (typeof readingId !== "string" || !uuidV4.test(readingId) || !uuidV4.test(req.params.cardId)) {
+cardsRouter.param("cardId", (_req, res, next, cardId) => {
+  if (!uuidV4.test(cardId)) {
     res.status(400).end();
     return;
   }
-  const result = await withdrawCard(readingId, req.params.cardId);
+  next();
+});
+
+// Undo a selection only within its correction period. Always require the source.
+cardsRouter.delete("/:cardId", async (req, res) => {
+  const { cardId } = req.params;
+  const { reading_id, source_card_id } = req.query;
+  const sourceId = reading_id ?? source_card_id;
+  if (Object.keys(req.query).length !== 1 || typeof sourceId !== "string" || !uuidV4.test(sourceId)) {
+    res.status(400).end();
+    return;
+  }
+  const result = reading_id
+    ? await withdrawCard(sourceId, cardId)
+    : await withdrawExampleCard(sourceId, cardId);
   const statuses = { removed: 204, locked: 409, missing: 404 };
   res.status(statuses[result]).end();
+});
+
+// Actions in the list apply only to completed cards.
+cardsRouter.delete("/completed/:cardId", async (req, res) => {
+  const deleted = await deleteCard(req.params.cardId);
+  res.status(deleted ? 204 : 409).end();
+});
+
+cardsRouter.post("/:cardId/regenerate", async (req, res) => {
+  const updated = await regenerateCard(req.params.cardId);
+  res.status(updated ? 204 : 409).end();
+});
+
+cardsRouter.post("/:cardId/approve", async (req, res) => {
+  const updated = await approveCard(req.params.cardId);
+  res.status(updated ? 204 : 409).end();
 });
 
 const cardError: ErrorRequestHandler = (error, _req, res, _next) => {

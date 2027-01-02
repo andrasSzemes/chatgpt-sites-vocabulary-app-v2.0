@@ -14,7 +14,7 @@ export function readingParagraphs(text: string, translations: Translation[]) {
 }
 
 // Cut at every boundary, then paint only the newest selection at each position.
-export function sentenceParts(sentence: Translation, highlights: Highlight[]) {
+export function sentenceParts(sentence: Pick<Translation, "start" | "end">, highlights: Highlight[]) {
   const { start, end } = sentence;
   const newestFirst = highlights.filter(item => item.start < end && item.end > start).reverse();
   const edges = new Set([start, end]);

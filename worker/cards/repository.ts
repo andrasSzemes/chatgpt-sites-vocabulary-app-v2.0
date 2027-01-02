@@ -178,3 +178,25 @@ export async function approveCard(id: string) {
   `, Date.now(), id);
   return updated.length > 0;
 }
+
+export async function markCardsAsSaved(cardIds: string[]) {
+  // Read the resulting statuses in the same transaction so retries report the same saved IDs.
+  const ids = JSON.stringify(cardIds);
+  const [, rows] = await batch([
+    [`UPDATE cards SET status = 'anki_saved', updated_at = ?
+      WHERE status = 'anki_ready' AND id IN (SELECT value FROM json_each(?))`, Date.now(), ids],
+    [`SELECT requested.value AS id, cards.status
+      FROM json_each(?) AS requested LEFT JOIN cards ON cards.id = requested.value
+      ORDER BY requested.key`, ids],
+  ]);
+
+  const saved: string[] = [];
+  const notFound: string[] = [];
+  const wrongStatus: { id: string; status: string }[] = [];
+  for (const { id, status } of rows as { id: string; status: string | null }[]) {
+    if (status === "anki_saved") saved.push(id);
+    else if (status === null) notFound.push(id);
+    else wrongStatus.push({ id, status });
+  }
+  return { saved, not_found: notFound, wrong_status: wrongStatus };
+}

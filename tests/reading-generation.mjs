@@ -76,7 +76,7 @@ test("discovery and callback validation keep webhook credentials private", async
   assert.ok((await rpc("server/discover", {})).result.capabilities.events);
   assert.equal((await rpc("events/list", {})).result.events[0].name, subscription.name);
   const { tools } = (await rpc("tools/list", {})).result;
-  assert.deepEqual(tools.map(tool => tool.name), ["submit_reading", "submit_card"]);
+  assert.deepEqual(tools.map(tool => tool.name), ["submit_reading", "submit_card", "mark_cards_as_saved"]);
   for (const url of [
     "not a url",
     "http://chatgpt.com/test",

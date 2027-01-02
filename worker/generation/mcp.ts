@@ -1,5 +1,7 @@
 import { json, type Request, type Response } from "express";
 import { uuidV4 } from "../utils/uuid";
+import { confirmedCardIds, markCardsAsSavedTool } from "../cards/anki";
+import { markCardsAsSaved } from "../cards/repository";
 import { events } from "./events";
 import { checkCardQueue, saveCard } from "./cards/cards";
 import { submitCardTool, type CardSubmission } from "./cards/contract";
@@ -95,6 +97,15 @@ async function handleToolCall(
   const result = (message: string, isError = false) =>
     reply({ content: [{ type: "text", text: message }], isError });
 
+  // Anki confirmations come from the signed-in chat, independently of Work subscriptions.
+  if (params.name === markCardsAsSavedTool.name) {
+    const ids = confirmedCardIds(params.arguments);
+    if (!ids) return result("Supply card_ids as a non-empty array of card UUIDs.", true);
+
+    const summary = await markCardsAsSaved(ids);
+    return reply({ content: [{ type: "text", text: JSON.stringify(summary) }], structuredContent: summary });
+  }
+
   const type = params.name === submitCardTool.name ? "cards" :
     params.name === submitReadingTool.name ? "readings" : null;
   if (!type) return fail(INVALID_PARAMS, "Unknown tool");
@@ -155,7 +166,7 @@ export async function handleMcp(req: Request, res: Response, waitUntil: WaitUnti
     case "ping":
       return reply({});
     case "tools/list":
-      return reply({ tools: [submitReadingTool, submitCardTool] });
+      return reply({ tools: [submitReadingTool, submitCardTool, markCardsAsSavedTool] });
     case "events/list":
       return reply({ events: Object.values(events) });
 

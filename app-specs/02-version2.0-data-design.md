@@ -428,9 +428,11 @@ The [trash button in the card list](pages/05-card-list-page.md#delete-permanentl
 ### Saving cards to Anki
 
 1. **Card list.** When the learner approves a card, the Site changes its status from `ai_completed` to `anki_ready`. The card leaves the review list immediately.
-2. **Chat.** The learner asks ChatGPT to save the cards. The chat retrieves `anki_ready` cards through MCP and saves them to Anki. After Anki confirms each save, the chat calls the Site’s MCP tool with that card’s ID. Only the chat can move a card from `anki_ready` to `anki_saved`.
+2. **Chat.** When the learner asks to save cards, the chat reads the Site’s `anki_ready` cards through the Sites database tools and saves them to Anki. It calls `mark_cards_as_saved` with `card_ids`, a list of one or more card IDs that Anki has confirmed.
 
-If a save fails or its outcome is unknown, the card stays in `anki_ready`. Before retrying, the chat checks Anki for the same card ID. If the note already exists, the chat confirms the save with the Site. Repeating the confirmation leaves the card in `anki_saved`.
+The Site changes only `anki_ready` cards to `anki_saved`. The response lists each ID once. `saved` includes previously confirmed cards. `not_found` lists unknown IDs. `wrong_status` lists each remaining ID with its current status. The chat can repeat a confirmation after a lost response.
+
+If an Anki save fails or its outcome is unknown, the card stays in `anki_ready`. Before retrying, the chat checks Anki for the same card ID. If the note already exists, the chat confirms the save with the Site.
 
 ### Store a selected expression
 

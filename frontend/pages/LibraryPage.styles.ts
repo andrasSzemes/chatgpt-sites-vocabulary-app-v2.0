@@ -28,9 +28,9 @@ export const EmptyState = styled.div`
 
 export const Filters = styled.div`
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 86px));
+  grid-template-columns: repeat(6, minmax(0, clamp(52px, 7.92vw, 86px)));
   justify-content: center;
-  gap: clamp(5px, 2.65vw, 29px);
+  gap: clamp(5px, 2.67vw, 29px);
   margin: 4px 0 clamp(20px, 3.2vw, 34px);
 
   button {
@@ -40,7 +40,7 @@ export const Filters = styled.div`
     border-radius: 50%;
     background: #eef2f6;
     color: #64748b;
-    font-size: clamp(15px, 2.6vw, 27px);
+    font-size: clamp(15px, 2.5vw, 27px);
     font-weight: 600;
     cursor: pointer;
 
@@ -53,16 +53,16 @@ export const Filters = styled.div`
     display: grid;
     place-items: center;
     position: absolute;
-    bottom: -3px;
-    right: -3px;
-    min-width: clamp(18px, 3vw, 30px);
-    height: clamp(18px, 3vw, 30px);
+    bottom: -2px;
+    right: -2px;
+    min-width: clamp(18px, 2.76vw, 30px);
+    height: clamp(18px, 2.76vw, 30px);
     border: clamp(2px, 0.3vw, 3px) solid white;
     padding-inline: 1px;
     border-radius: 999px;
     background: var(--blue);
     color: white;
-    font-size: clamp(11px, 1.6vw, 15px);
+    font-size: clamp(10px, 1.4vw, 15px);
     font-weight: 700;
     line-height: 1;
   }

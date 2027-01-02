@@ -1,4 +1,4 @@
-import type { KeyboardEvent } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
 import type { useTextSelection } from "../hooks/useTextSelection";
 import { sentenceParts } from "../utils/readingText";
 
@@ -8,6 +8,8 @@ type HighlightedTextProps = {
   text: string;
   range: TextRange;
   focus?: TextRange;
+  disabled?: boolean;
+  renderText?: (content: ReactNode, start: number) => ReactNode;
   selection: ReturnType<typeof useTextSelection>;
 };
 
@@ -18,14 +20,14 @@ export function activateOnKeyDown(event: KeyboardEvent<HTMLElement>) {
   }
 }
 
-export default function HighlightedText({ text, range, focus, selection }: HighlightedTextProps) {
-  const { highlights, enabled, removeOnTap } = selection;
+export default function HighlightedText({
+  text, range, focus, selection, disabled = false, renderText,
+}: HighlightedTextProps) {
+  const { highlights, removeOnTap } = selection;
 
   return sentenceParts(range, highlights.items).map(({ start, end, highlight }) => {
     const part = text.slice(start, end);
-    if (!highlight) {
-      if (!focus || end <= focus.start || start >= focus.end) return part;
-
+    if (!highlight && focus && start < focus.end && end > focus.start) {
       // A newer selection may cover only part of the example's original expression.
       const left = Math.max(start, focus.start);
       const right = Math.min(end, focus.end);
@@ -38,9 +40,14 @@ export default function HighlightedText({ text, range, focus, selection }: Highl
       );
     }
 
+    if (!highlight) {
+      return renderText ? renderText(part, start) : part;
+    }
+
     const pending = highlights.isInCorrectionPeriod(highlight);
-    if (!enabled || !pending) {
-      return <mark key={start} data-pending={pending}>{part}</mark>;
+    if (!pending || disabled) {
+      const mark = <mark key={start} data-pending={pending}>{part}</mark>;
+      return renderText ? renderText(mark, start) : mark;
     }
 
     return (

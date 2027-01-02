@@ -117,7 +117,7 @@ export const Example = styled.div`
   border: 1px solid #dce3ed;
   border-radius: 20px;
 
-  p[data-selecting="true"] {
+  p[data-selection-enabled="true"] {
     -webkit-touch-callout: none;
     -webkit-user-select: text;
     user-select: text;

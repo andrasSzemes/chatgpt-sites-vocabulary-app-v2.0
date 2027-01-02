@@ -150,7 +150,7 @@ export const ReadingText = styled.article`
   ::selection { background: #d6e0ee; }
   [role="button"] { cursor: pointer; }
   [role="button"]:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
-  [aria-expanded="true"] {
+  [data-translated="true"] {
     background: #ece7fa;
     box-shadow: 0 0 0 3px #ece7fa;
     border-radius: 8px;

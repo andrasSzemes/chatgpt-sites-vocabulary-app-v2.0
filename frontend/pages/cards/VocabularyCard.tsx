@@ -15,11 +15,11 @@ type VocabularyCardProps = {
   language: LanguageCode;
   count: number;
   visible: boolean;
-  selecting: boolean;
+  selectionEnabled: boolean;
   onRemove: (id: string) => void;
 };
 
-export default function VocabularyCard({ card, language, count, visible, selecting, onRemove }: VocabularyCardProps) {
+export default function VocabularyCard({ card, language, count, visible, selectionEnabled, onRemove }: VocabularyCardProps) {
   // Card controls and feedback
   const [translated, setTranslated] = useState(false);
   const [updating, setUpdating] = useState(false);
@@ -27,7 +27,7 @@ export default function VocabularyCard({ card, language, count, visible, selecti
 
   // Extra selections live only for this visit. The example's own expression stays yellow.
   const highlights = useHighlights({ type: "card", id: card.id }, [], setError);
-  const selection = useTextSelection(selecting, highlights, message => setError({ message }));
+  const selection = useTextSelection(selectionEnabled, highlights, message => setError({ message }));
 
   // Stored example and position of the original expression
   const { context, focusStart, focusEnd } = card;
@@ -99,7 +99,7 @@ export default function VocabularyCard({ card, language, count, visible, selecti
       )}
       {context && (
         <Example>
-          <p lang={language} data-start={0} data-selecting={selecting} {...selection.events}>
+          <p lang={language} data-start={0} data-selection-enabled={selectionEnabled} {...selection.events}>
             <HighlightedText
               text={context}
               range={{ start: 0, end: context.length }}

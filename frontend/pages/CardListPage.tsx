@@ -25,7 +25,7 @@ export default function CardListPage({ language, topicId }: CardListPageProps) {
 
   // Filters and selection mode for this visit
   const [selected, setSelected] = useState<Level[]>([]);
-  const [selecting, setSelecting] = useState(false);
+  const [selectionEnabled, setSelectionEnabled] = useState(false);
 
   useEffect(() => {
     return runAbortable({
@@ -90,14 +90,14 @@ export default function CardListPage({ language, topicId }: CardListPageProps) {
             <button
               type="button"
               aria-label="Select text"
-              aria-pressed={selecting}
+              aria-pressed={selectionEnabled}
               aria-describedby="selection-hint"
-              onClick={() => setSelecting(current => !current)}
+              onClick={() => setSelectionEnabled(current => !current)}
             >
               <HighlightIcon />
             </button>
             <span id="selection-hint" aria-live="polite">
-              {selecting
+              {selectionEnabled
                 ? "Select a phrase in an example. Tap a gray highlight within 60 seconds to undo it."
                 : "Turn on selection to create a new card from a word or phrase."}
             </span>
@@ -112,7 +112,7 @@ export default function CardListPage({ language, topicId }: CardListPageProps) {
                 language={language}
                 count={counts.get(card.expression) ?? 0}
                 visible={matchesFilter(card)}
-                selecting={selecting}
+                selectionEnabled={selectionEnabled}
                 onRemove={removeFromList}
               />
             ))}

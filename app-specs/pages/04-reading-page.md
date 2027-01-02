@@ -32,7 +32,7 @@ The mode switch defaults to **Translate**. The instruction below it changes with
 
 ## Translating a sentence
 
-> Tap a sentence to see it in Hungarian. Tap the bubble or a side margin to hide it.
+> Tap a sentence to see it in Hungarian. Tap a gray highlight to remove it. Tap the bubble to hide the translation.
 
 The hint follows the [translation rule](../content-generation/01-automatic-ai-generation-flow.md#translation-language). For Hungarian readings, replace “Hungarian” with “English” in the hint.
 
@@ -40,7 +40,7 @@ A pale lavender background marks the entire sentence, including any saved expres
 
 The app uses the tapped character’s position to find the [saved sentence translation](03-library-page.md#sentence-aligned-translations) in `readings.translations`. The app loads the translations with the reading, so the learner can check a sentence immediately.
 
-Tapping a gray or blue highlight shows the translation of the whole sentence. Reading a translation leaves the learner’s selections, card queue, and reading status unchanged.
+Tapping a gray highlight in either mode [removes the selection](../content-generation/03-card-generation.md#removing-a-selection) and keeps the translation bubble in its current state. In **Translate** mode, tapping a blue highlight or the surrounding text translates the whole sentence.
 
 Tap the bubble, the same sentence, or either side margin to close the translation and restore the bottom action. The lavender highlight clears. Scrolling the reading keeps the translation open.
 

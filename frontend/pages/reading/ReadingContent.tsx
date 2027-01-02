@@ -27,7 +27,7 @@ export default function ReadingContent({
 
   useLayoutEffect(() => {
     // When the translation takes more space, keep its source sentence in the reading viewport.
-    if (active) root.current?.querySelector('[aria-expanded="true"]')?.scrollIntoView({ block: "nearest" });
+    if (active) root.current?.querySelector('[data-translated="true"]')?.scrollIntoView({ block: "nearest" });
   }, [active]);
 
   return (
@@ -43,12 +43,13 @@ export default function ReadingContent({
             <Sentence
               key={sentence.start}
               gap={index ? article.text.slice(paragraph[index - 1].end, sentence.start) : ""}
-              mode={mode}
+              text={article.text}
+              sentence={sentence}
+              selection={selection}
+              disabled={disabled}
               selected={active === sentence}
-              onTranslate={() => onTranslate(sentence)}
-            >
-              <HighlightedText text={article.text} range={sentence} selection={selection} />
-            </Sentence>
+              onTranslate={mode === "translate" ? () => onTranslate(sentence) : undefined}
+            />
           ))}
         </p>
       ))}
@@ -58,26 +59,20 @@ export default function ReadingContent({
 
 type SentenceProps = {
   gap: string;
-  mode: ReadingMode;
+  text: string;
+  sentence: Translation;
+  selection: ReturnType<typeof useTextSelection>;
+  disabled: boolean;
   selected: boolean;
-  onTranslate: () => void;
-  children: React.ReactNode;
+  onTranslate?: () => void;
 };
 
-function Sentence({ gap, mode, selected, onTranslate, children }: SentenceProps) {
-  if (mode === "highlight") {
+function Sentence({ gap, text, sentence, selection, disabled, selected, onTranslate }: SentenceProps) {
+  // Gray marks have their own undo button. Only the surrounding text and blue marks translate.
+  function translateText(content: React.ReactNode, start: number) {
     return (
-      <>
-        {gap}
-        <span>{children}</span>
-      </>
-    );
-  }
-
-  return (
-    <>
-      {gap}
       <span
+        key={start}
         role="button"
         tabIndex={0}
         aria-expanded={selected}
@@ -85,7 +80,22 @@ function Sentence({ gap, mode, selected, onTranslate, children }: SentenceProps)
         onClick={onTranslate}
         onKeyDown={activateOnKeyDown}
       >
-        {children}
+        {content}
+      </span>
+    );
+  }
+
+  return (
+    <>
+      {gap}
+      <span data-translated={selected}>
+        <HighlightedText
+          text={text}
+          range={sentence}
+          selection={selection}
+          disabled={disabled}
+          renderText={onTranslate ? translateText : undefined}
+        />
       </span>
     </>
   );

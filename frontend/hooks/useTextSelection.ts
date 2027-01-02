@@ -4,7 +4,7 @@ import { caretAt, selectedExpression } from "../utils/selectedExpression";
 import type { useHighlights } from "./useHighlights";
 
 export function useTextSelection(
-  enabled: boolean,
+  selectionEnabled: boolean,
   highlights: ReturnType<typeof useHighlights>,
   onError: (message: string) => void,
 ) {
@@ -13,7 +13,7 @@ export function useTextSelection(
   const penStart = useRef<ReturnType<typeof caretAt>>(null);
 
   function captureSelection(root: HTMLElement) {
-    if (!enabled) return;
+    if (!selectionEnabled) return;
     try {
       const selection = selectedExpression(root);
       if (!selection) return;
@@ -28,7 +28,7 @@ export function useTextSelection(
   const events: HTMLAttributes<HTMLElement> = {
     onPointerDown: event => {
       dragged.current = false;
-      penStart.current = enabled && event.pointerType === "pen"
+      penStart.current = selectionEnabled && event.pointerType === "pen"
         ? caretAt(event.currentTarget, event.clientX, event.clientY) : null;
     },
     onPointerMove: event => {
@@ -53,5 +53,5 @@ export function useTextSelection(
     if (!dragged.current || !event.detail) highlights.withdraw(highlight);
   }
 
-  return { events, enabled, highlights, removeOnTap };
+  return { events, highlights, removeOnTap };
 }

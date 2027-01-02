@@ -20,7 +20,7 @@ Each time the learner opens the list, it shows all `ai_completed` cards for the 
 
 ## Selecting expressions
 
-The pencil button above the card list controls text selection across all visible cards. It uses the same 48 × 48 px circle as the translation button. Selection starts off. Tap the pencil to turn it on. The hint asks the learner to highlight a word or phrase in an example sentence. Tap it again to turn selection off.
+The pencil button above the card list controls text selection across all visible cards. It uses the same 48 × 48 px circle as the translation button. Selection starts off. Tap the pencil to turn it on. The hint asks the learner to highlight a word or phrase in an example sentence. Tap it again to turn selection off. The learner can tap a gray highlight to undo it even with the pencil off.
 
 Selecting a phrase in the example sentence creates a [separate card](../content-generation/03-card-generation.md) with its own [source context](../02-version2.0-data-design.md#source-context-snapshot). The current card remains available during generation.
 

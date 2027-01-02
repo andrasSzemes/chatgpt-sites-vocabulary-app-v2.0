@@ -1,7 +1,10 @@
 import { json, type Request, type Response } from "express";
 import { uuidV4 } from "../utils/uuid";
-import { eventName, readingEvent, submitTool, type Submission } from "./contract";
-import { checkReadingQueue, saveReading } from "./readings";
+import { events } from "./events";
+import { checkCardQueue, saveCard } from "./cards/cards";
+import { submitCardTool, type CardSubmission } from "./cards/contract";
+import { submitReadingTool, type ReadingSubmission } from "./readings/contract";
+import { checkReadingQueue, saveReading } from "./readings/readings";
 import { subscribe } from "../subscriptions/service";
 import { activeSubscriber, removeSubscription } from "../subscriptions/repository";
 
@@ -56,20 +59,22 @@ async function handleSubscription(
   { owner, reply, fail, waitUntil }: AuthenticatedContext,
 ) {
   const delivery = params.delivery;
-  if (params.name !== eventName || delivery?.mode !== "webhook" || typeof delivery.url !== "string" ||
+  const type = params.name === events.cards.name ? "cards" :
+    params.name === events.readings.name ? "readings" : null;
+  if (!type || delivery?.mode !== "webhook" || typeof delivery.url !== "string" ||
       Object.keys(params.arguments ?? {}).length ||
       (params.ttlMs != null && (!Number.isSafeInteger(params.ttlMs) || params.ttlMs <= 0))) {
-    return fail(INVALID_PARAMS, "Invalid reading subscription");
+    return fail(INVALID_PARAMS, "Invalid subscription");
   }
   if (method === "events/unsubscribe") {
-    await removeSubscription("readings", owner, delivery.url);
+    await removeSubscription(type, owner, delivery.url);
     return reply({});
   }
-  if (typeof delivery.secret !== "string") return fail(INVALID_PARAMS, "Invalid reading subscription");
+  if (typeof delivery.secret !== "string") return fail(INVALID_PARAMS, "Invalid subscription");
   try {
-    const result = await subscribe(owner, delivery.url, delivery.secret, params.ttlMs);
+    const result = await subscribe(type, owner, delivery.url, delivery.secret, params.ttlMs);
     // Registration is complete. Webhook delivery has its own retries and timeout.
-    waitUntil(checkReadingQueue());
+    waitUntil(type === "cards" ? checkCardQueue() : checkReadingQueue());
     return reply(result);
   } catch (error) {
     const timeout = error instanceof Error && error.name === "TimeoutError";
@@ -79,22 +84,45 @@ async function handleSubscription(
   }
 }
 
+function isUuid(value: unknown) {
+  return typeof value === "string" && uuidV4.test(value);
+}
+
 async function handleToolCall(
-  params: { name?: string; arguments?: Submission },
+  params: { name?: string; arguments?: unknown },
   { owner, reply, fail, waitUntil }: AuthenticatedContext,
 ) {
-  if (params.name !== submitTool.name) return fail(INVALID_PARAMS, "Unknown tool");
   const result = (message: string, isError = false) =>
     reply({ content: [{ type: "text", text: message }], isError });
-  if ((await activeSubscriber("readings")) !== owner) return result("No matching Work subscription.", true);
+
+  const type = params.name === submitCardTool.name ? "cards" :
+    params.name === submitReadingTool.name ? "readings" : null;
+  if (!type) return fail(INVALID_PARAMS, "Unknown tool");
+  if ((await activeSubscriber(type)) !== owner) return result("No matching Work subscription.", true);
 
   const input = params.arguments;
-  if (!input || ![input.batch_id, input.topic_id, input.reading_id].every(value =>
-    typeof value === "string" && uuidV4.test(value))) {
-    return result("Supply batch_id, topic_id and reading_id from the event.", true);
+  if (!input || typeof input !== "object" || !("batch_id" in input) || !("topic_id" in input) ||
+      !isUuid(input.batch_id) || !isUuid(input.topic_id)) {
+    return result("Supply batch_id and topic_id from the event.", true);
   }
-  const status = await saveReading(input);
-  if (status !== "stale" && status !== "already saved") waitUntil(checkReadingQueue());
+
+  let status;
+  if (type === "cards") {
+    if (!("card_id" in input) || !isUuid(input.card_id) ||
+        !("target_language" in input) || typeof input.target_language !== "string") {
+      return result("Supply card_id and target_language from the event.", true);
+    }
+    status = await saveCard(input as CardSubmission);
+  } else {
+    if (!("reading_id" in input) || !isUuid(input.reading_id)) {
+      return result("Supply reading_id from the event.", true);
+    }
+    status = await saveReading(input as ReadingSubmission);
+  }
+
+  if (status !== "stale" && status !== "already saved") {
+    waitUntil(type === "cards" ? checkCardQueue() : checkReadingQueue());
+  }
   return result(status, status === "stale");
 }
 
@@ -127,9 +155,9 @@ export async function handleMcp(req: Request, res: Response, waitUntil: WaitUnti
     case "ping":
       return reply({});
     case "tools/list":
-      return reply({ tools: [submitTool] });
+      return reply({ tools: [submitReadingTool, submitCardTool] });
     case "events/list":
-      return reply({ events: [readingEvent] });
+      return reply({ events: Object.values(events) });
 
     case "events/subscribe":
     case "events/unsubscribe":

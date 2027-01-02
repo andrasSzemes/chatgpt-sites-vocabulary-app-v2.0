@@ -1,10 +1,10 @@
 import { removeGoneSubscription, type Subscription } from "../subscriptions/repository";
 import { send } from "../subscriptions/webhook";
-import { eventName } from "./contract";
+import { events } from "./events";
 
 export async function deliver(target: Subscription, batchId: string, data: object) {
   const body = JSON.stringify({
-    eventId: batchId, name: eventName, timestamp: new Date().toISOString(), cursor: null, data,
+    eventId: batchId, name: events[target.type].name, timestamp: new Date().toISOString(), cursor: null, data,
   });
 
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -21,5 +21,5 @@ export async function deliver(target: Subscription, batchId: string, data: objec
     if (response.status === 410) await removeGoneSubscription(target);
     if (response.status < 500 && response.status !== 429) break;
   }
-  throw new Error("Work did not acknowledge the reading batch");
+  throw new Error("Work did not acknowledge the batch");
 }

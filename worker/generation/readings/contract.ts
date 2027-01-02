@@ -9,7 +9,7 @@ reading_id. Submit paragraphs in source order.
 Each sentence includes punctuation and its full translation. Do not compute offsets.
 If generation fails, report a short error instead of sending incomplete content.`;
 
-export type Submission = {
+export type ReadingSubmission = {
   batch_id: string;
   reading_id: string;
   topic_id: string;
@@ -49,7 +49,7 @@ export const readingEvent = {
   },
 };
 
-export const submitTool = {
+export const submitReadingTool = {
   name: "submit_reading",
   description: instructions,
   annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },

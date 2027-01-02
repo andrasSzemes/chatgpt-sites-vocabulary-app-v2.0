@@ -1,8 +1,9 @@
 import { buildReading } from "./utils/buildReading";
-import type { Submission } from "./contract";
-import { claimBatch, recoverExpiredReadings, saveResult } from "./repository";
-import { deliver } from "./delivery";
-import { activeSubscription } from "../subscriptions/repository";
+import type { ReadingSubmission } from "./contract";
+import { claimBatch, saveResult } from "./repository";
+import { recoverExpired } from "../queue";
+import { deliver } from "../delivery";
+import { activeSubscription } from "../../subscriptions/repository";
 
 const targetWords: Record<string, string> = {
   A1: "150–220", A2: "220–320", B1: "350–500",
@@ -11,7 +12,7 @@ const targetWords: Record<string, string> = {
 
 export async function tryStartNextBatch() {
   const now = Date.now();
-  await recoverExpiredReadings(now);
+  await recoverExpired("readings", now);
 
   const subscription = await activeSubscription("readings");
   if (!subscription) return false;
@@ -41,7 +42,7 @@ export async function checkReadingQueue() {
   }
 }
 
-export async function saveReading(input: Submission) {
+export async function saveReading(input: ReadingSubmission) {
   let reading;
   try {
     reading = buildReading(input);

@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
-import { createHmac, randomBytes, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
 import express from "express";
-import { migrations, setupDatabase } from "./helpers/database.mjs";
+import { setupWork } from "./helpers/work.mjs";
+import { migrations } from "./helpers/database.mjs";
 
 test("the Work migration preserves every field of an existing reading subscription", t => {
   const db = new DatabaseSync(":memory:");
@@ -25,43 +26,12 @@ test("the Work migration preserves every field of an existing reading subscripti
   assert.throws(() => db.prepare("UPDATE work_subscriptions SET type = 'other'").run(), /CHECK constraint/);
 });
 
-// Keep Work deliveries isolated from the learner's subscription.
 async function setup(t) {
-  const { db, vite } = await setupDatabase(t);
-  const { handleMcp } = await vite.ssrLoadModule("/worker/generation/mcp.ts");
-  const { tryStartNextBatch } = await vite.ssrLoadModule("/worker/generation/readings.ts");
+  const work = await setupWork(t);
+  const { vite, db, rpc, subscription } = work;
+  const { tryStartNextBatch } = await vite.ssrLoadModule("/worker/generation/readings/readings.ts");
   const { requestReadings, getLibrary } = await vite.ssrLoadModule("/worker/readings/repository.ts");
-  const topic = randomUUID();
-  db.prepare("INSERT INTO topics (id, title, created_at, updated_at) VALUES (?, 'Food', 1, 1)").run(topic);
   const rows = () => db.prepare("SELECT * FROM readings").all();
-  const key = randomBytes(32);
-  const events = [];
-  const deliveries = [];
-  let onDelivery = () => new Response(null, { status: 202 });
-  t.mock.method(globalThis, "fetch", async (url, { body, headers, redirect }) => {
-    deliveries.push(url);
-    assert.equal(new URL(url).hostname, "connectors.api.openai.com");
-    assert.equal(redirect, "error");
-    const id = headers["webhook-id"];
-    const message = id + "." + headers["webhook-timestamp"] + "." + body;
-    assert.equal(headers["webhook-signature"], "v1," + createHmac("sha256", key).update(message).digest("base64"));
-    const event = JSON.parse(body);
-    if (event.type === "verification") return Response.json({ challenge: event.challenge });
-    assert.equal(event.eventId, id);
-    events.push(event.data);
-    return onDelivery(event);
-  });
-
-  const background = [];
-  const finishBackgroundTasks = () => Promise.all(background.splice(0));
-  async function rpc(method, params, owner = "learner") {
-    const req = { body: { jsonrpc: "2.0", id: 1, method, params }, get: () => owner };
-    return handleMcp(req, { set() {}, json: body => body }, task => background.push(task));
-  }
-  const subscription = {
-    name: "readings.requested", arguments: {},
-    delivery: { mode: "webhook", url: "https://connectors.api.openai.com/webhook/mcp-events/test", secret: "whsec_" + key.toString("base64") },
-  };
 
   const submit = async (batch, item, extra = {}, owner) => {
     const args = {
@@ -82,11 +52,7 @@ async function setup(t) {
     return reply.result;
   }
 
-  return {
-    vite, db, topic, rows, requestReadings, getLibrary, tryStartNextBatch, events, deliveries,
-    subscription, rpc, register, submit, finishBackgroundTasks,
-    respondWith: handler => { onDelivery = handler; },
-  };
+  return { ...work, rows, requestReadings, getLibrary, tryStartNextBatch, register, submit };
 }
 
 test("MCP checks identity only for subscription changes and tool calls", async t => {
@@ -110,7 +76,7 @@ test("discovery and callback validation keep webhook credentials private", async
   assert.ok((await rpc("server/discover", {})).result.capabilities.events);
   assert.equal((await rpc("events/list", {})).result.events[0].name, subscription.name);
   const { tools } = (await rpc("tools/list", {})).result;
-  assert.deepEqual(tools.map(tool => tool.name), ["submit_reading"]);
+  assert.deepEqual(tools.map(tool => tool.name), ["submit_reading", "submit_card"]);
   for (const url of [
     "not a url",
     "http://chatgpt.com/test",

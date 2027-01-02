@@ -1,18 +1,7 @@
 import { query } from "#database";
 import type { buildReading } from "./utils/buildReading";
-import { batchLimit, type Submission } from "./contract";
-
-const attemptTimeout = 60 * 60 * 1000;
-const maxAttempts = 3;
-
-export async function recoverExpiredReadings(now: number) {
-  await query(`
-    UPDATE readings SET status = CASE WHEN generation_attempts >= ? THEN 'ai_failed' ELSE 'ai_pending' END,
-      last_generation_error = 'Timeout', updated_at = worker_started_at + ?,
-      worker_task_id = NULL, worker_started_at = NULL
-    WHERE status = 'ai_processing' AND worker_started_at <= ?
-  `, maxAttempts, attemptTimeout, now - attemptTimeout);
-}
+import { batchLimit, type ReadingSubmission } from "./contract";
+import { attemptTimeout, maxAttempts, claimJobs } from "../queue";
 
 type Job = {
   id: string;
@@ -24,26 +13,8 @@ type Job = {
 };
 
 export async function claimBatch(batchId: string, now: number) {
-  // Recheck the active batch in the write itself. Two tabs may tick together.
-  const claimed = await query(`
-    WITH retry AS (
-      SELECT id FROM readings
-      WHERE status = 'ai_pending' AND generation_attempts > 0 AND generation_attempts < ?
-      ORDER BY (last_generation_error = 'Timeout') DESC, updated_at, id
-      LIMIT 1
-    ), candidates AS (
-      SELECT id, 0 AS priority, created_at FROM readings WHERE id IN (SELECT id FROM retry)
-      UNION ALL
-      SELECT id, 1, created_at FROM readings WHERE status = 'ai_pending' AND generation_attempts = 0
-      ORDER BY priority, created_at, id LIMIT ?
-    )
-    UPDATE readings SET status = 'ai_processing', worker_task_id = ?, worker_started_at = ?,
-      generation_attempts = generation_attempts + 1, updated_at = ?
-    WHERE status = 'ai_pending' AND id IN (SELECT id FROM candidates)
-      AND NOT EXISTS (SELECT 1 FROM readings WHERE status = 'ai_processing')
-    RETURNING id
-  `, maxAttempts, batchLimit, batchId, now, now);
-  if (!claimed.length) return [];
+  const claimed = await claimJobs("readings", batchId, now, batchLimit);
+  if (!claimed) return [];
 
   return await query(`
     SELECT r.id, r.topic_id, r.target_language, r.difficulty_level AS level,
@@ -61,7 +32,7 @@ type Outcome =
 
 type ReadingStatus = "ai_completed" | "ai_pending" | "ai_failed";
 
-export async function saveResult(input: Submission, { reading, error }: Outcome) {
+export async function saveResult(input: ReadingSubmission, { reading, error }: Outcome) {
   const { batch_id, reading_id, topic_id } = input;
   const now = Date.now();
   const [saved] = await query(`

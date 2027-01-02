@@ -56,18 +56,6 @@ export async function requestReadings(scope: ReadingScope, readings: ReadingRequ
   if (!response.ok) throw new Error("Could not request readings.");
 }
 
-export async function checkReadingQueue() {
-  try {
-    await fetch("/api/generation/readings/check", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: "{}",
-    });
-  } catch {
-    // The next minute or the next Work result will check the queue again.
-  }
-}
-
 export async function closeArticle(scope: ReadingScope, id: string, status: "discarded" | "finished") {
   const response = await fetch(readingUrls.article(scope, id), {
     method: "PATCH",

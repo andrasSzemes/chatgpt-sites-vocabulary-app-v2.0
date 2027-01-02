@@ -11,7 +11,7 @@ This directory contains the product decisions, user flows, shared application be
    Describes how the app uses the selected target language for both activities. [Start Page navigation](development-decisions/start-page-navigation.md) explains why the app uses React Router and how it handles a refresh.
 
 3. **[Topic Page](pages/02-topic-page.md)**
-   Covers activity selection, topic creation and editing, the shared D1 catalog, and progress counts.
+   Covers activity selection, topic creation and editing, language-specific topic lists, and progress counts.
 
 4. **[Reading Library](pages/03-library-page.md)**
    Covers the reading list, difficulty filters, in-progress readings, and reading statuses.

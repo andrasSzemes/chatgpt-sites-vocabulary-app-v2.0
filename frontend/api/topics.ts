@@ -6,6 +6,10 @@ type TopicCounts = {
   available: number;
 };
 
+export type TopicTitleAndLanguage = { title: string; target_language: LanguageCode };
+
+type TopicDetails = { title: string; description: string };
+
 export type Topic = {
   id: string;
   title: string;
@@ -21,11 +25,23 @@ export async function loadTopics(language: LanguageCode): Promise<Topic[]> {
   return response.json();
 }
 
-export async function saveTopic(title: string, description: string, id?: string): Promise<void> {
-  const response = await fetch(id ? `/api/topics/${id}` : "/api/topics", {
-    method: id ? "PUT" : "POST",
+export function createTopic(language: LanguageCode, details: TopicDetails) {
+  return saveTopic("/api/topics", "POST", { ...details, language });
+}
+
+export function updateTopic(id: string, details: TopicDetails) {
+  return saveTopic(`/api/topics/${encodeURIComponent(id)}`, "PUT", details);
+}
+
+async function saveTopic(
+  url: string,
+  method: "POST" | "PUT",
+  body: TopicDetails & { language?: LanguageCode },
+) {
+  const response = await fetch(url, {
+    method,
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ title, description }),
+    body: JSON.stringify(body),
   });
   if (!response.ok) throw new Error("Could not save topic.");
 }

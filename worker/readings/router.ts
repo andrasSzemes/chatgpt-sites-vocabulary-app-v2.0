@@ -19,19 +19,13 @@ const readingError: ErrorRequestHandler = (error, _req, res, _next) => {
 
 export const readingsRouter = Router({ mergeParams: true, caseSensitive: true, strict: true });
 
-readingsRouter.use((req, res, next) => {
-  const language = req.query.language;
-  if (typeof language !== "string" || !["fr", "en", "de", "hu", "es", "it", "nl"].includes(language)) {
-    res.status(400).end();
-    return;
-  }
-  res.locals.language = language;
+readingsRouter.use((_req, res, next) => {
   res.set("Cache-Control", "no-store");
   next();
 });
 
 readingsRouter.get<{ id: string }>("/", async (req, res) => {
-  const library = await getLibrary(req.params.id, res.locals.language);
+  const library = await getLibrary(req.params.id);
   if (!library) {
     res.status(404).end();
     return;
@@ -40,11 +34,11 @@ readingsRouter.get<{ id: string }>("/", async (req, res) => {
 });
 
 readingsRouter.get<{ id: string }>("/inventory", async (req, res) => {
-  res.json(await getInventory(req.params.id, res.locals.language));
+  res.json(await getInventory(req.params.id));
 });
 
 readingsRouter.get<{ id: string; readingId: string }>("/:readingId", async (req, res) => {
-  const reading = await getReading(req.params.id, res.locals.language, req.params.readingId);
+  const reading = await getReading(req.params.id, req.params.readingId);
   if (!reading) {
     res.status(404).end();
     return;
@@ -59,7 +53,7 @@ readingsRouter.patch<{ id: string; readingId: string }>("/:readingId", json(), a
     return;
   }
 
-  const closed = await closeReading(req.params.id, res.locals.language, req.params.readingId, status);
+  const closed = await closeReading(req.params.id, req.params.readingId, status);
   res.status(closed ? 204 : 409).end();
 });
 
@@ -81,7 +75,7 @@ readingsRouter.post<{ id: string }>("/", json({ limit: "100kb" }), async (req, r
     ids.add(id);
   }
 
-  const result = await requestReadings(req.params.id, res.locals.language, readings);
+  const result = await requestReadings(req.params.id, readings);
   // Check the queue immediately so generation can start even if the learner closes the app before the next timer tick.
   if (result === "created") {
     const task = checkReadingQueue();

@@ -4,7 +4,7 @@ import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
 import express from "express";
 import { setupWork } from "./helpers/work.mjs";
-import { migrations } from "./helpers/database.mjs";
+import { insertTopic, migrations } from "./helpers/database.mjs";
 
 test("the Work migration preserves every field of an existing reading subscription", t => {
   const db = new DatabaseSync(":memory:");
@@ -144,7 +144,7 @@ test("reading and card subscriptions stay separate even with the same callback",
 
 test("delivery retries the same event when Work cannot acknowledge it", async t => {
   const { topic, requestReadings, register, finishBackgroundTasks, respondWith } = await setup(t);
-  await requestReadings(topic, "fr", [{ id: randomUUID(), level: "A1" }]);
+  await requestReadings(topic, [{ id: randomUUID(), level: "A1" }]);
 
   const attempts = [];
   respondWith(event => {
@@ -163,7 +163,7 @@ test("registration replies before delivery and a late 410 preserves the renewal"
   const {
     vite, rpc, subscription, register, events, finishBackgroundTasks, respondWith, topic, requestReadings,
   } = await setup(t);
-  await requestReadings(topic, "fr", [{ id: randomUUID(), level: "A1" }]);
+  await requestReadings(topic, [{ id: randomUUID(), level: "A1" }]);
   const delivery = Promise.withResolvers();
   respondWith(() => delivery.promise);
   const registered = await register();
@@ -210,15 +210,16 @@ test("the API confirms a durable request before Work responds and replays it onc
 
   const delivery = Promise.withResolvers();
   respondWith(() => delivery.promise);
-  const url = `http://127.0.0.1:${server.address().port}/api/topics/${topic}/readings?language=fr`;
+  const url = `http://127.0.0.1:${server.address().port}/api/topics/${topic}/readings`;
   const id = randomUUID();
-  const post = level => request(url, {
+  const post = (level, path = url) => request(path, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ readings: [{ id, level }] }),
   });
 
-  assert.equal((await post("A2")).status, 201);
+  // The topic decides the language even if an old link still supplies a different one.
+  assert.equal((await post("A2", url + "?language=de")).status, 201);
   assert.equal(rows().length, 1);
   assert.equal((await post("A2")).status, 200);
   assert.equal((await post("B1")).status, 409);
@@ -227,12 +228,13 @@ test("the API confirms a durable request before Work responds and replays it onc
   await Promise.all(tasks);
   assert.equal(events.length, 1);
   assert.equal(events[0].readings[0].id, id);
+  assert.equal(rows()[0].target_language, "fr");
   assert.equal(rows()[0].generation_attempts, 1);
 });
 
 test("concurrent results save a reading once and preserve UTF-16 offsets", async t => {
   const { topic, requestReadings, register, events, rows, finishBackgroundTasks, submit, getLibrary } = await setup(t);
-  await requestReadings(topic, "fr", [{ id: randomUUID(), level: "B1" }]);
+  await requestReadings(topic, [{ id: randomUUID(), level: "B1" }]);
   await register();
   await finishBackgroundTasks();
   const first = events[0];
@@ -253,7 +255,7 @@ test("concurrent results save a reading once and preserve UTF-16 offsets", async
   assert.deepEqual(translations.map(s => row.text.slice(s.start, s.end)),
     ["Léa sourit. 🍎", "Elle arrive.", "Elle arrive."]);
   assert.ok(translations[1].start < translations[2].start);
-  assert.equal((await getLibrary(topic, one.target_language)).readings.length, 1);
+  assert.equal((await getLibrary(topic)).readings.length, 1);
   assert.equal(events.length, 1);
 });
 
@@ -262,8 +264,9 @@ test("the queue limits batches and retries and rejects results from past attempt
     db, topic, rows, requestReadings, tryStartNextBatch, register, events, submit, finishBackgroundTasks, respondWith,
   } = await setup(t);
   const records = Array.from({ length: 12 }, () => ({ id: randomUUID(), level: "B1" }));
-  await requestReadings(topic, "fr", records.slice(0, 11));
-  await requestReadings(topic, "hu", records.slice(11));
+  await requestReadings(topic, records.slice(0, 11));
+  const hungarian = insertTopic(db, "Food", "hu");
+  await requestReadings(hungarian, records.slice(11));
   assert.equal(await tryStartNextBatch(), false);
   assert.ok(rows().every(row => row.generation_attempts === 0));
 

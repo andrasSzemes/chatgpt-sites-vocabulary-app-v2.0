@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { resolve } from "node:path";
@@ -6,6 +7,15 @@ import { sqliteBatch } from "../../db/sqliteBatch.mjs";
 
 export const migrations = readdirSync("drizzle").filter(name => name.endsWith(".sql")).sort()
   .map(name => ({ name, sql: readFileSync("drizzle/" + name, "utf8") }));
+
+export function insertTopic(db, title = "Food", language = "fr") {
+  const id = randomUUID();
+  db.prepare(`
+    INSERT INTO topics (id, target_language, title, created_at, updated_at)
+    VALUES (?, ?, ?, 1, 1)
+  `).run(id, language, title);
+  return id;
+}
 
 // Run worker modules against an isolated SQLite database with the production migrations.
 export async function setupDatabase(t) {

@@ -74,14 +74,14 @@ The initial table is intentionally wide. The priority is to capture every value 
 | `worker_started_at` | Time when generation started, used for timeout recovery. |
 | `generation_attempts` | Number of generation attempts. |
 | `last_generation_error` | Diagnostic information from the latest failed attempt. |
-| `target_language` | Language being learned. |
+| `target_language` | Target language inherited from the source reading or card. |
 | `translation_language` | Language of the expression and example translations. The server applies the [shared translation rule](content-generation/01-automatic-ai-generation-flow.md#translation-language) when it creates the card. |
 | `expression_difficulty` | AI-assigned CEFR level for the expression in context. |
 | `topic_id` | Stable ID of the topic inherited from the source reading or card. |
 | `created_at` | Server-defined creation time, also used to derive the one-minute generation grace period. |
 | `updated_at` | Last state-change time. |
 
-Create the [`topics` table](pages/02-topic-page.md#topics-table) before `cards` and `readings`. Both tables reference `topics.id` through `topic_id`. The topic title and description live on the topic row.
+Create the [`topics` table](pages/02-topic-page.md#topics-table) before `cards` and `readings`. Both tables reference `topics.id` through `topic_id`. Readings copy the topic’s target language when queued. Cards inherit the same language from the source reading or card. The server uses these stored values for generation.
 
 If the UI and Worker use JavaScript string indexes, `focus_start` and `focus_end` must use JavaScript UTF-16 code-unit offsets consistently. The server validates:
 

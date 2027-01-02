@@ -46,9 +46,9 @@ When a topic has no readings with `ai_completed` status, the view provides a **P
 
 ## Initial database design
 
-Each reading references a [topic](02-topic-page.md#topics-table) through `readings.topic_id`. The server checks that the topic exists before it queues the reading. The generated title belongs to the individual reading.
+Each reading references a [topic](02-topic-page.md#topics-table) through `readings.topic_id`. When the server queues a reading, it copies `topics.target_language` into `readings.target_language`. The generated title belongs to the individual reading.
 
-The app validates `target_language` and `difficulty_level` against the supported languages and CEFR levels. D1 stores both as `TEXT` and enforces the six allowed levels with a `CHECK` constraint.
+The server validates the language when it creates a topic and the CEFR level when it queues a reading. D1 stores both as `TEXT` and enforces the six allowed levels with a `CHECK` constraint.
 
 ### Readings table
 
@@ -141,7 +141,7 @@ D1 allows a maximum of **2,000,000 bytes (2 MB)** for a string, a `BLOB`, or an 
 
 This document defines the learner-facing Library behavior, complete `readings` table, and reading statuses. Related details remain in:
 
-- [Topic Page](02-topic-page.md) for the shared catalog and topic counts;
+- [Topic Page](02-topic-page.md) for language-specific topic lists and topic counts;
 - [Reading Generation](../content-generation/02-reading-generation.md) for generation requests and generated-content requirements;
 - [Reading and Expression Discovery Flow](04-reading-page.md) for reading content, actions, saved-highlight JSON, and highlight offsets;
 - [Automatic AI Generation Flow](../content-generation/01-automatic-ai-generation-flow.md) for incomplete records, guarded queue claims, Work correlation, and timeout recovery;

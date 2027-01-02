@@ -1,6 +1,6 @@
 import { useState, type MouseEvent } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
-import { closeArticle, type Article, type ReadingScope, type Translation } from "../api/readings";
+import { closeArticle, type Article, type Translation } from "../api/readings";
 import { useArticle } from "../hooks/useReadings";
 import { useHighlights, type HighlightError } from "../hooks/useHighlights";
 import CloseIcon from "../icons/CloseIcon";
@@ -9,13 +9,13 @@ import ReadingModes, { type ReadingMode } from "./reading/ReadingModes";
 import { CloseButton, Header, TopicLayout } from "./TopicPage.styles";
 import { Hint, ReadingLayout, ReadingActions, ReadingHeader, ReadingScroll } from "./ReadingPage.styles";
 
-type ReadingPageProps = ReadingScope & { id: string };
+type ReadingPageProps = { topicId: string; id: string };
 
-export default function ReadingPage({ language, topicId, id }: ReadingPageProps) {
+export default function ReadingPage({ topicId, id }: ReadingPageProps) {
   const [params, setParams] = useSearchParams();
   const { state } = useLocation();
   const navigate = useNavigate();
-  const { data: article, failed } = useArticle({ language, topicId }, id);
+  const { data: article, failed } = useArticle(topicId, id);
 
   function closeReading() {
     if (state?.fromLibrary) {
@@ -28,7 +28,7 @@ export default function ReadingPage({ language, topicId, id }: ReadingPageProps)
   }
 
   if (article && !failed) {
-    return <Reader id={id} language={language} topicId={topicId} article={article} onClose={closeReading} />;
+    return <Reader id={id} topicId={topicId} article={article} onClose={closeReading} />;
   }
 
   return (
@@ -46,7 +46,7 @@ export default function ReadingPage({ language, topicId, id }: ReadingPageProps)
 
 type ReaderProps = ReadingPageProps & { article: Article; onClose: () => void };
 
-function Reader({ language, topicId, id, article, onClose }: ReaderProps) {
+function Reader({ topicId, id, article, onClose }: ReaderProps) {
   // Component state
   const [mode, setMode] = useState<ReadingMode>("translate");
   const [sentence, setSentence] = useState<Translation | null>(null);
@@ -78,7 +78,7 @@ function Reader({ language, topicId, id, article, onClose }: ReaderProps) {
     setError(null);
     setClosing(true);
     try {
-      await closeArticle({ language, topicId }, id, status);
+      await closeArticle(topicId, id, status);
       onClose();
     } catch {
       setError({ message: "Could not update this reading. Close it and reopen it to check your selections." });
@@ -95,7 +95,7 @@ function Reader({ language, topicId, id, article, onClose }: ReaderProps) {
       onClick={dismissFromMargin}
     >
       <ReadingHeader>
-        <h1 lang={language}>{article.title}</h1>
+        <h1 lang={article.target_language}>{article.title}</h1>
         <CloseButton type="button" disabled={closing} aria-label="Return to the Reading Library" onClick={onClose}>
           <CloseIcon />
         </CloseButton>
@@ -119,7 +119,7 @@ function Reader({ language, topicId, id, article, onClose }: ReaderProps) {
       <ReadingScroll aria-label="Reading text" onClick={dismissFromMargin}>
         <ReadingContent
           article={article}
-          language={language}
+          language={article.target_language}
           mode={mode}
           active={sentence}
           highlights={highlights}

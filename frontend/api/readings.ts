@@ -1,5 +1,6 @@
 import type { Highlight } from "./cards";
 import type { LanguageCode } from "../data/languages";
+import type { TopicTitleAndLanguage } from "./topics";
 import type { Level } from "../data/levels";
 
 export type ReadingSummary = {
@@ -10,13 +11,14 @@ export type ReadingSummary = {
 };
 
 export type Library = {
-  topic: { title: string };
+  topic: TopicTitleAndLanguage;
   readings: ReadingSummary[];
 };
 
 export type Inventory = { level: Level; available: number; generating: number }[];
 export type Translation = { start: number; end: number; translation: string };
 export type Article = {
+  target_language: LanguageCode;
   title: string;
   level: Level;
   topic: string;
@@ -26,17 +28,15 @@ export type Article = {
   highlights: Highlight[];
 };
 
-export type ReadingScope = { topicId: string; language: LanguageCode };
-
-function readingsUrl({ topicId, language }: ReadingScope, path = "") {
-  return `/api/topics/${encodeURIComponent(topicId)}/readings${path}?language=${language}`;
+function readingsUrl(topicId: string, path = "") {
+  return `/api/topics/${encodeURIComponent(topicId)}/readings${path}`;
 }
 
 export const readingUrls = {
   connection: "/api/generation/readings",
   library: readingsUrl,
-  inventory: (scope: ReadingScope) => readingsUrl(scope, "/inventory"),
-  article: (scope: ReadingScope, id: string) => readingsUrl(scope, "/" + encodeURIComponent(id)),
+  inventory: (topicId: string) => readingsUrl(topicId, "/inventory"),
+  article: (topicId: string, id: string) => readingsUrl(topicId, "/" + encodeURIComponent(id)),
 };
 
 export async function fetchReadingData<T>(url: string, signal: AbortSignal): Promise<T> {
@@ -47,8 +47,8 @@ export async function fetchReadingData<T>(url: string, signal: AbortSignal): Pro
 
 export type ReadingRequest = { id: string; level: Level };
 
-export async function requestReadings(scope: ReadingScope, readings: ReadingRequest[]) {
-  const response = await fetch(readingsUrl(scope), {
+export async function requestReadings(topicId: string, readings: ReadingRequest[]) {
+  const response = await fetch(readingsUrl(topicId), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ readings }),
@@ -56,8 +56,8 @@ export async function requestReadings(scope: ReadingScope, readings: ReadingRequ
   if (!response.ok) throw new Error("Could not request readings.");
 }
 
-export async function closeArticle(scope: ReadingScope, id: string, status: "discarded" | "finished") {
-  const response = await fetch(readingUrls.article(scope, id), {
+export async function closeArticle(topicId: string, id: string, status: "discarded" | "finished") {
+  const response = await fetch(readingUrls.article(topicId, id), {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ status }),

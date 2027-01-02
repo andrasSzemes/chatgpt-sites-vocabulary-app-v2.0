@@ -1,18 +1,19 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { requestReadings, type ReadingRequest, type ReadingScope } from "../../api/readings";
+import { requestReadings, type ReadingRequest } from "../../api/readings";
 import { levels } from "../../data/levels";
 import { useInventory, useReadingConnection } from "../../hooks/useReadings";
 import CloseIcon from "../../icons/CloseIcon";
 import { AddTopicButton, CloseButton, Dialog } from "../TopicPage.styles";
 import { InventoryTable, RequestActions } from "./PrepareReadingsDialog.styles";
 
-type PrepareReadingsProps = ReadingScope & {
+type PrepareReadingsProps = {
+  topicId: string;
   onClose: () => void;
 };
 
-export default function PrepareReadingsDialog({ language, topicId, onClose }: PrepareReadingsProps) {
+export default function PrepareReadingsDialog({ topicId, onClose }: PrepareReadingsProps) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const { data: inventory, failed } = useInventory({ topicId, language });
+  const { data: inventory, failed } = useInventory(topicId);
   const { data: connection, failed: connectionFailed } = useReadingConnection();
   const [requests, setRequests] = useState<ReadingRequest[]>([]);
   const [status, setStatus] = useState<"editing" | "saving" | "retry">("editing");
@@ -28,7 +29,7 @@ export default function PrepareReadingsDialog({ language, topicId, onClose }: Pr
     if (saving || !requests.length) return;
     setStatus("saving");
     try {
-      await requestReadings({ topicId, language }, requests);
+      await requestReadings(topicId, requests);
       onClose();
     } catch {
       setStatus("retry");

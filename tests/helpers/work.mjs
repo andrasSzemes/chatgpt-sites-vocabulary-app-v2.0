@@ -1,13 +1,12 @@
 import assert from "node:assert/strict";
-import { createHmac, randomBytes, randomUUID } from "node:crypto";
-import { setupDatabase } from "./database.mjs";
+import { createHmac, randomBytes } from "node:crypto";
+import { insertTopic, setupDatabase } from "./database.mjs";
 
 // Keep Work deliveries isolated from the learner's subscription.
 export async function setupWork(t) {
   const { db, vite } = await setupDatabase(t);
   const { handleMcp } = await vite.ssrLoadModule("/worker/generation/mcp.ts");
-  const topic = randomUUID();
-  db.prepare("INSERT INTO topics (id, title, created_at, updated_at) VALUES (?, 'Food', 1, 1)").run(topic);
+  const topic = insertTopic(db, "Food");
   const key = randomBytes(32);
   const events = [];
   const deliveries = [];

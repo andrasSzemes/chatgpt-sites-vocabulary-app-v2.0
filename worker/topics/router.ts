@@ -1,6 +1,10 @@
 import { Router, json, type ErrorRequestHandler, type RequestHandler } from "express";
 import { listTopics, createTopic, updateTopic, discardTopic } from "./repository";
 
+function isSupportedLanguage(value: unknown): value is string {
+  return typeof value === "string" && ["fr", "en", "de", "hu", "es", "it", "nl"].includes(value);
+}
+
 const invalidTopic = { error: "Enter a single-line title and an optional description." };
 
 const validateTopic: RequestHandler = (req, res, next) => {
@@ -17,7 +21,8 @@ const validateTopic: RequestHandler = (req, res, next) => {
     return;
   }
 
-  req.body = { title, description: input.description?.trim() || null };
+  req.body.title = title;
+  req.body.description = input.description?.trim() || null;
   next();
 };
 
@@ -40,7 +45,7 @@ const parseJson = json({ limit: "2mb" });
 
 topicsRouter.get("/", async (req, res) => {
   const language = req.query.language;
-  if (typeof language !== "string" || !language) {
+  if (!isSupportedLanguage(language)) {
     res.status(400).end();
     return;
   }
@@ -50,7 +55,13 @@ topicsRouter.get("/", async (req, res) => {
 });
 
 topicsRouter.post("/", parseJson, validateTopic, async (req, res) => {
-  const topic = await createTopic(req.body);
+  const { title, description, language } = req.body;
+  if (!isSupportedLanguage(language)) {
+    res.status(400).end();
+    return;
+  }
+
+  const topic = await createTopic({ title, description, target_language: language });
   res.status(201).json(topic);
 });
 

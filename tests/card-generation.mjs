@@ -139,7 +139,7 @@ test("the app check starts both queues and a reading in progress never blocks a 
   await rpc("events/subscribe", subscription);
   await finishBackgroundTasks();
   const id = add();
-  await requestReadings(topic, "fr", [{ id: randomUUID(), level: "A1" }]);
+  await requestReadings(topic, [{ id: randomUUID(), level: "A1" }]);
 
   const api = express();
   const tasks = [];

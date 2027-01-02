@@ -38,11 +38,11 @@ Closing **Prepare new readings** returns to the same full-screen reading list wi
 
 ## Submitting and retrying a request
 
-Each **+** creates a [UUID v4](../02-version2.0-data-design.md#entity-ids) with `crypto.randomUUID()` on the client. Two B2 readings get two different IDs. **Generate readings** sends a `readings` array with one `{ id, level }` entry per reading for the selected topic and target language.
+Each **+** creates a [UUID v4](../02-version2.0-data-design.md#entity-ids) with `crypto.randomUUID()` on the client. Two B2 readings get two different IDs. **Generate readings** sends a `readings` array with one `{ id, level }` entry per reading for the selected topic.
 
-The server checks the topic, language, levels, and IDs. It inserts all new readings together with `ai_pending` status. They appear in **Generating** when the inventory refreshes.
+The server checks the topic, levels, and IDs. It takes the target language from the topic. It inserts all new readings together with `ai_pending` status. They appear in **Generating** when the inventory refreshes.
 
-If the client loses the response, the dialog keeps the selection fixed. **Try again** resends the same IDs and levels. The server confirms success when every ID already matches its topic, language, and level. The original timestamps and generation progress stay intact. A later request for more readings gets fresh IDs.
+If the client loses the response, the dialog keeps the selection fixed. **Try again** resends the same IDs and levels. The server confirms success when every ID already matches its topic and level. The original timestamps and generation progress stay intact. A later request for more readings gets fresh IDs.
 
 ## Connecting ChatGPT Work
 
@@ -62,13 +62,13 @@ A Work batch holds up to ten readings, including at most one retry. After the se
 
 If a reading moves to `ai_failed`, the server keeps the row and its last error for review. The reading drops out of **Generating**. The first version shows neither a failure message nor a retry action. We will review actual failures before deciding what to show.
 
-The Start Page sets the language of the reading. The Worker uses the shared [translation language rule](../content-generation/01-automatic-ai-generation-flow.md#translation-language) for every sentence.
+The reading uses the topic’s target language. The Worker uses the shared [translation language rule](../content-generation/01-automatic-ai-generation-flow.md#translation-language) for every sentence.
 
 ## Topic guidance
 
 The learner saves guidance for future readings in the [topic description](../pages/02-topic-page.md#creating-and-editing-topics). A request specifies the topic, levels, and quantities. The [Worker loads the topic](01-automatic-ai-generation-flow.md#topic-input) when it builds the batch. Work uses the title and description to choose the subject, situations, and vocabulary within the requested language and CEFR level.
 
-The description applies across languages and levels. To request a different subject, the learner selects or creates a separate topic. The request form has no one-time guidance field.
+The description applies to all levels within this topic. To request a different subject, the learner selects or creates a separate topic. The request form has no one-time guidance field.
 
 ## Generated reading requirements
 
@@ -114,7 +114,7 @@ A generated reading can be a short story, personal account, situational descript
 
 ## Related documentation
 
-- [Topic Page](../pages/02-topic-page.md#topic-catalog) defines the shared catalog and stable topic IDs.
+- [Topic Page](../pages/02-topic-page.md#topic-catalog) defines language-specific topic lists and stable topic IDs.
 - [Reading Library](../pages/03-library-page.md) defines reading selection, the `readings` table, and reading statuses.
 - [Automatic AI Generation Flow](01-automatic-ai-generation-flow.md) defines the shared durable background-processing pattern.
 - [Reading Generation Visual Design](../design/04-reading-generation-visual.md) defines the inventory layout and interaction states.

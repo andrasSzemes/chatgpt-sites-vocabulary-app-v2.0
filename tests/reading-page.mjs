@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
 import express from "express";
-import { setupDatabase } from "./helpers/database.mjs";
+import { insertTopic, setupDatabase } from "./helpers/database.mjs";
 
 const text = "🍎 Léa regarde le marché. Léa regarde le marché.\n\nElle rentre chez elle.";
 const sentences = ["🍎 Léa regarde le marché.", "Léa regarde le marché.", "Elle rentre chez elle."];
@@ -11,7 +11,7 @@ const translations = sentences.map((sentence, i) => {
   return { start, end: start + sentence.length, translation: "Traduction " + i };
 });
 
-async function reader(t) {
+async function reader(t, language = "fr") {
   const { db, vite } = await setupDatabase(t);
   const { readingsRouter } = await vite.ssrLoadModule("/worker/readings/router.ts");
   const { cardsRouter } = await vite.ssrLoadModule("/worker/cards/router.ts");
@@ -22,19 +22,17 @@ async function reader(t) {
   t.after(() => server.close());
   await new Promise(resolve => server.once("listening", resolve));
 
-  const topic = randomUUID();
   const id = randomUUID();
-  db.prepare("INSERT INTO topics (id, title, created_at, updated_at) VALUES (?, 'Market', 1, 1)").run(topic);
+  const topic = insertTopic(db, "Market", language);
   db.prepare(`
     INSERT INTO readings (id, topic_id, target_language, difficulty_level, title, text, translations,
                           status, created_at, updated_at)
-    VALUES (?, ?, 'fr', 'B2', 'Samedi', ?, ?, 'ai_completed', 1, 1)
-  `).run(id, topic, text, JSON.stringify(translations));
+    VALUES (?, ?, ?, 'B2', 'Samedi', ?, ?, 'ai_completed', 1, 1)
+  `).run(id, topic, language, text, JSON.stringify(translations));
 
   const url = `http://127.0.0.1:${server.address().port}/api`;
   const library = url + "/topics/" + topic + "/readings";
   const article = library + "/" + id;
-  const view = article + "?language=fr";
   const send = (path, method, data) => fetch(path, {
     method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(data),
   });
@@ -43,9 +41,9 @@ async function reader(t) {
   });
   return {
     id, db, topic, vite, select, article,
-    load: async () => (await fetch(view)).json(),
-    list: async () => (await fetch(library + "?language=fr")).json(),
-    close: status => send(view, "PATCH", { status }),
+    load: async () => (await fetch(article)).json(),
+    list: async () => (await fetch(library)).json(),
+    close: status => send(article, "PATCH", { status }),
     save: data => send(url + "/cards", "POST", data),
     undo: (cardId, readingId = id) => fetch(url + "/cards/" + cardId + "?reading_id=" + readingId, { method: "DELETE" }),
     cards: () => db.prepare("SELECT * FROM cards ORDER BY rowid").all(),
@@ -57,24 +55,27 @@ test("the reading loads its saved translations and the current topic title in it
   db.prepare("UPDATE topics SET title = 'Renamed' WHERE id = ?").run(topic);
   const row = await load();
   assert.equal(row.topic, "Renamed");
+  assert.deepEqual((await list()).topic, { title: row.topic, target_language: "fr" });
   assert.equal(row.level, "B2");
+  assert.equal(row.target_language, "fr");
   assert.equal(row.translation_language, "hu");
   assert.deepEqual(row.translations, translations);
   assert.deepEqual(row.highlights, []);
-  assert.equal((await fetch(article + "?language=de")).status, 404);
+  assert.equal((await fetch(article.replace(topic, randomUUID()))).status, 404);
   assert.equal((await close("finished")).status, 409);
   assert.equal((await close("ai_processing")).status, 400);
   assert.equal((await close("discarded")).status, 204);
-  assert.equal((await fetch(article + "?language=fr")).status, 404);
+  assert.equal((await fetch(article)).status, 404);
   assert.deepEqual((await list()).readings, []);
 });
 
 test("a Hungarian reading returns English as its translation language", async t => {
-  const { db, id, article } = await reader(t);
-  db.prepare("UPDATE readings SET target_language = 'hu' WHERE id = ?").run(id);
-  const response = await fetch(article + "?language=hu");
+  const { article } = await reader(t, "hu");
+  const response = await fetch(article);
   assert.equal(response.status, 200);
-  assert.equal((await response.json()).translation_language, "en");
+  const row = await response.json();
+  assert.equal(row.target_language, "hu");
+  assert.equal(row.translation_language, "en");
 });
 
 test("retries keep the UUID, timestamp, source offsets and only one card", async t => {

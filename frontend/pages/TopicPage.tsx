@@ -154,7 +154,7 @@ export default function TopicPage({ language, showCards }: TopicPageProps) {
         Add new topic
       </AddTopicButton>
       {form && (
-        <TopicDialog topic={form.topic} onSaved={topicSaved} onClose={() => setForm(null)} />
+        <TopicDialog language={language} topic={form.topic} onSaved={topicSaved} onClose={() => setForm(null)} />
       )}
     </TopicLayout>
   );

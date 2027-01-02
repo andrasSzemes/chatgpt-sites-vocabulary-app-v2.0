@@ -21,26 +21,25 @@ export default function App() {
 
   // Active view
   const showCards = params.get("activity") === "cards";
-  const readingId = showCards ? null : params.get("reading");
-
-  // Topic and language shared by the library, reader and card list
   const topicId = params.get("topic");
-  const topicScope = language && topicId ? { language, topicId } : null;
+  const readingId = showCards ? null : params.get("reading");
 
   return (
     <>
       <GlobalStyle />
       <StartPage selectedLanguage={language} />
-      {language && !topicId && <TopicPage language={language} showCards={showCards} />}
-      {topicScope && showCards && <CardListPage key={`${language}/${topicId}`} {...topicScope} />}
-      {topicScope && !showCards && (
+      {language && !topicId && <TopicPage key={language} language={language} showCards={showCards} />}
+      {language && topicId && showCards && (
+        <CardListPage key={topicId} topicId={topicId} returnLanguage={language} />
+      )}
+      {language && topicId && !showCards && (
         // Hiding the library preserves its filters and pauses its requests until the reader closes.
-        <Activity key={`${language}/${topicId}`} mode={readingId ? "hidden" : "visible"}>
-          <LibraryPage {...topicScope} />
+        <Activity key={topicId} mode={readingId ? "hidden" : "visible"}>
+          <LibraryPage topicId={topicId} returnLanguage={language} />
         </Activity>
       )}
-      {topicScope && readingId && (
-        <ReadingPage key={`${language}/${topicId}/${readingId}`} {...topicScope} id={readingId} />
+      {language && topicId && readingId && (
+        <ReadingPage key={`${topicId}/${readingId}`} topicId={topicId} id={readingId} />
       )}
     </>
   );

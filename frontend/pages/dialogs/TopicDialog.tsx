@@ -1,20 +1,22 @@
 import { useLayoutEffect, useRef, useState, type FormEvent } from "react";
+import type { LanguageCode } from "../../data/languages";
 import CloseIcon from "../../icons/CloseIcon";
 import { AddTopicButton, CloseButton, Dialog, DiscardTopicButton, TopicActions } from "../TopicPage.styles";
-import { discardTopic, saveTopic, type Topic } from "../../api/topics";
+import { createTopic, discardTopic, updateTopic, type Topic } from "../../api/topics";
 
 type TopicDialogProps = {
+  language: LanguageCode;
   topic?: Topic;
   onSaved: () => void;
   onClose: () => void;
 };
 
 const discardReasons = {
-  reading: "To discard this topic, finish or discard its remaining readings in all languages.",
+  reading: "To discard this topic, finish or discard its remaining readings.",
   card: "This topic still has linked cards.",
 };
 
-export default function TopicDialog({ topic, onSaved, onClose }: TopicDialogProps) {
+export default function TopicDialog({ language, topic, onSaved, onClose }: TopicDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleField = useRef<HTMLInputElement>(null);
   const cancelButton = useRef<HTMLButtonElement>(null);
@@ -66,7 +68,12 @@ export default function TopicDialog({ topic, onSaved, onClose }: TopicDialogProp
     setAction("save");
     setError("");
     try {
-      await saveTopic(title, String(fields.get("description") ?? ""), topic?.id);
+      const details = { title, description: String(fields.get("description") ?? "") };
+      if (topic) {
+        await updateTopic(topic.id, details);
+      } else {
+        await createTopic(language, details);
+      }
       onSaved();
     } catch {
       setError("Could not save this topic. Check your connection and try again.");
@@ -142,7 +149,7 @@ export default function TopicDialog({ topic, onSaved, onClose }: TopicDialogProp
       {confirming && topic && (
         <>
           <p id="discard-warning" role="status">
-            This permanently deletes “{topic.title}” and its readings in every language.
+            This permanently deletes “{topic.title}” and its readings.
           </p>
           <TopicActions>
             <AddTopicButton ref={cancelButton} type="button" disabled={busy} onClick={cancel}>

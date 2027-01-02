@@ -1,10 +1,11 @@
 import { sql } from "drizzle-orm";
-import { check, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { check, index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 export const topics = sqliteTable(
   "topics",
   {
     id: text("id").primaryKey().notNull(),
+    targetLanguage: text("target_language").notNull().default("fr"),
     title: text("title").notNull(),
     description: text("description"),
     createdAt: integer("created_at").notNull(),
@@ -36,6 +37,7 @@ export const readings = sqliteTable(
     finishedAt: integer("finished_at"),
   },
   table => [
+    index("readings_topic_status").on(table.topicId, table.status),
     check("readings_difficulty_level", sql`${table.difficultyLevel} IN ('A1', 'A2', 'B1', 'B2', 'C1', 'C2')`),
     check(
       "readings_translations_array",
@@ -92,6 +94,7 @@ export const cards = sqliteTable(
     updatedAt: integer("updated_at").notNull(),
   },
   table => [
+    index("cards_topic_status").on(table.topicId, table.status),
     check(
       "cards_status",
       sql`${table.status} IN (

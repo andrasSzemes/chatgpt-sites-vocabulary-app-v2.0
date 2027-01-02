@@ -9,7 +9,8 @@ const { entries } = JSON.parse(readFileSync("drizzle/meta/_journal.json", "utf8"
 const version = db.prepare("PRAGMA user_version").get().user_version;
 for (const { idx, tag } of entries.slice(version)) {
   const migration = readFileSync(`drizzle/${tag}.sql`, "utf8");
-  db.exec(`BEGIN;\n${migration}\nPRAGMA user_version = ${idx + 1};\nCOMMIT;`);
+  const split = tag === "0007_topic_languages" ? readFileSync("db/splitLegacyTopics.sql", "utf8") : "";
+  db.exec(`BEGIN;\n${migration}\n${split}\nPRAGMA user_version = ${idx + 1};\nCOMMIT;`);
 }
 
 export async function query(sql, ...values) {

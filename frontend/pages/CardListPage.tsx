@@ -12,14 +12,14 @@ import LevelFilters from "./LevelFilters";
 import { EmptyState } from "./LibraryPage.styles";
 import { CardRows, SelectionTools, TopicTitle } from "./CardListPage.styles";
 
-type CardListPageProps = { language: LanguageCode; topicId: string };
+type CardListPageProps = { topicId: string; returnLanguage: LanguageCode };
 
-export default function CardListPage({ language, topicId }: CardListPageProps) {
+export default function CardListPage({ topicId, returnLanguage }: CardListPageProps) {
   // Navigation back to the selected activity
   const { state } = useLocation();
   const navigate = useNavigate();
 
-  // Available cards for this topic and language
+  // Available cards for this topic
   const [list, setList] = useState<CardList | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -29,15 +29,19 @@ export default function CardListPage({ language, topicId }: CardListPageProps) {
 
   useEffect(() => {
     return runAbortable({
-      request: signal => loadCardList(topicId, language, signal),
+      request: signal => loadCardList(topicId, signal),
       onSuccess: setList,
       onError: () => setFailed(true),
     });
-  }, [topicId, language]);
+  }, [topicId]);
 
   function closeList() {
-    if (state?.fromTopics) navigate(-1);
-    else navigate({ search: `?language=${language}&activity=cards` }, { replace: true });
+    if (state?.fromTopics) {
+      navigate(-1);
+    } else {
+      const language = list?.topic.target_language ?? returnLanguage;
+      navigate({ search: `?language=${language}&activity=cards` }, { replace: true });
+    }
   }
 
   function toggleLevel(level: Level) {
@@ -109,7 +113,7 @@ export default function CardListPage({ language, topicId }: CardListPageProps) {
               <VocabularyCard
                 key={card.id}
                 card={card}
-                language={language}
+                language={list.topic.target_language}
                 count={counts.get(card.expression) ?? 0}
                 visible={matchesFilter(card)}
                 selectionEnabled={selectionEnabled}

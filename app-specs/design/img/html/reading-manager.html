@@ -363,7 +363,7 @@
         if (!editingRow || discardTopic.disabled) return;
         const key = editingRow.querySelector("[data-open-readings]").dataset.topicKey;
         const index = topics.findIndex((topic) => topic.key === key);
-        if (index < 0 || !window.confirm(`Permanently discard “${topics[index].label}” and its readings in every language?`)) return;
+        if (index < 0 || !window.confirm(`Permanently discard “${topics[index].label}” and its readings?`)) return;
         topics.splice(index, 1);
         savedKeys.delete(key);
         saveMockupTopics(topics.filter((item) => savedKeys.has(item.key)));

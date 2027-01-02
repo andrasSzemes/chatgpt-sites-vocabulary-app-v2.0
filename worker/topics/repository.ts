@@ -1,31 +1,44 @@
 import { batch, query } from "#database";
 
-type TopicInput = {
+type TopicRow = {
+  id: string;
+  target_language: string;
   title: string;
   description: string | null;
+  created_at: number;
+  updated_at: number;
 };
 
-// Counts use the selected language. Discarding a topic affects every language.
-// Each subquery builds the set of blocked topic IDs once for the whole list.
+type TopicInput = Pick<TopicRow, "title" | "description">;
+type CreateTopicInput = Pick<TopicRow, "title" | "description" | "target_language">;
+
 const discardBlocker = `
   CASE
-    WHEN t.id IN (
-      SELECT topic_id FROM readings WHERE status NOT IN ('discarded', 'finished')
+    WHEN EXISTS (
+      SELECT 1 FROM readings WHERE topic_id = t.id AND status NOT IN ('discarded', 'finished')
     ) THEN 'reading'
-    WHEN t.id IN (SELECT topic_id FROM cards) THEN 'card'
+    WHEN EXISTS (SELECT 1 FROM cards WHERE topic_id = t.id) THEN 'card'
   END
 `;
+
+export async function getTopic(id: string) {
+  const [topic] = await query("SELECT * FROM topics WHERE id = ?", id) as TopicRow[];
+  return topic;
+}
 
 export async function listTopics(language: string) {
   // Aggregate cards before joining readings so each record contributes exactly once.
   const rows = await query(`
-    WITH card_counts AS (
+    WITH language_topics AS (
+      SELECT id, title, description, updated_at FROM topics WHERE target_language = ?
+    ),
+    card_counts AS (
       SELECT topic_id,
         COUNT(CASE WHEN status IN ('anki_ready', 'anki_saved') THEN 1 END) AS finished,
         COUNT(CASE WHEN status IN ('ai_pending', 'ai_processing') THEN 1 END) AS preparing,
         COUNT(CASE WHEN status = 'ai_completed' THEN 1 END) AS available
       FROM cards
-      WHERE target_language = ?
+      WHERE topic_id IN (SELECT id FROM language_topics)
       GROUP BY topic_id
     )
     SELECT t.id, t.title, t.description,
@@ -40,12 +53,12 @@ export async function listTopics(language: string) {
         'available', COALESCE(c.available, 0)
       ) AS cardCounts,
       ${discardBlocker} AS discardBlocker
-    FROM topics AS t
+    FROM language_topics AS t
     LEFT JOIN card_counts AS c ON c.topic_id = t.id
-    LEFT JOIN readings AS r ON r.topic_id = t.id AND r.target_language = ?
+    LEFT JOIN readings AS r ON r.topic_id = t.id
     GROUP BY t.id
     ORDER BY t.updated_at DESC, t.title COLLATE NOCASE, t.id
-  `, language, language) as { readingCounts: string; cardCounts: string }[];
+  `, language) as { readingCounts: string; cardCounts: string }[];
 
   return rows.map(row => ({
     ...row,
@@ -54,12 +67,12 @@ export async function listTopics(language: string) {
   }));
 }
 
-export async function createTopic({ title, description }: TopicInput) {
+export async function createTopic({ title, description, target_language }: CreateTopicInput) {
   const now = Date.now();
   await query(`
-    INSERT INTO topics (id, title, description, created_at, updated_at)
-    VALUES (?, ?, ?, ?, ?)
-  `, crypto.randomUUID(), title, description, now, now);
+    INSERT INTO topics (id, target_language, title, description, created_at, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?)
+  `, crypto.randomUUID(), target_language, title, description, now, now);
   return { title, description };
 }
 

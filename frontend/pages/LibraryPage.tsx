@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
-import type { ReadingScope } from "../api/readings";
+import type { LanguageCode } from "../data/languages";
 import type { Level } from "../data/levels";
 import { useLibrary } from "../hooks/useReadings";
 import CloseIcon from "../icons/CloseIcon";
@@ -11,7 +11,9 @@ import {
 } from "./LibraryPage.styles";
 import PrepareReadingsDialog from "./dialogs/PrepareReadingsDialog";
 
-export default function LibraryPage({ language, topicId }: ReadingScope) {
+type LibraryPageProps = { topicId: string; returnLanguage: LanguageCode };
+
+export default function LibraryPage({ topicId, returnLanguage }: LibraryPageProps) {
   // Keep the selected difficulty levels while a reading is open.
   const [selected, setSelected] = useState<Level[]>([]);
 
@@ -28,7 +30,7 @@ export default function LibraryPage({ language, topicId }: ReadingScope) {
   const scrollTop = useRef(0);
 
   // Load the list on entry and refresh it when the reading closes.
-  const { data: library, failed } = useLibrary({ language, topicId });
+  const { data: library, failed } = useLibrary(topicId);
 
   // Restore the previous scroll position when the list reappears and again when fresh data arrives.
   useEffect(() => {
@@ -39,6 +41,7 @@ export default function LibraryPage({ language, topicId }: ReadingScope) {
     if (state?.fromTopics) {
       navigate(-1);
     } else {
+      const language = library?.topic.target_language ?? returnLanguage;
       navigate({ search: `?language=${language}` }, { replace: true });
     }
   }
@@ -100,7 +103,7 @@ export default function LibraryPage({ language, topicId }: ReadingScope) {
             {visible.map(reading => (
               <li key={reading.id}>
                 <ReadingRow type="button" onClick={() => openReading(reading.id)}>
-                  <span lang={language}>{reading.title}</span>
+                  <span lang={library.topic.target_language}>{reading.title}</span>
                   {reading.in_progress && <small>In progress</small>}
                   <strong>{reading.level}</strong>
                 </ReadingRow>
@@ -112,7 +115,6 @@ export default function LibraryPage({ language, topicId }: ReadingScope) {
       )}
       {isPrepareDialogOpen && (
         <PrepareReadingsDialog
-          language={language}
           topicId={topicId}
           onClose={() => setIsPrepareDialogOpen(false)}
         />

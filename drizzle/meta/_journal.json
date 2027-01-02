@@ -50,6 +50,13 @@
       "when": 1798719449295,
       "tag": "0006_remove_topic_catalog",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1798889660428,
+      "tag": "0007_topic_languages",
+      "breakpoints": true
     }
   ]
 }

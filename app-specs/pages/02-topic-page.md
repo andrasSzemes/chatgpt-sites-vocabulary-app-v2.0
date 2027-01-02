@@ -23,7 +23,7 @@ Closing either view returns to **Choose a topic** with the same activity selecte
 
 ## Creating and editing topics
 
-The topic list starts empty. After the learner discards the last topic, the list stays empty until they add another one.
+Each language starts with an empty list. **Read an article** and **Card list** use the same topics for that language.
 
 In either activity, select **Add new topic** on **Choose a topic** to open an empty form. Select the pencil beside a topic to open **Edit topic** with the saved title and description.
 
@@ -32,15 +32,15 @@ In either activity, select **Add new topic** on **Choose a topic** to open an em
 | **Title** | Required single-line name shown in the topic list and both activities. |
 | **Description** | Optional multiline guidance for the subject, situations, and vocabulary in new readings and card examples. |
 
-Enter a title to enable **Add topic**. Select **Save changes** to update the title or description. Saving refreshes both activities. New topics appear with all counts at zero. Renaming a topic changes its display title across languages and preserves its readings, cards, and progress. Closing the modal without saving leaves the catalog unchanged.
+Enter a title to enable **Add topic**. Select **Save changes** to update the title or description. Saving refreshes both activities. New topics appear with all counts at zero. Editing a topic updates its title and description in both activities for the selected language. The readings, cards, and progress stay with the topic. Closing the modal without saving leaves the catalog unchanged.
 
 For example, the learner can track three books in a series separately by creating one topic per book. Each topic has its own generation guidance and counts.
 
 ### Discarding a topic
 
-Select the pencil icon and choose **Discard topic**. An empty topic can be discarded. If it has readings, all of them must be `finished` or `discarded` across every language. Linked cards also prevent deletion. When the button is disabled, the form explains why.
+Select the pencil icon and choose **Discard topic**. An empty topic can be discarded. If it has readings, all of them must be `finished` or `discarded`. Linked cards also prevent deletion. When the button is disabled, the form explains why.
 
-Confirming permanently deletes the topic and its readings in all languages.
+Confirming permanently deletes the topic and its readings.
 
 **Cancel** or **Escape** returns to the form with unsaved edits intact.
 
@@ -64,19 +64,22 @@ Under **Card list**, three available B1 cards for *maison* add three to both **A
 
 The app loads the counts when the learner opens the page, saves a topic, or returns from either activity. Visits are usually brief, so the app skips periodic polling.
 
-The Worker starts with all rows in `topics` and groups readings and cards separately by `topic_id` for the selected target language. It matches each set of totals to the catalog by ID and fills missing counts with `0`. This keeps empty topics visible and avoids multiplying counts when a topic has both readings and cards.
+The Worker selects topics by `topics.target_language`. It counts readings and cards separately by `topic_id` and shows `0` for missing counts. Empty topics stay visible in their language.
 
 Both activities show the most recently created or edited topic first. Topics with the same timestamp are sorted by title (A–Z), then by ID. Switching activities or refreshing counts keeps the order stable.
 
 ## Topic catalog
 
-All supported languages share the same catalog in D1. A topic created while learning French also appears in German. Its counts reflect progress in the selected language.
+Each topic belongs to one target language. A French and a German topic can share a title. Each has its own ID, description, counts, and reading history.
+
+The client sends the selected language when listing topics and when creating a topic. The server validates the language and stores it on creation. Editing a topic preserves its language. All later requests identify the topic by ID.
 
 ### Topics table
 
 ```sql
 CREATE TABLE topics (
   id TEXT PRIMARY KEY NOT NULL,
+  target_language TEXT NOT NULL,
   title TEXT NOT NULL CHECK (length(trim(title)) > 0),
   description TEXT,
   created_at INTEGER NOT NULL,

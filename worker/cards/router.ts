@@ -13,14 +13,13 @@ import {
 export const cardsRouter = Router({ caseSensitive: true, strict: true });
 
 cardsRouter.get("/", async (req, res) => {
-  const { topic_id, language } = req.query;
-  if (typeof topic_id !== "string" || !uuidV4.test(topic_id) ||
-      typeof language !== "string" || !language) {
+  const { topic_id } = req.query;
+  if (typeof topic_id !== "string" || !uuidV4.test(topic_id)) {
     res.status(400).end();
     return;
   }
 
-  const list = await getCardList(topic_id, language);
+  const list = await getCardList(topic_id);
   if (!list) {
     res.status(404).end();
     return;

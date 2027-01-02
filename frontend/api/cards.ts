@@ -1,4 +1,4 @@
-import type { LanguageCode } from "../data/languages";
+import type { TopicTitleAndLanguage } from "./topics";
 import type { Level } from "../data/levels";
 
 export type Card = {
@@ -13,7 +13,7 @@ export type Card = {
   translation_language: "hu" | "en";
 };
 
-export type CardList = { topic: { title: string }; cards: Card[] };
+export type CardList = { topic: TopicTitleAndLanguage; cards: Card[] };
 
 export type HighlightSource = { type: "reading" | "card"; id: string };
 export type CardAction = "delete" | "regenerate" | "approve";
@@ -29,8 +29,8 @@ export type Highlight = TextSelection & {
   created_at: number;
 };
 
-export async function loadCardList(topicId: string, language: LanguageCode, signal: AbortSignal): Promise<CardList> {
-  const params = new URLSearchParams({ topic_id: topicId, language });
+export async function loadCardList(topicId: string, signal: AbortSignal): Promise<CardList> {
+  const params = new URLSearchParams({ topic_id: topicId });
   const response = await fetch("/api/cards?" + params, { signal });
   if (!response.ok) throw new Error("Could not load cards.");
   return response.json();

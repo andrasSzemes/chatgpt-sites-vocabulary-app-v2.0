@@ -2,6 +2,7 @@ import { batch, query } from "#database";
 import { correctionPeriodMs } from "../../appSettings";
 import type { Highlight, TextSelection } from "./types";
 import { sourceContext } from "./utils/sourceContext";
+import { getTopic } from "../topics/repository";
 
 type SelectionSource = TextSelection & { id: string; type: "reading" | "card" };
 type Reading = { text: string; target_language: string };
@@ -135,8 +136,8 @@ export async function withdrawExampleCard(parentId: string, cardId: string) {
   return card ? "locked" : "missing";
 }
 
-export async function getCardList(topicId: string, language: string) {
-  const [topic] = await query("SELECT title FROM topics WHERE id = ?", topicId);
+export async function getCardList(topicId: string) {
+  const topic = await getTopic(topicId);
   if (!topic) return null;
 
   const cards = await query(`
@@ -144,10 +145,11 @@ export async function getCardList(topicId: string, language: string) {
       expression_difficulty AS level, context, focus_start AS focusStart, focus_end AS focusEnd,
       expression_translation, context_translation, translation_language
     FROM cards
-    WHERE topic_id = ? AND target_language = ? AND status = 'ai_completed'
+    WHERE topic_id = ? AND status = 'ai_completed'
     ORDER BY created_at, id
-  `, topicId, language);
-  return { topic, cards };
+  `, topicId);
+  const { title, target_language } = topic;
+  return { topic: { title, target_language }, cards };
 }
 
 export async function deleteCard(id: string) {

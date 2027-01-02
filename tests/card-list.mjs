@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
 import express from "express";
-import { setupDatabase } from "./helpers/database.mjs";
+import { insertTopic, setupDatabase } from "./helpers/database.mjs";
 
 const example = "🍎 Je vais au marché ce matin.";
 const word = "marché";
@@ -18,8 +18,7 @@ async function cardList(t) {
   t.after(() => server.close());
   await new Promise(resolve => server.once("listening", resolve));
 
-  const topic = randomUUID();
-  db.prepare("INSERT INTO topics (id, title, created_at, updated_at) VALUES (?, 'Market', 1, 1)").run(topic);
+  const topic = insertTopic(db, "Market");
   const url = `http://127.0.0.1:${server.address().port}/api/cards`;
   function add() {
     const id = randomUUID();
@@ -38,7 +37,7 @@ async function cardList(t) {
   return {
     add, db, topic,
     get: id => db.prepare("SELECT * FROM cards WHERE id = ?").get(id),
-    list: async () => (await fetch(url + "?topic_id=" + topic + "&language=fr")).json(),
+    list: async () => (await fetch(url + "?topic_id=" + topic)).json(),
     action: (id, action) => fetch(url + "/" + id + "/" + action, { method: "POST" }),
     remove: id => fetch(url + "/completed/" + id, { method: "DELETE" }),
     undoWithoutSource: id => fetch(url + "/" + id, { method: "DELETE" }),

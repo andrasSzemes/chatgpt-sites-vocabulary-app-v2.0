@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import {
-  checkReadingQueue, fetchReadingData, readingUrls, type Article, type Inventory, type Library, type ReadingScope,
+  fetchReadingData, readingUrls, type Article, type Inventory, type Library, type ReadingScope,
 } from "../api/readings";
 import { runAbortable } from "../utils/runAbortable";
 
@@ -36,13 +36,4 @@ export function useArticle(scope: ReadingScope, id: string) {
 
 export function useReadingConnection() {
   return useReadingData<{ connected: boolean }>(readingUrls.connection);
-}
-
-export function useReadingQueue() {
-  useEffect(() => {
-    // Work results also trigger the next batch after the tab closes.
-    checkReadingQueue();
-    const timer = window.setInterval(checkReadingQueue, 60_000);
-    return () => window.clearInterval(timer);
-  }, []);
 }

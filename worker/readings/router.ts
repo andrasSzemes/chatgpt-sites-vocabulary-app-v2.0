@@ -1,6 +1,6 @@
 import { Router, json, type ErrorRequestHandler } from "express";
 import { uuidV4 } from "../utils/uuid";
-import { checkReadingQueue } from "../generation/readings";
+import { checkReadingQueue } from "../generation/readings/readings";
 import { closeReading, getLibrary, getReading, getInventory, requestReadings } from "./repository";
 
 const readingError: ErrorRequestHandler = (error, _req, res, _next) => {
